@@ -152,3 +152,92 @@
     font-size: max(1rem, 16px);
   }
 }
+
+/* Escena nocturna: movimiento solo con transform/opacity; se apaga con prefers-reduced-motion. */
+@theme inline {
+  --ease-escena: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-telon-izq: telon-izq 1.1s var(--ease-escena) 0.15s both;
+  --animate-telon-der: telon-der 1.1s var(--ease-escena) 0.15s both;
+  --animate-entrada: entrada 0.7s var(--ease-escena) both;
+  --animate-haz: haz 7s ease-in-out infinite alternate;
+  --animate-sello: sello 0.5s var(--ease-escena) both;
+  --animate-revelar: revelar 0.9s var(--ease-escena) both;
+  --animate-confeti: confeti 3.2s linear infinite;
+}
+
+@keyframes telon-izq {
+  to {
+    transform: translateX(-101%);
+  }
+}
+@keyframes telon-der {
+  to {
+    transform: translateX(101%);
+  }
+}
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes haz {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes sello {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes revelar {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+}
+@keyframes confeti {
+  from {
+    transform: translateY(-20%) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(260%) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+@utility grano {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.55'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+@utility cinta-carnaval {
+  background: linear-gradient(
+    90deg,
+    var(--tradicion) 0 25%,
+    var(--alegria) 25% 50%,
+    var(--rio) 50% 75%,
+    var(--sostenibilidad) 75% 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+  }
+}

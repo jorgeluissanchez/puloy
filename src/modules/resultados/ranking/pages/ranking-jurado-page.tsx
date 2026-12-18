@@ -15,6 +15,7 @@ export function RankingJuradoPage({ eventoId }: { eventoId: string }) {
     <div className="grid gap-6">
       <EncabezadoPagina
         titulo="Ranking"
+        escena
         volver={{ href: rutasEvaluacion.evento(eventoId), texto: "Agrupaciones" }}
         descripcion="Resultado por categoría con las calificaciones de todo el jurado. El veredicto es inapelable."
       />

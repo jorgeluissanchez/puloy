@@ -8,6 +8,7 @@ import { supabaseNavegador } from "@/platform/supabase"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { EncabezadoPagina } from "@/shared/components/encabezado-pagina"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
+import { EstadoVacio } from "@/shared/components/estado-vacio"
 import { Button } from "@/shared/ui/button"
 import { rutasAdmin } from "../../rutas"
 import { useCrearEvento } from "../api/mutations"
@@ -34,13 +35,11 @@ export function EventosPage() {
       {eventos.isPending ? <Cargando /> : null}
       {eventos.isError ? <ErrorDeCarga /> : null}
       {eventos.data?.length === 0 ? (
-        <section className="bg-card grid justify-items-center gap-4 rounded-3xl border p-10 text-center">
-          <h2>Crea tu primer evento</h2>
-          <p className="text-muted-foreground max-w-md">
-            Configura las fechas, las categorías, las agrupaciones y los jurados de la Noche de Orquestas.
-          </p>
-          {botonCrear}
-        </section>
+        <EstadoVacio
+          titulo="Crea tu primer evento"
+          texto="Configura las fechas, las categorías, las agrupaciones y los jurados de la Noche de Orquestas."
+          accion={botonCrear}
+        />
       ) : null}
       {eventos.data?.length ? <ListaEventos eventos={eventos.data} /> : null}
       <DialogoFormulario abierto={creando} onCerrar={() => setCreando(false)} titulo="Nuevo evento">

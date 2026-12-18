@@ -40,7 +40,11 @@ export function CalificarPage({ eventoId, grupoId }: { eventoId: string; grupoId
         </Alert>
       ) : null}
 
-      {ficha.vigente ? <DetalleCalificacion criterios={ficha.criterios} calificacion={ficha.vigente} /> : null}
+      {ficha.vigente ? (
+        <div className="animate-sello">
+          <DetalleCalificacion criterios={ficha.criterios} calificacion={ficha.vigente} />
+        </div>
+      ) : null}
 
       {anuladas.map((calificacion) => (
         <DetalleCalificacion key={calificacion.id} criterios={ficha.criterios} calificacion={calificacion} />

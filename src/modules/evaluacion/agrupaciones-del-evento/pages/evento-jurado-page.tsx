@@ -30,10 +30,11 @@ export function EventoJuradoPage({ eventoId }: { eventoId: string }) {
     <div className="mx-auto grid w-full max-w-3xl gap-6">
       <EncabezadoPagina
         titulo={data.nombre}
+        escena
         volver={{ href: rutasEvaluacion.misEventos, texto: "Mis eventos" }}
         descripcion={`${data.avance.enviadas} de ${data.avance.total} agrupaciones calificadas`}
         acciones={
-          <Button variant="outline" render={<Link href={rutasEvaluacion.ranking(eventoId)} />}>
+          <Button variant="secondary" render={<Link href={rutasEvaluacion.ranking(eventoId)} />}>
             Ranking
           </Button>
         }

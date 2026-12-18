@@ -48,6 +48,7 @@ export function EventoPage({ eventoId, pestanas }: { eventoId: string; pestanas:
     <div className="grid gap-6">
       <EncabezadoPagina
         titulo={e.nombre}
+        escena
         volver={{ href: rutasAdmin.eventos, texto: "Eventos" }}
         descripcion={
           <span className="flex flex-wrap items-center gap-2">
@@ -56,7 +57,7 @@ export function EventoPage({ eventoId, pestanas }: { eventoId: string; pestanas:
           </span>
         }
         acciones={
-          <Button variant="outline" onClick={() => setEditando(true)}>
+          <Button variant="secondary" onClick={() => setEditando(true)}>
             <Pencil aria-hidden />
             Editar datos
           </Button>

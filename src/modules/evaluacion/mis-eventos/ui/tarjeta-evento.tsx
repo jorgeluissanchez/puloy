@@ -8,7 +8,7 @@ import type { EventoDelJurado } from "../model/evento"
 
 export function TarjetaEvento({ evento }: { evento: EventoDelJurado }) {
   return (
-    <Card>
+    <Card className="transition-transform duration-200 ease-out hover:-translate-y-0.5">
       <CardHeader className="gap-2">
         <CapsulaFecha texto={`${formatearFecha(evento.inicio)} – ${formatearFecha(evento.fin)}`} />
         <CardTitle className="font-titulo text-h2">
