@@ -69,11 +69,12 @@ export interface Database {
         Returns: Array<{
           category_id: string
           category_name: string
+          category_order: number
           group_id: string
           group_name: string
-          average: number
-          jurors_count: number
-          position: number
+          average: number | null
+          jurors_count: number | null
+          position: number | null
           is_tie: boolean
         }>
       }

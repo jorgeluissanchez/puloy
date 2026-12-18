@@ -4,12 +4,12 @@ paths: ["src/**"]
 
 # Arquitectura y límites (ADR 0002)
 
-| Capa              | Puede importar                                | No puede                     |
-| ----------------- | --------------------------------------------- | ---------------------------- |
-| `src/shared`      | nada del proyecto                             | platform, modules, app       |
-| `src/platform`    | shared                                        | modules, app                 |
-| `src/modules/<m>` | shared, platform, **index.ts** de otro módulo | interior de otro módulo, app |
-| `src/app`         | index.ts de módulos, platform, shared         | interior de módulos          |
+| Capa              | Puede importar                                        | No puede                     |
+| ----------------- | ----------------------------------------------------- | ---------------------------- |
+| `src/shared`      | nada del proyecto                                     | platform, modules, app       |
+| `src/platform`    | shared                                                | modules, app                 |
+| `src/modules/<m>` | shared, platform, **index.ts** de otro módulo         | interior de otro módulo, app |
+| `src/app`         | index.ts (y servidor.ts) de módulos, platform, shared | interior de módulos          |
 
 Dentro de un caso de uso: `pages → hooks → api → model`, `ui → model`. `model/` no importa nada de su caso salvo otros `model/`.
 `mocks/` solo lo importan `index.ts` del módulo, tests y el simulador. El código de producción nunca importa `mocks/` ni `backend-simulado`.

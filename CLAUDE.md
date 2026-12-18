@@ -31,7 +31,7 @@ src/shared/     ui (shadcn, intocable), components, forms (el único patrón), l
 
 Módulos: `eventos-y-agrupaciones`, `jurados-y-acceso`, `evaluacion`, `resultados`.
 
-- Entre módulos y desde `app/`: **solo por `index.ts`**. `model/` es puro. `ui/` no llama a `api/queries|mutations`.
+- Entre módulos y desde `app/`: **solo por `index.ts`** (o `servidor.ts`, la entrada `server-only` para Route Handlers, p. ej. los PDF de `resultados`). `model/` es puro. `ui/` no llama a `api/queries|mutations`.
 - Los DTO (`api/dto.ts`, filas UPPER/snake de PostgREST) no salen de `api/` ni `mocks/`. Mapper con test.
 - Query keys **solo** desde `api/keys.ts` del caso; invalidar por la raíz del módulo (`RAIZ_…`).
 - La clave de servicio solo en Server Actions (`platform/supabase/servicio.ts`, `server-only`).

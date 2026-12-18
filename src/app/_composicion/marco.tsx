@@ -13,13 +13,13 @@ interface Props {
 /** Marco de las zonas privadas: marca, navegación y salida. Mobile first. */
 export function Marco({ inicio, enlaces, children }: Props) {
   return (
-    <div className="grid min-h-dvh grid-rows-[auto_1fr]">
+    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr]">
       <header className="bg-institucional text-white">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
           <Link href={inicio} aria-label="Inicio">
             <MarcaCarnaval compacta />
           </Link>
-          <nav aria-label="Principal" className="flex items-center gap-1">
+          <nav aria-label="Principal" className="flex flex-wrap items-center gap-1">
             {enlaces.map((enlace) => (
               <Link key={enlace.href} href={enlace.href} className="rounded-full px-3 py-2 text-sm hover:bg-white/10">
                 {enlace.texto}
@@ -29,7 +29,7 @@ export function Marco({ inicio, enlaces, children }: Props) {
           </nav>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl p-4 md:p-6">{children}</main>
+      <main className="mx-auto w-full max-w-6xl min-w-0 p-4 md:p-6">{children}</main>
     </div>
   )
 }

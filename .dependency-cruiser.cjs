@@ -29,13 +29,16 @@ module.exports = {
       comment: "Otro módulo se importa SOLO por su index.ts público.",
       severity: "error",
       from: { path: "^src/modules/([^/]+)/" },
-      to: { path: "^src/modules/([^/]+)/.+", pathNot: ["^src/modules/$1/", "^src/modules/[^/]+/index\\.ts$"] },
+      to: {
+        path: "^src/modules/([^/]+)/.+",
+        pathNot: ["^src/modules/$1/", "^src/modules/[^/]+/(index|servidor)\\.ts$"],
+      },
     },
     {
       name: "app-solo-index-de-modulos",
       severity: "error",
       from: { path: "^src/app" },
-      to: { path: "^src/modules/[^/]+/.+", pathNot: "^src/modules/[^/]+/index\\.ts$" },
+      to: { path: "^src/modules/[^/]+/.+", pathNot: "^src/modules/[^/]+/(index|servidor)\\.ts$" },
     },
     {
       name: "model-es-puro",

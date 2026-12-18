@@ -78,9 +78,9 @@ export function EventoPage({ eventoId, pestanas }: { eventoId: string; pestanas:
         value={activa}
         onValueChange={(valor) => router.replace(`${ruta}?pestana=${String(valor)}` as never, { scroll: false })}
       >
-        <TabsList className="w-full justify-start overflow-x-auto">
+        <TabsList className="w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto">
           {pestanas.map((p) => (
-            <TabsTrigger key={p.valor} value={p.valor}>
+            <TabsTrigger key={p.valor} value={p.valor} className="h-8 flex-none">
               {p.titulo}
             </TabsTrigger>
           ))}
