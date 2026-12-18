@@ -55,7 +55,7 @@ module.exports = {
       comment: "ui/ es presentacional: recibe datos y callbacks. La orquestación va en hooks/ o pages/.",
       severity: "error",
       from: { path: `${CU}/ui/`, pathNot: "\\.(test|stories)\\.tsx?$" },
-      to: { path: [`${CU}/(hooks|pages|mocks)/`, `${CU}/api/(queries|mutations)`] },
+      to: { path: `${CU}/(api|hooks|pages|mocks)/` },
     },
     {
       name: "dto-no-sale-de-api",

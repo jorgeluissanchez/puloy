@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { useId, type ReactNode } from "react"
 import { Button } from "@/shared/ui/button"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/ui/field"
 import { Input } from "@/shared/ui/input"
@@ -20,7 +20,8 @@ function useEstadoCampo<T>() {
   const campo = useFieldContext<T>()
   const errores = aMensajes(campo.state.meta.errors)
   const invalido = (campo.state.meta.isTouched || campo.form.state.submissionAttempts > 0) && errores.length > 0
-  return { campo, errores, invalido }
+  const id = `${useId()}-${campo.name}`
+  return { campo, errores, invalido, id }
 }
 
 function Envoltura(props: {
@@ -47,11 +48,11 @@ export function CampoTexto({
   placeholder,
   tipo = "text",
 }: PropsCampo & { tipo?: "text" | "email" | "tel" | "password" | "date" }) {
-  const { campo, errores, invalido } = useEstadoCampo<string>()
+  const { campo, errores, invalido, id } = useEstadoCampo<string>()
   return (
-    <Envoltura id={campo.name} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
+    <Envoltura id={id} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
       <Input
-        id={campo.name}
+        id={id}
         name={campo.name}
         type={tipo}
         placeholder={placeholder}
@@ -65,11 +66,11 @@ export function CampoTexto({
 }
 
 export function CampoNumero({ etiqueta, descripcion, placeholder }: PropsCampo) {
-  const { campo, errores, invalido } = useEstadoCampo<number | null>()
+  const { campo, errores, invalido, id } = useEstadoCampo<number | null>()
   return (
-    <Envoltura id={campo.name} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
+    <Envoltura id={id} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
       <Input
-        id={campo.name}
+        id={id}
         name={campo.name}
         type="number"
         inputMode="numeric"
@@ -84,11 +85,11 @@ export function CampoNumero({ etiqueta, descripcion, placeholder }: PropsCampo) 
 }
 
 export function CampoAreaTexto({ etiqueta, descripcion, placeholder }: PropsCampo) {
-  const { campo, errores, invalido } = useEstadoCampo<string>()
+  const { campo, errores, invalido, id } = useEstadoCampo<string>()
   return (
-    <Envoltura id={campo.name} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
+    <Envoltura id={id} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
       <Textarea
-        id={campo.name}
+        id={id}
         name={campo.name}
         placeholder={placeholder}
         value={campo.state.value}
@@ -106,11 +107,11 @@ export interface Opcion {
 }
 
 export function CampoSeleccion({ etiqueta, descripcion, opciones }: PropsCampo & { opciones: readonly Opcion[] }) {
-  const { campo, errores, invalido } = useEstadoCampo<string>()
+  const { campo, errores, invalido, id } = useEstadoCampo<string>()
   return (
-    <Envoltura id={campo.name} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
+    <Envoltura id={id} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
       <NativeSelect
-        id={campo.name}
+        id={id}
         name={campo.name}
         value={campo.state.value}
         onBlur={campo.handleBlur}
@@ -130,11 +131,12 @@ export function CampoSeleccion({ etiqueta, descripcion, opciones }: PropsCampo &
 
 export function CampoInterruptor({ etiqueta, descripcion }: PropsCampo) {
   const campo = useFieldContext<boolean>()
+  const id = `${useId()}-${campo.name}`
   return (
     <Field orientation="horizontal">
-      <Switch id={campo.name} checked={campo.state.value} onCheckedChange={(valor) => campo.handleChange(valor)} />
+      <Switch id={id} checked={campo.state.value} onCheckedChange={(valor) => campo.handleChange(valor)} />
       <div className="grid gap-1">
-        <FieldLabel htmlFor={campo.name}>{etiqueta}</FieldLabel>
+        <FieldLabel htmlFor={id}>{etiqueta}</FieldLabel>
         {descripcion ? <FieldDescription>{descripcion}</FieldDescription> : null}
       </div>
     </Field>

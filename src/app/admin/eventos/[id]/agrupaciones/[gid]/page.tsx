@@ -1,0 +1,13 @@
+import { Suspense } from "react"
+import { AgrupacionPage } from "@/modules/eventos-y-agrupaciones"
+import { Cargando } from "@/shared/components/estado-carga"
+
+export default function Pagina({ params }: PageProps<"/admin/eventos/[id]/agrupaciones/[gid]">) {
+  return (
+    <Suspense fallback={<Cargando />}>
+      {params.then(({ id, gid }) => (
+        <AgrupacionPage eventoId={id} grupoId={gid} calificaciones={null} />
+      ))}
+    </Suspense>
+  )
+}

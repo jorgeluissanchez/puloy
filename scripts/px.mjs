@@ -177,7 +177,7 @@ function check(rapido) {
     [
       "tests",
       rapido
-        ? "pnpm vitest related --run --project unit --project componentes $(git diff --name-only HEAD)"
+        ? "pnpm vitest related --run --project unit --project componentes $(git diff --name-only HEAD; git ls-files -o --exclude-standard src)"
         : "pnpm test",
     ],
   ]
