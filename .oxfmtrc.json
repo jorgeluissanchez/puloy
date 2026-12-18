@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": false,
+  "singleQuote": false,
+  "printWidth": 120,
+  "trailingComma": "all",
+  "ignorePatterns": ["pnpm-lock.yaml", "public/mockServiceWorker.js", "next-env.d.ts", "supabase/**/*.sql"]
+}

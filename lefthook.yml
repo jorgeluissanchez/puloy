@@ -1,0 +1,18 @@
+# Ganchos ligeros: lo rápido antes del commit; lo completo lo hace CI.
+pre-commit:
+  parallel: true
+  commands:
+    formato:
+      glob: "*.{ts,tsx,js,mjs,json,css,md}"
+      run: pnpm exec oxfmt {staged_files} && git add {staged_files}
+    lint:
+      glob: "*.{ts,tsx}"
+      run: pnpm exec oxlint --deny-warnings {staged_files}
+    tests-relacionados:
+      glob: "src/**/*.{ts,tsx}"
+      run: pnpm exec vitest related --run --project unit --project componentes {staged_files}
+
+commit-msg:
+  commands:
+    formato-commit:
+      run: node scripts/validar-commit.mjs {1}
