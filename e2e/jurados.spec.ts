@@ -1,0 +1,42 @@
+import { expect, test } from "@playwright/test"
+import { entrarComo, reiniciarSimulador } from "./apoyo"
+
+test.beforeEach(({ page }) => reiniciarSimulador(page))
+
+test("el admin crea un jurado y este entra con la contraseña mostrada una vez", async ({ page }) => {
+  await entrarComo(page, "admin")
+  await page.getByRole("link", { name: "Jurados" }).click()
+  await page.getByRole("button", { name: "Crear jurado" }).click()
+  await page.getByLabel("Nombres").fill("Gabriela")
+  await page.getByLabel("Apellidos").fill("Núñez Ríos")
+  await page.getByRole("button", { name: "Crear cuenta" }).click()
+
+  const datos = page.getByRole("dialog", { name: "Datos de acceso" })
+  await expect(datos.getByText("gnunez")).toBeVisible()
+  const contrasena = (await datos.locator("dd").nth(1).textContent()) ?? ""
+  expect(contrasena).toHaveLength(12)
+  await datos.getByRole("button", { name: "Listo" }).click()
+  await expect(page.getByRole("cell", { name: "gnunez" })).toBeVisible()
+
+  await page.getByRole("button", { name: "Salir" }).click()
+  await expect(page).toHaveURL(/\/login/)
+  await page.getByLabel("Usuario").fill("gnunez")
+  await page.getByLabel("Contraseña").fill(contrasena)
+  await page.getByRole("button", { name: "Entrar" }).click()
+  await expect(page).toHaveURL(/\/jurado$/)
+})
+
+test("asignar y quitar jurados del evento respeta las reglas", async ({ page }) => {
+  await entrarComo(page, "admin")
+  await page.goto("/admin/eventos/e-2027?pestana=jurados")
+  await page.getByRole("button", { name: "Quitar a Carlos Mendoza" }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Quitar" }).click()
+  await expect(page.getByText("No se puede quitar: el jurado ya calificó en este evento.")).toBeVisible()
+
+  await page.getByRole("button", { name: "Quitar a Fernanda Ríos" }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Quitar" }).click()
+  await expect(page.getByText("El reglamento prevé 5 jurados; este evento tiene 4.")).toBeVisible()
+  await page.getByLabel("Jurado", { exact: true }).selectOption({ label: "Fernanda Ríos (frios)" })
+  await page.getByRole("button", { name: "Asignar" }).click()
+  await expect(page.getByRole("button", { name: "Quitar a Fernanda Ríos" })).toBeVisible()
+})

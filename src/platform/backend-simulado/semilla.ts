@@ -5,7 +5,7 @@ import type { Datos, Fila } from "./tipos"
  * Cuentas documentadas en el README (contraseñas solo válidas contra este simulador).
  */
 export const EVENTO_DEMO = "e-2027"
-export const ADMIN_DEMO = "u-admin"
+export const ADMIN_DEMO = "00000000-0000-4000-8000-000000000000"
 export const CONTRASENA_ADMIN_DEMO = "Admin2027!"
 export const CONTRASENA_JURADO_DEMO = "Jurado2027!"
 export const DOMINIO_INTERNO = "jurados.local"
@@ -13,11 +13,11 @@ export const DOMINIO_INTERNO = "jurados.local"
 const T0 = "2026-12-01T12:00:00.000Z"
 
 const jurados = [
-  ["u-j1", "atorres", "Ana Lucía Torres"],
-  ["u-j2", "cmendoza", "Carlos Mendoza"],
-  ["u-j3", "dospina", "Diana Ospina"],
-  ["u-j4", "evargas", "Eduardo Vargas"],
-  ["u-j5", "frios", "Fernanda Ríos"],
+  ["00000000-0000-4000-8000-000000000001", "atorres", "Ana Lucía Torres"],
+  ["00000000-0000-4000-8000-000000000002", "cmendoza", "Carlos Mendoza"],
+  ["00000000-0000-4000-8000-000000000003", "dospina", "Diana Ospina"],
+  ["00000000-0000-4000-8000-000000000004", "evargas", "Eduardo Vargas"],
+  ["00000000-0000-4000-8000-000000000005", "frios", "Fernanda Ríos"],
 ] as const
 
 export const JURADO_DEMO = jurados[0][0]
@@ -85,13 +85,13 @@ const idGrupo = (i: number) => `g-${String(i + 1).padStart(2, "0")}`
 
 /** Calificaciones de ejemplo: [jurado, nº de agrupación, notas, motivo de anulación]. */
 const calificacionesSemilla: Array<[string, number, number[], string?]> = [
-  ["u-j2", 0, [8, 8, 7, 8, 9]],
-  ["u-j3", 0, [7, 8, 8, 7, 8]],
-  ["u-j2", 6, [8, 8, 7, 8, 9]],
-  ["u-j3", 6, [7, 8, 8, 7, 8]],
-  ["u-j2", 1, [6, 7, 6, 7, 6]],
-  ["u-j2", 2, [9, 8, 8, 9, 9]],
-  ["u-j1", 3, [5, 5, 5, 5, 5], "Calificó la agrupación equivocada"],
+  ["00000000-0000-4000-8000-000000000002", 0, [8, 8, 7, 8, 9]],
+  ["00000000-0000-4000-8000-000000000003", 0, [7, 8, 8, 7, 8]],
+  ["00000000-0000-4000-8000-000000000002", 6, [8, 8, 7, 8, 9]],
+  ["00000000-0000-4000-8000-000000000003", 6, [7, 8, 8, 7, 8]],
+  ["00000000-0000-4000-8000-000000000002", 1, [6, 7, 6, 7, 6]],
+  ["00000000-0000-4000-8000-000000000002", 2, [9, 8, 8, 9, 9]],
+  ["00000000-0000-4000-8000-000000000001", 3, [5, 5, 5, 5, 5], "Calificó la agrupación equivocada"],
 ]
 
 export function totalPonderado(notas: readonly number[]): number {

@@ -36,6 +36,7 @@ test("cerrar la calificación pide confirmación y bloquea al jurado", async ({ 
   await expect(page.getByRole("switch", { name: "Calificación habilitada" })).not.toBeChecked()
 
   await page.getByRole("button", { name: "Salir" }).click()
+  await expect(page).toHaveURL(/\/login/)
   await entrarComo(page, "atorres")
   await page.goto("/jurado/eventos/e-2027/agrupaciones/g-05")
   await expect(page.getByText("La calificación de este evento está cerrada.")).toBeVisible()
