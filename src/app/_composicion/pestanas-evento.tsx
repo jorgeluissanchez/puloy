@@ -1,3 +1,4 @@
+import { PanelCalificaciones } from "@/modules/evaluacion"
 import { PanelJuradosEvento } from "@/modules/jurados-y-acceso"
 import { PanelAgrupaciones, PanelCategorias, type Pestana } from "@/modules/eventos-y-agrupaciones"
 
@@ -7,5 +8,6 @@ export function pestanasEvento(eventoId: string): Pestana[] {
     { valor: "categorias", titulo: "Categorías", contenido: <PanelCategorias eventoId={eventoId} /> },
     { valor: "agrupaciones", titulo: "Agrupaciones", contenido: <PanelAgrupaciones eventoId={eventoId} /> },
     { valor: "jurados", titulo: "Jurados", contenido: <PanelJuradosEvento eventoId={eventoId} /> },
+    { valor: "calificaciones", titulo: "Calificaciones", contenido: <PanelCalificaciones eventoId={eventoId} /> },
   ]
 }
