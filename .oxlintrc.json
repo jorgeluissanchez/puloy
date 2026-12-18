@@ -10,7 +10,16 @@
     "node": true,
     "es2024": true
   },
-  "ignorePatterns": ["public/mockServiceWorker.js", "next-env.d.ts", ".next", "storybook-static", "playwright-report"],
+  "ignorePatterns": [
+    "public/mockServiceWorker.js",
+    "next-env.d.ts",
+    ".next",
+    "storybook-static",
+    "playwright-report",
+    ".agents",
+    ".claude/skills",
+    ".github/skills"
+  ],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "error",
