@@ -69,14 +69,7 @@ function AlertDialogHeader({ className, ...props }: React.ComponentProps<"div">)
 
 function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
-      data-slot="alert-dialog-footer"
-      className={cn(
-        "grid grid-cols-2 gap-3 sm:flex sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto",
-        className,
-      )}
-      {...props}
-    />
+    <div data-slot="alert-dialog-footer" className={cn("grid grid-cols-2 gap-3 [&>*]:w-full", className)} {...props} />
   )
 }
 

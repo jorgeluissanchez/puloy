@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { createPortal } from "react-dom"
 import { BotonSello } from "@/shared/components/boton-sello"
 import { BotonContorno } from "@/shared/components/boton-contorno"
 import { cn } from "@/shared/lib/utils"
@@ -174,14 +175,43 @@ export function BotonGuardar({
     </formulario.Subscribe>
   )
   if (!modal) return boton
-  // Pie fijo del modal: pegado abajo del cuerpo con scroll, fondo blanco y separador a mano.
+  // Pie del modal: su propia fila bajo el cuerpo con scroll. El submit oculto mantiene Enter dentro del form.
+  const enviar = (
+    <formulario.Subscribe selector={(estado) => [estado.isDirty, estado.isSubmitting] as const}>
+      {([sucio, enviando]) =>
+        !sucio && !siempreActivo ? (
+          <BotonContorno type="button" disabled aria-label={texto} className="w-full">
+            Sin cambios
+          </BotonContorno>
+        ) : (
+          <BotonSello
+            type="button"
+            cargando={enviando}
+            textoCargando="Guardando…"
+            className="w-full"
+            onClick={() => void formulario.handleSubmit()}
+          >
+            {texto}
+          </BotonSello>
+        )
+      }
+    </formulario.Subscribe>
+  )
   return (
-    <div className="sticky bottom-0 z-10 -mx-6 mt-1 grid grid-cols-2 gap-3 bg-white px-6 pt-4 pb-5 sm:flex sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">
-      <TrazoSubrayado className="absolute inset-x-4 top-0 h-2.5 text-[#0D2436]" />
-      <BotonContorno onClick={modal.onCerrar} className="w-full sm:w-auto">
-        Cancelar
-      </BotonContorno>
-      {boton}
-    </div>
+    <>
+      <button type="submit" tabIndex={-1} aria-hidden className="sr-only" />
+      {modal.pie
+        ? createPortal(
+            <div className="grid grid-cols-2 gap-3 bg-white px-(--modal-px) pb-(--modal-px)">
+              <TrazoSubrayado className="col-span-2 h-2.5 text-[#0D2436]" />
+              <BotonContorno onClick={modal.onCerrar} className="w-full">
+                Cancelar
+              </BotonContorno>
+              {enviar}
+            </div>,
+            modal.pie,
+          )
+        : null}
+    </>
   )
 }

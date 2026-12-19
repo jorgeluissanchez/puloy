@@ -1,7 +1,7 @@
 "use client"
 
 import { Dialog } from "@base-ui/react/dialog"
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { ModalContexto } from "./modal-contexto"
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 }
 
 const MARCO =
-  "fixed z-50 flex flex-col overflow-hidden bg-white text-[#0D2436] shadow-[5px_6px_0_#0D2436] ring-[2.5px] ring-[#0D2436] outline-none dialogo-sello " +
+  "fixed z-50 flex flex-col [--modal-px:20px] sm:[--modal-px:24px] overflow-hidden bg-white text-[#0D2436] shadow-[5px_6px_0_#0D2436] ring-[2.5px] ring-[#0D2436] outline-none dialogo-sello " +
   "inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-bottom))] rounded-[1.9rem_1.4rem_1.6rem_1.5rem] " +
   "sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:w-[min(36rem,calc(100vw-2rem))] sm:max-h-[min(calc(100dvh-4rem),52rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.9rem_1.3rem_2.1rem_1.5rem/1.4rem_1.9rem_1.3rem_2rem] sm:pb-0"
 
@@ -22,12 +22,13 @@ const MARCO =
  * (el BotonGuardar del formulario se pega abajo). En celular es una hoja inferior.
  */
 export function DialogoFormulario({ abierto, onCerrar, titulo, descripcion, children }: Props) {
+  const [pie, setPie] = useState<HTMLDivElement | null>(null)
   return (
     <Dialog.Root open={abierto} onOpenChange={(abrir) => (abrir ? undefined : onCerrar())}>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-[#0D2436]/45" />
         <Dialog.Popup className={MARCO}>
-          <header className="flex shrink-0 items-start justify-between gap-3 px-6 pt-5 pb-3">
+          <header className="flex shrink-0 items-start justify-between gap-3 px-(--modal-px) pt-5 pb-3">
             <div className="grid gap-1">
               <Dialog.Title className="font-titulo text-[clamp(30px,3vw,34px)] leading-tight">{titulo}</Dialog.Title>
               {descripcion ? <Dialog.Description className="text-base">{descripcion}</Dialog.Description> : null}
@@ -47,9 +48,10 @@ export function DialogoFormulario({ abierto, onCerrar, titulo, descripcion, chil
               </svg>
             </Dialog.Close>
           </header>
-          <div className="cuerpo-modal min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">
-            <ModalContexto value={{ onCerrar }}>{children}</ModalContexto>
+          <div className="cuerpo-modal min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--modal-px) pb-4">
+            <ModalContexto value={{ onCerrar, pie }}>{children}</ModalContexto>
           </div>
+          <div ref={setPie} className="shrink-0 empty:hidden" />
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
