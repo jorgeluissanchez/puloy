@@ -6,11 +6,12 @@ import { mensajeDeError, supabaseNavegador } from "@/platform/supabase"
 import { EncabezadoPagina } from "@/shared/components/encabezado-pagina"
 import { Cargando } from "@/shared/components/estado-carga"
 import { EstadoVacio } from "@/shared/components/estado-vacio"
-import { rankingQuery } from "../api/ranking"
+import { ordenDeSalidaQuery, rankingQuery } from "../api/ranking"
 import { PodioCategoria } from "../ui/podio-categoria"
 
 export function RankingJuradoPage({ eventoId }: { eventoId: string }) {
   const ranking = useQuery(rankingQuery(supabaseNavegador(), eventoId))
+  const ordenes = useQuery(ordenDeSalidaQuery(supabaseNavegador(), eventoId)).data
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-6">
       <EncabezadoPagina
@@ -27,9 +28,9 @@ export function RankingJuradoPage({ eventoId }: { eventoId: string }) {
         />
       ) : null}
       {ranking.data ? (
-        <div className="grid gap-4 md:block md:columns-2 md:gap-4">
+        <div className="grid gap-8 md:block md:columns-2 md:gap-8">
           {ranking.data.map((c) => (
-            <PodioCategoria key={c.id} categoria={c} conJurados={false} />
+            <PodioCategoria key={c.id} categoria={c} conJurados={false} ordenes={ordenes} />
           ))}
         </div>
       ) : null}

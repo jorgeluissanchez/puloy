@@ -751,3 +751,19 @@
   scrollbar-color: #0d2436 transparent;
   mask-image: linear-gradient(transparent, #000 0.75rem, #000 calc(100% - 0.25rem), transparent);
 }
+
+/* Escalones del podio: crecen desde abajo una vez al entrar. */
+@keyframes escalon-crece {
+  from {
+    transform: scaleY(0);
+  }
+}
+.escalon-crece {
+  transform-origin: bottom;
+  animation: escalon-crece 600ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .escalon-crece {
+    animation: none;
+  }
+}

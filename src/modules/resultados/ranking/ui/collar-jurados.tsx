@@ -1,9 +1,21 @@
 /** Cuentas de jurados: una por jurado del evento, encendidas las que calificaron. */
-export function CollarJurados({ calificaron, total }: { calificaron: number; total?: number }) {
+export function CollarJurados({
+  calificaron,
+  total,
+  pequeno = false,
+}: {
+  calificaron: number
+  total?: number
+  pequeno?: boolean
+}) {
   if (total === undefined) return <span className="text-sm tabular-nums">{calificaron} jurados</span>
   return (
-    <span className="inline-flex items-center gap-2 text-sm">
-      <svg viewBox={`0 0 ${Math.max(total, 1) * 14} 14`} className="h-3.5 w-auto" aria-hidden>
+    <span className={`inline-flex items-center gap-1.5 ${pequeno ? "text-xs" : "text-sm"}`}>
+      <svg
+        viewBox={`0 0 ${Math.max(total, 1) * 14} 14`}
+        className={pequeno ? "h-2.5 w-auto" : "h-3.5 w-auto"}
+        aria-hidden
+      >
         {Array.from({ length: total }, (_, i) => (
           <circle
             // oxlint-disable-next-line react/no-array-index-key -- cuentas fijas

@@ -32,17 +32,36 @@ describe("PodioCategoria", () => {
     expect(screen.getByText("Ganadora")).toBeInTheDocument()
     expect(screen.getAllByText("Orquesta A")).toHaveLength(1)
     expect(screen.getByText("2 de 5")).toBeInTheDocument()
-    expect(within(screen.getByRole("list", { name: "Siguientes puestos" })).getByText("2.º")).toBeInTheDocument()
+    const podio = screen.getByRole("list", { name: "Podio" })
+    expect(within(podio).getByText("2.º puesto:")).toBeInTheDocument()
     expect(screen.getByText("Orquesta C")).toBeInTheDocument()
   })
 
-  it("empate en 1.º: lo dice una vez con la nota del reglamento", () => {
+  it("empate en 1.º: comparten escalón, con sello y la nota del reglamento", () => {
     render(
-      <PodioCategoria categoria={cat(p("a", 90, 1, true), p("b", 90, 1, true), p("c", 70, 3))} conJurados={false} />,
+      <PodioCategoria
+        categoria={cat(p("a", 90, 1, true), p("b", 90, 1, true), p("c", 70, 3))}
+        conJurados={false}
+        ordenes={new Map([["a", 7]])}
+      />,
     )
-    expect(screen.getByText("Empate en el primer puesto")).toBeInTheDocument()
-    expect(screen.getByText("Orquesta A y Orquesta B")).toBeInTheDocument()
+    expect(screen.getByText("1.º puesto, empate:")).toBeInTheDocument()
+    expect(screen.getByText("Ganadoras")).toBeInTheDocument()
+    expect(screen.getByText("Empate")).toBeInTheDocument()
+    expect(screen.getByText("Orquesta A")).toBeInTheDocument()
+    expect(screen.getByText("Orquesta B")).toBeInTheDocument()
+    expect(screen.getByText("Orden de salida")).toBeInTheDocument()
     expect(screen.getByText(NOTA_EMPATE)).toBeInTheDocument()
+  })
+
+  it("muchas por calificar: muestra seis y «+N»", () => {
+    render(
+      <PodioCategoria
+        categoria={cat(...["a", "b", "c", "d", "e", "f", "g", "h"].map((g) => p(g, null, null)))}
+        conJurados={false}
+      />,
+    )
+    expect(screen.getByText("+2")).toBeInTheDocument()
   })
 
   it("del 4.º en adelante va en la lista compacta, con la etiqueta de empate", () => {
