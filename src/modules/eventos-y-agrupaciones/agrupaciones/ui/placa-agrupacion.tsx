@@ -2,6 +2,7 @@ import type { Route } from "next"
 import type { CSSProperties } from "react"
 import Link from "next/link"
 import { IconoCategoria, tintaCategoria, tramaCategoria } from "@/shared/components/icono-categoria"
+import { FichasProgreso } from "@/shared/components/fichas-progreso"
 import { TooltipTinta } from "@/shared/components/tooltip-tinta"
 import { generarPlaca, generarTrama } from "@/shared/lib/trazos-placa"
 import { cn } from "@/shared/lib/utils"
@@ -104,26 +105,13 @@ export function PlacaAgrupacion({ agrupacion: a, hora, totalJurados, atenuada, h
           Descalificada
         </span>
       ) : total > 0 ? (
-        <span className="flex items-center gap-1">
-          <span className="sr-only">{`${a.calificaciones} de ${total} jurados calificaron`}</span>
-          <svg viewBox={`0 0 ${total * 10} 10`} className="h-2.5 w-auto" aria-hidden>
-            {Array.from({ length: total }, (_, i) => (
-              // oxlint-disable-next-line react/no-array-index-key -- cuentas fijas
-              <circle
-                key={i}
-                cx={5 + i * 10}
-                cy={5}
-                r={3.8}
-                fill={i < a.calificaciones ? "#0D2436" : "#FFFFFF"}
-                stroke="#0D2436"
-                strokeWidth={1}
-              />
-            ))}
-          </svg>
-          <span className="text-xs tabular-nums" aria-hidden>
-            {a.calificaciones}/{total}
-          </span>
-        </span>
+        <FichasProgreso
+          hechas={a.calificaciones}
+          total={total}
+          unidad="jurados calificaron"
+          tamano="sm"
+          relleno={tinta.texto === "#FFFFFF" ? "#FFC603" : "#0D2436"}
+        />
       ) : null}
       <MenuTinta
         disparador={

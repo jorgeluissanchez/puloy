@@ -797,3 +797,21 @@
     animation: none;
   }
 }
+
+/* FichasProgreso: las fichas hechas se rellenan una a una al entrar. */
+@keyframes ficha-llena {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.6);
+  }
+}
+.ficha-llena {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ficha-llena 260ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ficha-llena {
+    animation: none;
+  }
+}

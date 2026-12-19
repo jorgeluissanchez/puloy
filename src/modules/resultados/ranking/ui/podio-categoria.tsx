@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react"
+import { FichasProgreso } from "@/shared/components/fichas-progreso"
 import { CapaAfiche } from "@/shared/components/capa-afiche"
 import { IconoCategoria, tintaCategoria, tramaCategoria } from "@/shared/components/icono-categoria"
 import { TrazoSubrayado } from "@/shared/components/trazos"
@@ -6,7 +7,6 @@ import { AFICHE, ROJO_CON_TEXTO } from "@/shared/marca/afiche"
 import { generarTrama, prng } from "@/shared/lib/trazos-placa"
 import { cn } from "@/shared/lib/utils"
 import { formatearPuntaje, NOTA_EMPATE, repartir, type Puesto, type RankingCategoria } from "../model/ranking"
-import { CollarJurados } from "./collar-jurados"
 
 interface Props {
   categoria: RankingCategoria
@@ -137,7 +137,14 @@ export function PodioCategoria({ categoria, conJurados, totalJurados, ordenes }:
                   <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="font-semibold text-balance">{p.nombre}</span>
                     {p.empate ? <SelloEmpate /> : null}
-                    {conJurados ? <CollarJurados calificaron={p.jurados ?? 0} total={totalJurados} pequeno /> : null}
+                    {conJurados && totalJurados !== undefined ? (
+                      <FichasProgreso
+                        hechas={p.jurados ?? 0}
+                        total={totalJurados}
+                        unidad="jurados calificaron"
+                        tamano="sm"
+                      />
+                    ) : null}
                   </span>
                   <span className="text-institucional font-bold tabular-nums">{formatearPuntaje(p.puntaje)}</span>
                 </li>
@@ -216,8 +223,14 @@ function Escalon({
         <span className="font-titulo text-institucional text-2xl leading-none tabular-nums sm:text-3xl">
           {formatearPuntaje(grupos[0]?.puntaje ?? null)}
         </span>
-        {conJurados && grupos[0] ? (
-          <CollarJurados calificaron={grupos[0].jurados ?? 0} total={totalJurados} pequeno />
+        {conJurados && grupos[0] && totalJurados !== undefined ? (
+          <FichasProgreso
+            hechas={grupos[0].jurados ?? 0}
+            total={totalJurados}
+            unidad="jurados calificaron"
+            tamano="sm"
+            className="justify-center"
+          />
         ) : null}
       </div>
       <div aria-hidden className={cn("escalon-crece relative grid place-items-center", e.alto)}>

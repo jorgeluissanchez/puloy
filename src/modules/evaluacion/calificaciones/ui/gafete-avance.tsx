@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react"
+import { FichasProgreso } from "@/shared/components/fichas-progreso"
 import { CapaAfiche } from "@/shared/components/capa-afiche"
 import { SelloIniciales, tintaDe } from "@/shared/components/sello-iniciales"
 import { porcentaje } from "../../shared/model/avance"
@@ -9,14 +9,12 @@ const ROSETA = Array.from({ length: 28 }, (_, i) => {
   const r = i % 2 ? 43 : 49
   return `${(50 + Math.cos(a) * r).toFixed(1)},${(50 + Math.sin(a) * r).toFixed(1)}`
 }).join("")
-const ANCHO = 300
 
 /** Gafete de avance: sello de iniciales, collar de cuentas con el color del jurado y su % en un sello. */
 export function GafeteAvance({ jurado, onVerPendientes }: { jurado: AvanceJurado; onVerPendientes: () => void }) {
   const tinta = tintaDe(jurado.nombre)
   const { enviadas, total } = jurado.avance
   const termino = jurado.pendientes.length === 0
-  const r = Math.min(7, (ANCHO - 16) / Math.max(total, 1) / 2 - 0.5)
   return (
     <article
       aria-label={jurado.nombre}
@@ -45,40 +43,12 @@ export function GafeteAvance({ jurado, onVerPendientes }: { jurado: AvanceJurado
           {termino ? <CapaAfiche id="mariposa-05" className="absolute -top-4 -right-3 w-8 rotate-12" /> : null}
         </span>
       </div>
-      <svg
-        viewBox={`0 0 ${ANCHO} 36`}
-        className="h-auto w-full"
-        role="img"
-        aria-label={`Avance de ${jurado.nombre}: ${enviadas} de ${total}`}
-      >
-        <path
-          className="hilo-dibujar"
-          pathLength={400}
-          d={`M2 16 C60 4 90 28 150 16 S240 4 298 16`}
-          fill="none"
-          stroke="#102335"
-          strokeOpacity={0.9}
-          strokeWidth={1.4}
-        />
-        {Array.from({ length: total }, (_, i) => {
-          const t = total === 1 ? 0.5 : i / (total - 1)
-          return (
-            <circle
-              // oxlint-disable-next-line react/no-array-index-key -- cuentas fijas
-              key={i}
-              className="cuenta-cae"
-              style={{ animationDelay: `${250 + i * 40}ms` } as CSSProperties}
-              cx={8 + t * (ANCHO - 16)}
-              cy={16 - Math.sin(t * Math.PI * 2) * 5}
-              r={r}
-              fill={i < enviadas ? tinta.fondo : "#FFFFFF"}
-              stroke="#102335"
-
-              strokeWidth={1.3}
-            />
-          )
-        })}
-      </svg>
+      <FichasProgreso
+        hechas={enviadas}
+        total={total}
+        unidad={`agrupaciones calificadas por ${jurado.nombre}`}
+        relleno={tinta.fondo}
+      />
       {termino ? (
         <p className="text-base">Calificó todas las agrupaciones.</p>
       ) : (

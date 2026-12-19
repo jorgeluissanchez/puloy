@@ -3,7 +3,7 @@ import { ItemTinta, MenuTinta } from "@/shared/components/menu-tinta"
 import { BotonMenuPuntos } from "@/shared/components/boton-menu-puntos"
 import type { Collar } from "../model/collar-jurado"
 import type { Jurado } from "../model/jurado"
-import { CollarCuentas } from "./collar-cuentas"
+import { FichasProgreso } from "@/shared/components/fichas-progreso"
 
 /** Credencial del jurado en la noche: cinta de color, sello de iniciales, nombre con la letra del lema y su collar. */
 export function GafeteJurado({ jurado, collar, onQuitar }: { jurado: Jurado; collar: Collar; onQuitar: () => void }) {
@@ -32,7 +32,12 @@ export function GafeteJurado({ jurado, collar, onQuitar }: { jurado: Jurado; col
           </ItemTinta>
         </MenuTinta>
       </div>
-      <CollarCuentas collar={collar} nombre={jurado.nombre} />
+      <FichasProgreso
+        hechas={collar.enviadas}
+        total={collar.total}
+        unidad="agrupaciones calificadas"
+        relleno="#01A934"
+      />
     </article>
   )
 }
