@@ -4,7 +4,22 @@ import { RAIZ_RESULTADOS } from "../../shared/api/keys"
 import { filaRankingSchema, type ArgumentosRanking } from "./dto"
 import { aRankingPorCategoria } from "./mapper"
 
-export const rankingKeys = { delEvento: (eventoId: string) => [...RAIZ_RESULTADOS, "ranking", eventoId] as const }
+export const rankingKeys = {
+  delEvento: (eventoId: string) => [...RAIZ_RESULTADOS, "ranking", eventoId] as const,
+  juradosDelEvento: (eventoId: string) => [...RAIZ_RESULTADOS, "jurados", eventoId] as const,
+}
+
+/** Para leer «2 de 5»: cuántos jurados tiene asignados el evento (solo admin). */
+export const juradosDelEventoQuery = (cliente: ClienteSupabase, eventoId: string) =>
+  queryOptions({
+    queryKey: rankingKeys.juradosDelEvento(eventoId),
+    queryFn: async () => {
+      const { data, error } = await cliente.from("event_jurors").select("juror_id").eq("event_id", eventoId)
+      if (error) throw error
+      return data.length
+    },
+    staleTime: 0,
+  })
 
 /** Se recalcula al abrir: cambia con cada calificación, anulación o descalificación. */
 export const rankingQuery = (cliente: ClienteSupabase, eventoId: string) =>

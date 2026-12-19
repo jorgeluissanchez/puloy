@@ -1,73 +1,135 @@
 import { Trophy } from "lucide-react"
 import { RamoEsquina } from "@/shared/components/ilustraciones"
-import { Badge } from "@/shared/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table"
-import { etiquetaPuesto, formatearPuntaje, type RankingCategoria } from "../model/ranking"
+import { cn } from "@/shared/lib/utils"
+import {
+  formatearPuntaje,
+  ganadoras,
+  NOTA_EMPATE,
+  repartir,
+  textoJurados,
+  type Puesto,
+  type RankingCategoria,
+} from "../model/ranking"
 
-/** `conJurados`: solo el admin ve cuántos jurados calificaron (los jurados reciben null). */
-export function TablaRanking({ categoria, conJurados }: { categoria: RankingCategoria; conJurados: boolean }) {
+interface Props {
+  categoria: RankingCategoria
+  /** Solo el admin ve cuántos jurados calificaron (los jurados reciben null). */
+  conJurados: boolean
+  totalJurados?: number
+}
+
+export function TablaRanking({ categoria, conJurados, totalJurados }: Props) {
+  const { calificadas, porCalificar } = repartir(categoria)
   return (
     <Card className="overflow-hidden pt-0">
       <Revelacion categoria={categoria} />
-      <CardHeader>
+      <CardHeader className={calificadas.length === 0 ? "pt-5" : undefined}>
         <CardTitle className="text-xl font-semibold">{categoria.nombre}</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="grid gap-3">
         {categoria.puestos.length === 0 ? (
           <p className="text-muted-foreground">Sin agrupaciones en competencia.</p>
+        ) : calificadas.length === 0 ? (
+          <SinCalificaciones porCalificar={porCalificar} />
         ) : (
-          <Table aria-label={`Ranking de ${categoria.nombre}`}>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-32">Puesto</TableHead>
-                <TableHead>Agrupación</TableHead>
-                <TableHead className="text-right">Puntaje</TableHead>
-                {conJurados ? <TableHead className="text-right">Jurados</TableHead> : null}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {categoria.puestos.map((p) => (
-                <TableRow key={p.grupoId} className={p.puesto === 1 ? "bg-accent/40 font-semibold" : undefined}>
-                  <TableCell className="tabular-nums">{etiquetaPuesto(p)}</TableCell>
-                  <TableCell className="whitespace-normal">
-                    {p.nombre}
-                    {p.puesto === 1 ? (
-                      <Badge className="ml-2">
-                        <Trophy aria-hidden />
-                        Ganador
-                      </Badge>
-                    ) : null}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{formatearPuntaje(p.puntaje)}</TableCell>
-                  {conJurados ? <TableCell className="text-right tabular-nums">{p.jurados ?? 0}</TableCell> : null}
+          <>
+            <Table aria-label={`Ranking de ${categoria.nombre}`} className="table-fixed">
+              <colgroup>
+                <col className="w-20" />
+                <col />
+                <col className="w-24" />
+                {conJurados ? <col className="w-24 md:w-40" /> : null}
+              </colgroup>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Puesto</TableHead>
+                  <TableHead>Agrupación</TableHead>
+                  <TableHead className="text-right">Puntaje</TableHead>
+                  {conJurados ? (
+                    <TableHead className="text-right whitespace-normal">Jurados que calificaron</TableHead>
+                  ) : null}
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {calificadas.map((p) => (
+                  <Fila key={p.grupoId} puesto={p} conJurados={conJurados} totalJurados={totalJurados} />
+                ))}
+              </TableBody>
+            </Table>
+            {porCalificar.length > 0 ? (
+              <p className="text-muted-foreground text-sm">
+                <span className="text-foreground font-semibold">Por calificar:</span>{" "}
+                {porCalificar.map((p) => p.nombre).join(", ")}
+              </p>
+            ) : null}
+          </>
         )}
       </CardContent>
     </Card>
   )
 }
 
-/** Momento de revelación: el ganador bajo el sol de rayos, entre cayenas. */
+function Fila({ puesto: p, conJurados, totalJurados }: { puesto: Puesto } & Omit<Props, "categoria">) {
+  const primero = p.puesto === 1
+  return (
+    <TableRow className={cn(primero && "bg-exito/10 hover:bg-exito/15")}>
+      <TableCell className="font-semibold tabular-nums">
+        <span className="inline-flex items-center gap-1">
+          {primero ? <Trophy className="text-institucional size-4" aria-label="Primer puesto" /> : null}
+          {p.puesto}.º
+        </span>
+      </TableCell>
+      <TableCell className={cn("whitespace-normal", primero && "font-semibold")}>
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {p.nombre}
+          {p.empate ? (
+            <span className="border-aviso bg-aviso/25 text-institucional rounded-full border px-2 text-xs font-semibold">
+              Empate
+            </span>
+          ) : null}
+        </span>
+      </TableCell>
+      <TableCell className="text-right font-semibold tabular-nums">{formatearPuntaje(p.puntaje)}</TableCell>
+      {conJurados ? (
+        <TableCell className="text-right tabular-nums">{textoJurados(p.jurados, totalJurados)}</TableCell>
+      ) : null}
+    </TableRow>
+  )
+}
+
+function SinCalificaciones({ porCalificar }: { porCalificar: Puesto[] }) {
+  const n = porCalificar.length
+  return (
+    <div className="bg-muted/60 grid gap-1 rounded-lg border border-dashed px-4 py-3">
+      <p className="font-semibold">Aún sin calificaciones</p>
+      <p className="text-muted-foreground text-sm">
+        {n === 1 ? "Falta 1 agrupación" : `Faltan ${n} agrupaciones`}: {porCalificar.map((p) => p.nombre).join(", ")}
+      </p>
+    </div>
+  )
+}
+
+/** Momento de revelación: el ganador bajo el sol de rayos; si hay empate, se dice sin rodeos. */
 function Revelacion({ categoria }: { categoria: RankingCategoria }) {
-  const ganadores = categoria.puestos.filter((p) => p.puesto === 1)
-  if (ganadores.length === 0) return null
+  const primeras = ganadoras(categoria)
+  if (primeras.length === 0) return null
+  const empate = primeras.length > 1
   return (
     <div className="papel text-institucional relative isolate overflow-hidden px-5 pt-8 pb-6 md:px-6">
       <RamoEsquina animada lado="derecha" className="absolute -top-3 -right-3 -z-10 w-28 md:w-36" />
       <div className="animate-aparecer grid gap-1">
         <p className="text-sm font-semibold">
-          {ganadores.length > 1 ? "Ganadoras en empate" : "Ganadora"} · {categoria.nombre}
+          {empate ? "Empate en el primer puesto" : "Ganadora"} · {categoria.nombre}
         </p>
-        {ganadores.map((g) => (
-          <p key={g.grupoId} className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <span className="font-titulo text-h2 md:text-h1">{g.nombre}</span>
-            <span className="text-tradicion text-2xl font-bold tabular-nums">{formatearPuntaje(g.puntaje)}</span>
-          </p>
-        ))}
+        <p className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <span className="font-titulo text-h2 md:text-h1">{primeras.map((g) => g.nombre).join(" y ")}</span>
+          <span className="text-tradicion text-2xl font-bold tabular-nums">
+            {formatearPuntaje(primeras[0]?.puntaje ?? null)}
+          </span>
+        </p>
+        {empate ? <p className="text-sm">{NOTA_EMPATE}</p> : null}
       </div>
     </div>
   )
