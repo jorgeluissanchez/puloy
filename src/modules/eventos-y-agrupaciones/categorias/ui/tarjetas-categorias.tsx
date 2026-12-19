@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react"
 import { BotonMenuPuntos } from "@/shared/components/boton-menu-puntos"
 import { IconoCategoria, tintaCategoria, tramaCategoria } from "@/shared/components/icono-categoria"
+import { MarcoTinta } from "@/shared/components/marco-tinta"
 import { generarPlaca, generarTrama } from "@/shared/lib/trazos-placa"
 import { plural } from "@/shared/lib/plural"
 import { SignoMas, TarjetaCrear } from "@/shared/components/tarjeta-crear"
@@ -30,19 +31,14 @@ function Tarjeta({
   const placa = generarPlaca(`categoria-${c.id}`)
   const borrable = puedeBorrarCategoria(c)
   return (
-    <li
+    <MarcoTinta
+      as="li"
+      semilla={`categoria-${c.id}`}
       aria-label={c.nombre}
-      className="group/cat relative isolate grid min-h-52 content-start gap-2 md:rotate-(--giro)"
-      style={
-        {
-          color: tinta.texto,
-          "--giro": `${placa.inclinacion / 2}deg`,
-          padding: `calc(${placa.seguro.arriba * 2}px + 14px) calc(${placa.seguro.derecha}% + 14px) calc(${placa.seguro.abajo * 2}px + 14px) calc(${placa.seguro.izquierda}% + 14px)`,
-        } as CSSProperties
-      }
-    >
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 -z-10 size-full">
-        <path d={placa.silueta} fill={tinta.fondo} />
+      amplitud={0.5}
+      altoEstimado={230}
+      relleno={tinta.fondo}
+      decoracion={
         <path
           d={generarTrama(c.id, trama.estilo, 4, 14)}
           fill="none"
@@ -51,15 +47,10 @@ function Tarjeta({
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
         />
-        <path
-          d={placa.silueta}
-          fill="none"
-          stroke="#0D2436"
-          strokeWidth={placa.grosor}
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
+      }
+      className="group/cat grid min-h-52 content-start gap-2 md:rotate-(--giro)"
+      style={{ color: tinta.texto, "--giro": `${placa.inclinacion / 2}deg` } as CSSProperties}
+    >
       <div className="flex items-start justify-between gap-2">
         <span className="inline-grid size-14 place-items-center rounded-full bg-white text-[#0D2436] ring-[2.5px] ring-[#0D2436] transition-transform duration-300 group-hover/cat:-rotate-12 group-hover/cat:scale-110 motion-reduce:transition-none">
           <IconoCategoria nombre={c.nombre} className="size-9" />
@@ -118,7 +109,7 @@ function Tarjeta({
           {c.agrupaciones === 0 ? "Sin agrupaciones" : plural(c.agrupaciones, "agrupación", "agrupaciones")}
         </span>
       </div>
-    </li>
+    </MarcoTinta>
   )
 }
 

@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react"
-import { ContornoMano } from "@/shared/components/contorno-mano"
+import { MarcoTinta } from "@/shared/components/marco-tinta"
 import { IconoCategoria, tintaCategoria, tramaCategoria } from "@/shared/components/icono-categoria"
 import { SelloIniciales } from "@/shared/components/sello-iniciales"
 import { formatearNoche } from "@/shared/lib/fechas"
@@ -57,12 +57,13 @@ export function FichaAgrupacion({
   const figuras = Math.min(a.integrantes ?? 0, MAX_FIGURAS)
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <section
+      <MarcoTinta
+        as="section"
+        semilla={a.id}
         aria-label="Datos de la agrupación"
-        className="relative isolate grid grid-cols-[minmax(0,1fr)] gap-5 p-6 sm:grid-cols-[auto_minmax(0,1fr)]"
-      >
-        <ContornoMano color="#0D2436" semilla={a.id} />
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 -z-10 size-full">
+        amplitud={0.4}
+        altoEstimado={320}
+        decoracion={
           <path
             d={generarTrama(a.id, trama.estilo, 88, 96)}
             fill="none"
@@ -70,9 +71,11 @@ export function FichaAgrupacion({
             strokeWidth={2.4}
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
-            transform="translate(35 0)"
+            transform="translate(24 -4)"
           />
-        </svg>
+        }
+        className="grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-[auto_minmax(0,1fr)]"
+      >
         <div
           className="relative isolate grid size-36 place-items-center justify-self-center"
           style={{ color: tinta.texto, rotate: `${placa.inclinacion * 2}deg` } as CSSProperties}
@@ -151,7 +154,7 @@ export function FichaAgrupacion({
             )}
           </Dato>
         </dl>
-      </section>
+      </MarcoTinta>
       <CarneRepresentante representante={representante} onAgregar={onAgregarRepresentante} />
     </div>
   )

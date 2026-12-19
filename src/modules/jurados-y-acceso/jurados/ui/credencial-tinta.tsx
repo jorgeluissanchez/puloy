@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react"
-import { generarPlaca, prng } from "@/shared/lib/trazos-placa"
+import { MarcoTinta } from "@/shared/components/marco-tinta"
+import { prng } from "@/shared/lib/trazos-placa"
 import { cn } from "@/shared/lib/utils"
 
 const NOCHE = "#0D2436"
@@ -22,29 +23,13 @@ export function CredencialTinta({
   children: ReactNode
   className?: string
 }) {
-  const placa = generarPlaca(semilla)
   const giro = (prng(`${semilla}:giro`)() * 3 - 1.5).toFixed(2)
   return (
     <article
       aria-label={etiqueta}
-      className={cn("gafete-colgado relative isolate grid content-start gap-4 px-6 pt-16 pb-6", className)}
+      className={cn("gafete-colgado relative isolate grid pt-6", className)}
       style={{ "--giro": `${giro}deg` } as CSSProperties}
     >
-      <svg
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-6 bottom-0 -z-10 h-[calc(100%-1.5rem)] w-full"
-      >
-        <path
-          d={placa.silueta}
-          fill="#FFFFFF"
-          stroke={NOCHE}
-          strokeWidth={placa.grosor}
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
       <svg
         viewBox="0 0 80 50"
         aria-hidden
@@ -61,7 +46,9 @@ export function CredencialTinta({
         />
         <path d="M33 39.8c4.6-.6 9.4-.6 14 .1" fill="none" stroke={NOCHE} strokeWidth={2.8} strokeLinecap="round" />
       </svg>
-      {children}
+      <MarcoTinta semilla={semilla} amplitud={0.3} altoEstimado={280} className="grid content-start gap-4">
+        {children}
+      </MarcoTinta>
     </article>
   )
 }

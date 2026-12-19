@@ -99,25 +99,9 @@ export function TarjetaJurado({ ficha, eventosLibres, onVerDetalle, onAsignar, o
   const tinta = tintaDe(ficha.nombre)
   return (
     <CredencialTinta semilla={ficha.id} color={tinta.fondo} etiqueta={ficha.nombre}>
-      <div className="absolute top-11 right-5">
-        <MenuTinta disparador={<BotonMenuPuntos aria-label={`Acciones de ${ficha.nombre}`} />}>
-          <ItemTinta icono="ver" onClick={onVerDetalle}>
-            Ver detalle
-          </ItemTinta>
-          {eventosLibres.map((e) => (
-            <ItemTinta key={e.id} icono="asignar" onClick={() => onAsignar(e.id)}>
-              Asignar a {e.nombre}
-            </ItemTinta>
-          ))}
-          <SeparadorTinta />
-          <ItemTinta icono="llave" onClick={onNuevaContrasena}>
-            Generar nueva contraseña
-          </ItemTinta>
-        </MenuTinta>
-      </div>
-      <div className="flex items-center gap-4 pr-8">
+      <div className="flex items-center gap-4">
         <SelloIniciales nombre={ficha.nombre} className="size-20 shrink-0 -rotate-6" />
-        <div className="grid min-w-0 gap-2">
+        <div className="grid min-w-0 flex-1 gap-2">
           <h3 className="font-titulo text-institucional text-2xl leading-tight break-words">{ficha.nombre}</h3>
           <button
             type="button"
@@ -131,6 +115,22 @@ export function TarjetaJurado({ ficha, eventosLibres, onVerDetalle, onAsignar, o
             {ficha.usuario}
             <IconoCopiar copiado={copiado} />
           </button>
+        </div>
+        <div className="-mt-1 -mr-2 shrink-0 self-start">
+          <MenuTinta disparador={<BotonMenuPuntos aria-label={`Acciones de ${ficha.nombre}`} />}>
+            <ItemTinta icono="ver" onClick={onVerDetalle}>
+              Ver detalle
+            </ItemTinta>
+            {eventosLibres.map((e) => (
+              <ItemTinta key={e.id} icono="asignar" onClick={() => onAsignar(e.id)}>
+                Asignar a {e.nombre}
+              </ItemTinta>
+            ))}
+            <SeparadorTinta />
+            <ItemTinta icono="llave" onClick={onNuevaContrasena}>
+              Generar nueva contraseña
+            </ItemTinta>
+          </MenuTinta>
         </div>
       </div>
       <SelloEstado estado={ficha.estado} />

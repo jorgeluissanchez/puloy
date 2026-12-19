@@ -17,6 +17,7 @@ export function MarcoTinta({
   altoEstimado = 320,
   color = NOCHE,
   relleno = "#FFFFFF",
+  decoracion,
   className,
   style,
   children,
@@ -28,10 +29,12 @@ export function MarcoTinta({
   altoEstimado?: number
   color?: string
   relleno?: string
+  /** Trazos dentro del mismo viewBox 100 × 100, entre el relleno y la tinta del borde (tramas, sombras). */
+  decoracion?: ReactNode
   className?: string
   style?: CSSProperties
   children: ReactNode
-} & Record<`aria-${string}`, string | undefined>) {
+} & Record<`aria-${string}`, string | undefined> & { id?: string }) {
   const placa = generarPlaca(semilla, amplitud)
   const vertical = (pct: number) => `${Math.round((pct * altoEstimado) / 100 + placa.grosor + MARGEN_PX)}px`
   const horizontal = (pct: number) => `calc(${pct}% + ${placa.grosor + MARGEN_PX}px)`
@@ -53,9 +56,11 @@ export function MarcoTinta({
         aria-hidden
         className="marco-tinta-borde pointer-events-none absolute inset-0 -z-10 size-full"
       >
+        <path d={placa.silueta} fill={relleno} />
+        {decoracion}
         <path
           d={placa.silueta}
-          fill={relleno}
+          fill="none"
           stroke={color}
           strokeWidth={placa.grosor}
           strokeLinejoin="round"

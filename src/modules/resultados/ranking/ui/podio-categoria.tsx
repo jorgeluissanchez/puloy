@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react"
+import { MarcoTinta } from "@/shared/components/marco-tinta"
 import { FichasProgreso } from "@/shared/components/fichas-progreso"
 import { CapaAfiche } from "@/shared/components/capa-afiche"
 import { IconoCategoria, tintaCategoria, tramaCategoria } from "@/shared/components/icono-categoria"
 import { TrazoSubrayado } from "@/shared/components/trazos"
 import { AFICHE, ROJO_CON_TEXTO } from "@/shared/marca/afiche"
-import { generarTrama, prng } from "@/shared/lib/trazos-placa"
+import { generarTrama } from "@/shared/lib/trazos-placa"
 import { cn } from "@/shared/lib/utils"
 import { formatearPuntaje, NOTA_EMPATE, repartir, type Puesto, type RankingCategoria } from "../model/ranking"
 
@@ -40,15 +41,6 @@ const ESCALON: Record<1 | 2 | 3, { color: string; alto: string; columna: string;
   },
 }
 
-const fx = (x: number) => x.toFixed(1)
-
-/** Silueta de rotulador casi recta: en tarjetas altas la placa ondulada se deforma demasiado. */
-function contornoSuave(semilla: string) {
-  const r = prng(semilla)
-  const v = () => (r() - 0.5) * 1.6
-  return `M${fx(2 + v())} ${fx(2.5 + v())} Q50 ${fx(1 + v())} ${fx(98 + v())} ${fx(2 + v())} Q${fx(99 + v())} 50 ${fx(97.5 + v())} ${fx(98 + v())} Q50 ${fx(99 + v())} ${fx(2.5 + v())} ${fx(97.5 + v())} Q${fx(1 + v())} 50 ${fx(2 + v())} ${fx(2.5 + v())}Z`
-}
-
 const numeroTinta: CSSProperties = { WebkitTextStroke: `5px ${AFICHE.noche}`, paintOrder: "stroke fill" }
 
 /** Tarjeta de una categoría: podio de tres escalones dibujados, el resto en lista y las pendientes en fichas. */
@@ -56,33 +48,26 @@ export function PodioCategoria({ categoria, conJurados, totalJurados, ordenes }:
   const { calificadas, porCalificar } = repartir(categoria)
   const tinta = tintaCategoria(categoria.nombre)
   const trama = tramaCategoria(categoria.nombre)
-  const contorno = contornoSuave(categoria.id)
   const escalones = ([1, 2, 3] as const)
     .map((n) => ({ n, grupos: calificadas.filter((p) => p.puesto === n) }))
     .filter((e) => e.grupos.length > 0)
   const resto = calificadas.filter((p) => (p.puesto ?? 0) > 3)
   const hayEmpateArriba = escalones.some((e) => e.grupos.length > 1)
   return (
-    <article
+    <MarcoTinta
+      as="article"
+      semilla={categoria.id}
       aria-label={`Ranking de ${categoria.nombre}`}
-      className="relative isolate mb-8 grid gap-5 p-5 break-inside-avoid sm:p-7"
+      amplitud={0.15}
+      altoEstimado={520}
+      className="mb-8 grid gap-5 break-inside-avoid"
     >
       <svg
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
+        viewBox="30 4 40 22"
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 size-full"
+        data-adorno
+        className="pointer-events-none absolute top-5 right-6 h-10 w-20 rotate-6"
       >
-        <path
-          d={contorno}
-          fill="#FFFFFF"
-          stroke={AFICHE.noche}
-          strokeWidth={2.6}
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-      <svg viewBox="30 4 40 22" aria-hidden className="pointer-events-none absolute top-4 right-5 h-10 w-20 rotate-6">
         <path
           d={generarTrama(categoria.id, trama.estilo)}
           fill="none"
@@ -183,7 +168,7 @@ export function PodioCategoria({ categoria, conJurados, totalJurados, ordenes }:
           </ul>
         </div>
       ) : null}
-    </article>
+    </MarcoTinta>
   )
 }
 

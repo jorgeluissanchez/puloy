@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Confirmar } from "@/shared/components/confirmar"
-import { ContornoMano } from "@/shared/components/contorno-mano"
+import { MarcoTinta } from "@/shared/components/marco-tinta"
 import { cn } from "@/shared/lib/utils"
 import { Switch } from "@/shared/ui/switch"
 import { textoInterruptor, type Interruptor } from "../model/evento"
@@ -38,8 +38,13 @@ export function InterruptoresEvento({ calificacionHabilitada, rankingPublicado, 
   const fila = (interruptor: Interruptor, valor: boolean) => {
     const t = textos[interruptor]
     return (
-      <div className="relative isolate flex items-start gap-4 p-5">
-        <ContornoMano color={valor ? "#01A934" : "#0D2436"} />
+      <MarcoTinta
+        semilla={`interruptor-${interruptor}`}
+        color={valor ? "#01A934" : "#0D2436"}
+        amplitud={0.3}
+        altoEstimado={140}
+        className="flex items-start gap-4"
+      >
         <svg viewBox="0 0 32 32" aria-hidden className="size-10 shrink-0 -rotate-12">
           <g
             fill={valor ? "#FFC603" : "#FFFFFF"}
@@ -74,7 +79,7 @@ export function InterruptoresEvento({ calificacionHabilitada, rankingPublicado, 
           </span>
           <span className="text-sm">{valor ? t.activo : t.inactivo}</span>
         </div>
-      </div>
+      </MarcoTinta>
     )
   }
 

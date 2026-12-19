@@ -1,7 +1,7 @@
 "use client"
 
 import { toast } from "sonner"
-import { ContornoMano } from "@/shared/components/contorno-mano"
+import { MarcoTinta } from "@/shared/components/marco-tinta"
 import { SelloIniciales } from "@/shared/components/sello-iniciales"
 import type { Representante } from "../model/agrupacion"
 
@@ -81,8 +81,14 @@ export function CarneRepresentante({
   onAgregar: () => void
 }) {
   return (
-    <section aria-labelledby="titulo-representante" className="relative isolate grid content-start gap-4 px-8 py-7">
-      <ContornoMano color="#0D2436" semilla="carne-representante" />
+    <MarcoTinta
+      as="section"
+      semilla="carne-representante"
+      aria-labelledby="titulo-representante"
+      amplitud={0.4}
+      altoEstimado={260}
+      className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4"
+    >
       <span
         aria-hidden
         className="absolute top-0 left-1/2 h-3 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#01B1EE] ring-2 ring-[#0D2436]"
@@ -127,6 +133,6 @@ export function CarneRepresentante({
           </button>
         </div>
       )}
-    </section>
+    </MarcoTinta>
   )
 }
