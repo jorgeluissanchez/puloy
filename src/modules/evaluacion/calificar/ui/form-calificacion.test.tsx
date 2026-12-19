@@ -81,6 +81,39 @@ describe("FormCalificacion", () => {
       within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Enviar calificación" }),
     )
 
-    expect(await screen.findByText("La calificación de este evento está cerrada.")).toBeInTheDocument()
+    expect(await screen.findByRole("alert")).toHaveTextContent("La calificación de este evento está cerrada.")
+    expect(screen.queryByRole("button", { name: "Reintentar" })).not.toBeInTheDocument()
+  })
+
+  it("si falla la red conserva las notas y permite reintentar", async () => {
+    const onEnviar = vi.fn().mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce("id")
+    const usuario = userEvent.setup()
+    render(<FormCalificacion criterios={criterios} onEnviar={onEnviar} />)
+    await llenarTodo(usuario)
+    await usuario.click(screen.getByRole("button", { name: "Revisar y enviar" }))
+    await usuario.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Enviar calificación" }),
+    )
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("No hay conexión con el servidor")
+    expect(screen.getByText(/^No se envió la calificación\. No hay conexión/)).toBeInTheDocument()
+    expect(screen.getByLabelText("Puntaje")).toHaveTextContent("100.00")
+    await usuario.click(screen.getByRole("button", { name: "Reintentar" }))
+
+    await waitFor(() => expect(onEnviar).toHaveBeenCalledTimes(2))
+    expect(await screen.findByText("Calificación enviada.")).toBeInTheDocument()
+  })
+
+  it("con la sesión vencida ofrece volver a entrar", async () => {
+    const onEnviar = vi.fn().mockRejectedValue({ code: "PGRST301", message: "JWT expired" })
+    const usuario = userEvent.setup()
+    render(<FormCalificacion criterios={criterios} onEnviar={onEnviar} />)
+    await llenarTodo(usuario)
+    await usuario.click(screen.getByRole("button", { name: "Revisar y enviar" }))
+    await usuario.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Enviar calificación" }),
+    )
+
+    expect(await screen.findByRole("link", { name: "Volver a entrar" })).toHaveAttribute("href", "/login")
   })
 })

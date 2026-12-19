@@ -1,10 +1,12 @@
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
-import { mensajeDeError } from "@/platform/supabase"
+import { mensajeDeError, tipoDeError, type TipoDeError } from "@/platform/supabase"
 import { useFormulario } from "@/shared/forms"
-import { Alert, AlertDescription } from "@/shared/ui/alert"
+import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert"
 import { Button } from "@/shared/ui/button"
+import { borrarBorrador, guardarBorrador, leerBorrador, type Almacen } from "../model/borrador"
 import {
   aCalificacionValida,
   crearEsquemaCalificacion,
@@ -20,38 +22,60 @@ import { TotalEnVivo } from "./total-en-vivo"
 interface Props {
   criterios: readonly Criterio[]
   onEnviar: (valores: CalificacionValida) => Promise<unknown>
+  /** Con id, las notas se guardan en este equipo mientras se escriben y se recuperan al volver. */
+  grupoId?: string
 }
 
-export function FormCalificacion({ criterios, onEnviar }: Props) {
+const almacen = (): Almacen | undefined => (typeof window === "undefined" ? undefined : window.localStorage)
+
+export function FormCalificacion({ criterios, onEnviar, grupoId }: Props) {
   const [porConfirmar, setPorConfirmar] = useState<CalificacionValida | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [fallo, setFallo] = useState<{ tipo: TipoDeError; mensaje: string; valores: CalificacionValida } | null>(null)
+  const [enviando, setEnviando] = useState(false)
+  const [anuncio, setAnuncio] = useState("")
+  const iniciales = valoresIniciales(criterios)
   const formulario = useFormulario({
-    defaultValues: valoresIniciales(criterios),
+    defaultValues: grupoId ? leerBorrador(almacen(), grupoId, iniciales) : iniciales,
     validators: { onSubmit: crearEsquemaCalificacion(criterios) },
+    listeners: {
+      onChange: ({ formApi }) => {
+        if (grupoId) guardarBorrador(almacen(), grupoId, formApi.state.values)
+      },
+    },
     onSubmit: ({ value }) => setPorConfirmar(aCalificacionValida(value)),
   })
 
-  async function confirmar() {
-    if (!porConfirmar) return
-    setError(null)
+  async function enviar(valores: CalificacionValida) {
+    setPorConfirmar(null)
+    setFallo(null)
+    setEnviando(true)
+    setAnuncio("Enviando la calificación…")
     try {
-      await onEnviar(porConfirmar)
+      await onEnviar(valores)
+      if (grupoId) borrarBorrador(almacen(), grupoId)
+      setAnuncio("Calificación enviada.")
     } catch (causa) {
-      setError(mensajeDeError(causa))
+      const mensaje = mensajeDeError(causa)
+      setFallo({ tipo: tipoDeError(causa), mensaje, valores })
+      setAnuncio(`No se envió la calificación. ${mensaje}`)
     } finally {
-      setPorConfirmar(null)
+      setEnviando(false)
     }
   }
 
   return (
     <form
       noValidate
+      aria-busy={enviando}
       className="grid gap-4"
       onSubmit={(evento) => {
         evento.preventDefault()
         void formulario.handleSubmit()
       }}
     >
+      <output className="sr-only" aria-live="polite">
+        {anuncio}
+      </output>
       {criterios.map((criterio, i) => (
         <formulario.AppField key={criterio.id} name={`notas.${criterio.id}`}>
           {() => <SelectorNota criterio={criterio} numero={i + 1} />}
@@ -81,6 +105,30 @@ export function FormCalificacion({ criterios, onEnviar }: Props) {
       </div>
 
       <div className="bg-card/95 sticky bottom-0 -mx-4 grid gap-3 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:mx-0 md:rounded-xl md:border">
+        {fallo ? (
+          <Alert variant="destructive">
+            <AlertTitle>No se envió la calificación</AlertTitle>
+            <AlertDescription className="grid gap-2">
+              <span>{fallo.mensaje}</span>
+              {fallo.tipo === "red" || fallo.tipo === "desconocido" ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 w-fit"
+                  disabled={enviando}
+                  onClick={() => void enviar(fallo.valores)}
+                >
+                  Reintentar
+                </Button>
+              ) : null}
+              {fallo.tipo === "sesion" ? (
+                <Button variant="outline" className="h-11 w-fit" render={<Link href="/login" />}>
+                  Volver a entrar
+                </Button>
+              ) : null}
+            </AlertDescription>
+          </Alert>
+        ) : null}
         <formulario.Subscribe selector={(estado) => estado.values.notas}>
           {(notas) => (
             <div className="flex items-center justify-between gap-3">
@@ -89,17 +137,12 @@ export function FormCalificacion({ criterios, onEnviar }: Props) {
                 calificados={Object.values(notas).filter((n) => n !== null && n !== undefined).length}
                 criterios={criterios.length}
               />
-              <Button type="submit" size="lg" className="h-12 px-5 text-base">
-                Revisar y enviar
+              <Button type="submit" size="lg" className="h-12 px-5 text-base" disabled={enviando}>
+                {enviando ? "Enviando…" : "Revisar y enviar"}
               </Button>
             </div>
           )}
         </formulario.Subscribe>
-        {error ? (
-          <Alert variant="destructive">
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        ) : null}
       </div>
 
       <ConfirmarEnvio
@@ -107,7 +150,9 @@ export function FormCalificacion({ criterios, onEnviar }: Props) {
         total={porConfirmar ? calcularPuntaje(criterios, porConfirmar.notas) : 0}
         penalizada={porConfirmar?.penalizada ?? false}
         notas={criterios.map((c) => ({ nombre: c.nombre, nota: porConfirmar?.notas[c.id] ?? null }))}
-        onConfirmar={confirmar}
+        onConfirmar={() => {
+          if (porConfirmar) void enviar(porConfirmar)
+        }}
         onCancelar={() => setPorConfirmar(null)}
       />
     </form>

@@ -18,7 +18,7 @@ describe("FormLogin", () => {
     await usuario.type(screen.getByLabelText("Usuario"), "admin")
     await usuario.type(screen.getByLabelText("Contraseña"), "mala")
     await usuario.click(screen.getByRole("button", { name: "Entrar" }))
-    expect(await screen.findByText("Usuario o contraseña incorrectos.")).toBeInTheDocument()
+    expect(await screen.findByText(/^Usuario o contraseña incorrectos\./)).toBeInTheDocument()
   })
 
   it("envía las credenciales", async () => {

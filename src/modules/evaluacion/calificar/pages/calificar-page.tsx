@@ -120,7 +120,11 @@ function Calificar({ eventoId, grupoId }: { eventoId: string; grupoId: string })
               <AlertDescription>Tu calificación anterior fue anulada. Puedes enviar una nueva.</AlertDescription>
             </Alert>
           ) : null}
-          <FormCalificacion criterios={ficha.criterios} onEnviar={(valores) => enviar.mutateAsync(valores)} />
+          <FormCalificacion
+            grupoId={grupoId}
+            criterios={ficha.criterios}
+            onEnviar={(valores) => enviar.mutateAsync(valores)}
+          />
         </>
       ) : null}
     </div>

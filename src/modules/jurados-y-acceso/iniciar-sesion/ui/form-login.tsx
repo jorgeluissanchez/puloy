@@ -1,9 +1,10 @@
 "use client"
 
 import { useState } from "react"
+import { tipoDeError } from "@/platform/supabase"
 import { useFormulario } from "@/shared/forms"
 import { Alert, AlertDescription } from "@/shared/ui/alert"
-import { credencialesSchema, ERROR_CREDENCIALES, type Credenciales } from "../model/credenciales"
+import { credencialesSchema, ERROR_CREDENCIALES, ERROR_SIN_CONEXION, type Credenciales } from "../model/credenciales"
 
 export function FormLogin({ onEntrar }: { onEntrar: (credenciales: Credenciales) => Promise<unknown> }) {
   const [error, setError] = useState<string | null>(null)
@@ -14,8 +15,8 @@ export function FormLogin({ onEntrar }: { onEntrar: (credenciales: Credenciales)
       setError(null)
       try {
         await onEntrar(credencialesSchema.parse(value))
-      } catch {
-        setError(ERROR_CREDENCIALES)
+      } catch (causa) {
+        setError(tipoDeError(causa) === "red" ? ERROR_SIN_CONEXION : ERROR_CREDENCIALES)
       }
     },
   })

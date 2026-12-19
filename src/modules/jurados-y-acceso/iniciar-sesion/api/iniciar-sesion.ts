@@ -1,6 +1,6 @@
 import type { Route } from "next"
 import { inicioPorRol } from "@/platform/sesion"
-import type { ClienteSupabase } from "@/platform/supabase"
+import { tipoDeError, type ClienteSupabase } from "@/platform/supabase"
 import { correoInterno, ERROR_CREDENCIALES, type Credenciales } from "../model/credenciales"
 
 export class CredencialesInvalidas extends Error {
@@ -15,6 +15,7 @@ export async function iniciarSesion(cliente: ClienteSupabase, credenciales: Cred
     email: correoInterno(credenciales.usuario),
     password: credenciales.contrasena,
   })
+  if (error && tipoDeError(error) === "red") throw error
   if (error || !data.user) throw new CredencialesInvalidas()
   const perfil = await cliente.from("profiles").select("role").eq("id", data.user.id).single()
   if (perfil.error) {
