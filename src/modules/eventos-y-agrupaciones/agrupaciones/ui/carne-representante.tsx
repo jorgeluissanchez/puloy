@@ -102,7 +102,7 @@ export function CarneRepresentante({
             <SelloIniciales nombre={representante.nombre} className="size-16" />
             <p className="font-titulo text-h3 min-w-0 break-words">{representante.nombre}</p>
           </div>
-          <ul className="grid gap-1">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-1">
             {representante.correo ? (
               <Contacto
                 tipo="correo"

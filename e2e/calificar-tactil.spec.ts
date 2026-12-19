@@ -8,7 +8,7 @@ test.beforeEach(({ page }, info) => {
 
 test("en táctil: notas de 48 px, barra de envío al alcance y sin scroll horizontal", async ({ page }) => {
   await entrarComo(page, "atorres")
-  await page.getByRole("link", { name: "Calificar" }).tap()
+  await page.getByRole("link", { name: "Calificar", exact: true }).tap()
   await expect(page).toHaveURL(/agrupaciones\//)
 
   await expect(page.getByRole("radiogroup")).toHaveCount(1)
