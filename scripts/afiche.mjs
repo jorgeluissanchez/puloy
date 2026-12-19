@@ -220,41 +220,42 @@ for (const id of ["logo-alcaldia", "titular", "fecha", "lema"]) {
 }
 // Aleteo dentro del propio SVG (funciona servido como <img>): cada ala se pliega hacia el eje del cuerpo,
 // bajada rápida y subida lenta; tras varios aleteos, una pausa «posada» con un aleteo lento. El cuerpo no se mueve.
-function aleteo(n) {
+function aleteo(n, minimo) {
   const rapidos = 7 + (n % 4)
   const total = rapidos * 0.62 + 2.6
   const marcas = []
   let t = 0
   for (let k = 0; k < rapidos; k++) {
-    marcas.push([t, 1], [t + 0.62 * 0.35, 0.18])
+    marcas.push([t, 1], [t + 0.62 * 0.35, minimo])
     t += 0.62
   }
-  marcas.push([t, 1], [t + 1.1, 1], [t + 1.8, 0.55], [total, 1])
-  const pct = (s) => ((s / total) * 100).toFixed(2)
-  const pasos = marcas.map(([s, x]) => `${pct(s)}%{transform:scaleX(${x})}`).join("")
+  marcas.push([t, 1], [t + 1.1, 1], [t + 1.8, (1 + minimo) / 2], [total, 1])
+  const pasos = (paso) => marcas.map(([s, x]) => `${((s / total) * 100).toFixed(2)}%{${paso(x)}}`).join("")
   return { total: total.toFixed(2), pasos }
+}
+// Puntos opacos de unas piezas, en coordenadas del afiche (a 1/4 de px).
+async function puntosOpacos(capas, k) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${k.x} ${k.y} ${k.w} ${k.h}" width="${k.w * 4}" height="${k.h * 4}">${caminos(capas, false)}</svg>`
+  const { data, info } = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  const puntos = []
+  for (let q = 0; q < info.width * info.height; q++)
+    if (data[q * 4 + 3] > 128) puntos.push([k.x + (q % info.width) / 4, k.y + Math.floor(q / info.width) / 4])
+  return puntos
+}
+// Reparto del ala a cada lado del eje del cuerpo: si uno de los lados apenas tiene ala, la mariposa se ve de lado.
+async function equilibrioDeAlas(alas, k, px, py, alfa) {
+  const r = (alfa * Math.PI) / 180
+  const lados = (await puntosOpacos(alas, k)).map(([x, y]) => (x - px) * Math.cos(r) + (y - py) * Math.sin(r) < 0)
+  const izq = lados.filter(Boolean).length
+  return Math.min(izq, lados.length - izq) / Math.max(izq, lados.length - izq, 1)
 }
 // Eje principal del cuerpo, medido sobre sus píxeles (los paths mezclan comandos relativos).
 async function anguloDelCuerpo(cuerpo, k) {
   if (cuerpo.length === 0) return 0
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${k.x} ${k.y} ${k.w} ${k.h}" width="${k.w * 4}" height="${k.h * 4}">${caminos(cuerpo, false)}</svg>`
-  const { data, info } = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-  let n = 0,
-    sx = 0,
-    sy = 0,
-    sxx = 0,
-    syy = 0,
-    sxy = 0
-  for (let y = 0; y < info.height; y++)
-    for (let x = 0; x < info.width; x++)
-      if (data[(y * info.width + x) * 4 + 3] > 128) {
-        n++
-        sx += x
-        sy += y
-        sxx += x * x
-        syy += y * y
-        sxy += x * y
-      }
+  const puntos = await puntosOpacos(cuerpo, k)
+  const n = puntos.length
+  const suma = (f) => puntos.reduce((t, [x, y]) => t + f(x, y), 0)
+  const [sx, sy, sxx, syy, sxy] = [(x) => x, (_, y) => y, (x) => x * x, (_, y) => y * y, (x, y) => x * y].map(suma)
   const mx = sx / n,
     my = sy / n
   const cxx = sxx / n - mx * mx,
@@ -278,22 +279,29 @@ for (const [n, m] of ordenadas.entries()) {
   // Las alas se pliegan sobre el eje del cuerpo (no sobre la vertical): el cuerpo nunca se despega.
   const alfa = await anguloDelCuerpo(cuerpo, k)
   const a = alfa.toFixed(2)
-  const { total, pasos: pasosPlanos } = aleteo(n)
-  const pasos = pasosPlanos.replace(/scaleX\(([\d.]+)\)/g, `rotate(${a}deg) scaleX($1) rotate(${-alfa.toFixed(2)}deg)`)
+  const deFrente =
+    cuerpo.length > 0 && Math.abs(alfa) < 40 && (await equilibrioDeAlas(alas, k, Number(px), Number(py), alfa)) > 0.45
   const retraso = (-(n * 0.37) % 1).toFixed(2)
+  // De frente, cada ala gira como bisagra sobre el cuerpo (se estrecha solo en perpendicular a él) y la de detrás
+  // se oscurece; de perfil las alas ya están juntas y solo cambia un poco su apertura.
+  const { total, pasos } = aleteo(n, deFrente ? 0.3 : 0.8)
+  const bisagra = (x) => `transform:rotate(${a}deg) scaleX(${x}) rotate(${-alfa.toFixed(2)}deg)`
+  const sombra = (x) => `${bisagra(x)};filter:brightness(${(1 - 0.22 * (1 - x)).toFixed(2)})`
   const css =
     `.ala{transform-box:view-box;transform-origin:${px}px ${py}px;animation:aleteo ${total}s cubic-bezier(.45,0,.55,1) ${retraso}s infinite}` +
-    `@keyframes aleteo{${pasos}}@media (prefers-reduced-motion:reduce){.ala{animation:none}}`
+    `.ala-derecha{animation-name:aleteo-detras}@keyframes aleteo{${pasos(bisagra)}}@keyframes aleteo-detras{${pasos(deFrente ? sombra : bisagra)}}` +
+    `@media (prefers-reduced-motion:reduce){.ala{animation:none}}`
   const recorte = (lado) =>
     `<clipPath id="${lado}"><rect x="${lado === "izq" ? Number(px) - 400 : px}" y="${Number(py) - 400}" width="400" height="800" transform="rotate(${a} ${px} ${py})"/></clipPath>`
-  const svg =
+  const alasSvg = deFrente
+    ? `<g class="ala ala-izquierda" clip-path="url(#izq)">${caminos(alas)}</g>\n<g class="ala ala-derecha" clip-path="url(#der)">${caminos(alas)}</g>`
+    : `<g class="ala">${caminos(alas)}</g>`
+  writeFileSync(
+    `${SERVIR}/capas/${id}.svg`,
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${k.x} ${k.y} ${k.w} ${k.h}" width="${k.w}" height="${k.h}">` +
-    `<defs><style>${estilos}${css}</style>${recorte("izq")}${recorte("der")}</defs>\n` +
-    `<g id="${id}" data-pivote="${px} ${py}">\n` +
-    `<g class="ala ala-izquierda" clip-path="url(#izq)">${caminos(alas)}</g>\n` +
-    `<g class="ala ala-derecha" clip-path="url(#der)">${caminos(alas)}</g>\n` +
-    `<g class="cuerpo">${caminos(cuerpo)}</g>\n</g>\n</svg>\n`
-  writeFileSync(`${SERVIR}/capas/${id}.svg`, svg)
+      `<defs><style>${estilos}${css}</style>${deFrente ? recorte("izq") + recorte("der") : ""}</defs>\n` +
+      `<g id="${id}" data-pivote="${px} ${py}">\n${alasSvg}\n<g class="cuerpo">${caminos(cuerpo)}</g>\n</g>\n</svg>\n`,
+  )
 }
 writeFileSync(`${SERVIR}/capas/cajas.json`, JSON.stringify(cajas, null, 2) + "\n")
 

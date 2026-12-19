@@ -471,3 +471,9 @@
 .fondo-garabatos {
   mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
 }
+
+/* El login ocupa justo la pantalla; si el teclado del celular no deja sitio, crece y se desplaza. */
+.pantalla-login {
+  min-height: 100vh;
+  min-height: 100dvh;
+}

@@ -40,8 +40,8 @@ export const ORBITA: {
   { id: "mariposa-10", lado: "left", borde: "2.5%", top: "78%", ancho: "clamp(4.5rem,6.6vw,8rem)", giro: -8 },
 ]
 
-/** En vertical las mariposas acompañan a la escena, a sus lados, donde queda aire. */
+/** En vertical no hay escena: dos mariposas en las esquinas libres, junto al logo y al lema. */
 export const ORBITA_VERTICAL: { id: IdCapa; lado: "left" | "right"; top: string; giro: number }[] = [
-  { id: "mariposa-02", lado: "left", top: "18%", giro: -6 },
-  { id: "mariposa-07", lado: "right", top: "58%", giro: 6 },
+  { id: "mariposa-02", lado: "left", top: "4%", giro: -6 },
+  { id: "mariposa-07", lado: "right", top: "86%", giro: 6 },
 ]
