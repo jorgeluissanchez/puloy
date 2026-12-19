@@ -22,6 +22,7 @@ export function TrazoSubrayado({
         stroke="currentColor"
         strokeWidth="3.4"
         strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
       />
     </svg>
   )
@@ -37,6 +38,7 @@ export function TrazoGarabato({ className }: { className?: string }) {
         strokeWidth="3"
         strokeLinecap="round"
         strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
       />
     </svg>
   )
@@ -60,21 +62,16 @@ export function TrazoChulito({ className }: { className?: string }) {
 
 /** Contorno irregular de píldora (como la de la fecha del afiche): se estira al tamaño del botón. */
 export function TrazoPildora({ className, contorno = false }: { className?: string; contorno?: boolean }) {
+  // Sin SVG estirado: los extremos redondos se deformaban; el radio completo los mantiene circulares a cualquier ancho.
   return (
-    <svg
-      viewBox="0 0 200 56"
-      preserveAspectRatio="none"
+    <span
       aria-hidden
-      className={cn("absolute inset-0 size-full", className)}
-    >
-      <path
-        d="M28 3.5C70 1.8 128 2.6 171 3.9c16 .6 26 10.8 25.6 24.6-.4 13.9-10.6 24.2-26.4 24.4-44 .8-96 .9-142 .2C12.6 52.8 3.2 42.4 3.6 28 4 13.6 13 4.1 28 3.5Z"
-        fill="currentColor"
-        stroke={contorno ? "var(--color-institucional)" : "none"}
-        strokeWidth={contorno ? 3 : 0}
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
+      className={cn(
+        "absolute inset-0 rounded-[999px_960px_999px_940px] bg-current",
+        contorno && "ring-institucional ring-3",
+        className,
+      )}
+    />
   )
 }
 

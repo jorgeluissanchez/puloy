@@ -80,12 +80,7 @@ export function FichaAgrupacion({
           className="relative isolate grid size-36 place-items-center justify-self-center"
           style={{ color: tinta.texto, rotate: `${placa.inclinacion * 2}deg` } as CSSProperties}
         >
-          <svg
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden
-            className="absolute inset-0 -z-10 size-full"
-          >
+          <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 -z-10 size-full">
             <path
               d={placa.silueta}
               fill={tinta.fondo}
