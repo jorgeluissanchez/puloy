@@ -119,6 +119,7 @@ export function CarrilNoche({
               />
             </svg>
             <span className="first-letter:uppercase">{formatearNoche(noche)}</span>
+            <span aria-label={plural(n, "agrupación", "agrupaciones")}>({n})</span>
             <svg
               viewBox="0 0 200 8"
               preserveAspectRatio="none"
@@ -135,7 +136,6 @@ export function CarrilNoche({
               />
             </svg>
           </span>
-          <span className="font-sans text-base text-[#0D2436]">{plural(n, "agrupación", "agrupaciones")}</span>
         </h3>
         {n > 0 ? (
           <div className="hidden gap-2 md:flex">
