@@ -3,7 +3,8 @@ import { generarPlaca } from "@/shared/lib/trazos-placa"
 import { cn } from "@/shared/lib/utils"
 
 const NOCHE = "#0D2436"
-const MARGEN_PX = 16
+// El margen se puede ajustar por tamaño con `--marco-margen` (p. ej. más estrecho en celular).
+const MARGEN = "var(--marco-margen, 16px)"
 
 /**
  * Tarjeta con un solo contorno de tinta orgánico y área segura: el padding de cada lado es lo que entra la
@@ -36,8 +37,8 @@ export function MarcoTinta({
   children: ReactNode
 } & Record<`aria-${string}`, string | undefined> & { id?: string }) {
   const placa = generarPlaca(semilla, amplitud)
-  const vertical = (pct: number) => `${Math.round((pct * altoEstimado) / 100 + placa.grosor + MARGEN_PX)}px`
-  const horizontal = (pct: number) => `calc(${pct}% + ${placa.grosor + MARGEN_PX}px)`
+  const vertical = (pct: number) => `calc(${Math.round((pct * altoEstimado) / 100 + placa.grosor)}px + ${MARGEN})`
+  const horizontal = (pct: number) => `calc(${pct}% + ${placa.grosor}px + ${MARGEN})`
   return (
     <Etiqueta
       {...resto}

@@ -27,19 +27,25 @@ export function FranjaAgrupacion({
   const trama = tramaCategoria(grupo.categoria)
   const idCuerpo = `franja-${grupo.id}`
   return (
-    <MarcoTinta as="li" semilla={grupo.id} amplitud={0.3} altoEstimado={260} className="grid gap-2">
-      <div className="flex items-center gap-3 sm:gap-4">
-        <span className="relative isolate grid size-12 shrink-0 place-items-center sm:size-16">
+    <MarcoTinta
+      as="li"
+      semilla={grupo.id}
+      amplitud={0.3}
+      altoEstimado={260}
+      className="grid gap-2 max-sm:[--marco-margen:6px]"
+    >
+      <div className="flex items-center gap-2 sm:gap-4">
+        <span className="relative isolate grid size-10 shrink-0 place-items-center sm:size-16">
           <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 -z-10 size-full -rotate-3">
             <path d={PLACA_NUMERO} fill={tinta.fondo} stroke="#0D2436" strokeWidth={4} strokeLinejoin="round" />
           </svg>
-          <span className="font-titulo text-3xl leading-none tabular-nums sm:text-4xl" style={{ color: tinta.texto }}>
+          <span className="font-titulo text-2xl leading-none tabular-nums sm:text-4xl" style={{ color: tinta.texto }}>
             <span className="sr-only">Orden de salida </span>
             {grupo.orden}
           </span>
         </span>
         <div className="grid min-w-0 flex-1 gap-1.5">
-          <h3 className="font-titulo text-institucional text-lg leading-tight break-words sm:text-2xl">
+          <h3 className="font-titulo text-institucional text-[1.0625rem] leading-tight text-balance hyphens-none sm:text-2xl">
             {grupo.nombre}
           </h3>
           <span className="flex flex-wrap items-center gap-2">
@@ -62,8 +68,8 @@ export function FranjaAgrupacion({
         </div>
         <span className="grid shrink-0 justify-items-center gap-1">
           <span className="text-institucional text-xs font-semibold">Promedio</span>
-          <span className="text-institucional grid size-14 place-items-center rounded-full border-[2.5px] border-[#0D2436] bg-white shadow-[3px_3px_0_#0D2436] sm:size-[4.5rem]">
-            <span className="font-titulo text-xl leading-none tabular-nums sm:text-2xl">
+          <span className="text-institucional grid size-12 place-items-center rounded-full border-[2.5px] border-[#0D2436] bg-white shadow-[3px_3px_0_#0D2436] sm:size-[4.5rem]">
+            <span className="font-titulo text-lg leading-none tabular-nums sm:text-2xl">
               {promedio === null ? "—" : formatoTotal.format(promedio)}
             </span>
           </span>
@@ -74,7 +80,7 @@ export function FranjaAgrupacion({
           aria-controls={idCuerpo}
           aria-label={`${abierta ? "Ocultar" : "Mostrar"} calificaciones de ${grupo.nombre}`}
           onClick={() => setAbierta(!abierta)}
-          className="-mr-2 grid size-12 shrink-0 place-items-center rounded-full md:hidden"
+          className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full md:hidden"
         >
           <svg
             viewBox="0 0 24 24"
