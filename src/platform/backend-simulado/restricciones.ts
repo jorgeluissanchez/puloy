@@ -33,6 +33,7 @@ function completar(tabla: NombreTabla, fila: Generica): Generica {
 
 function validarEvento(e: Fila<"events">) {
   if (e.ends_on < e.starts_on) throw violacionCheck("events_dates_check")
+  if (e.description !== null && [...e.description].length > 150) throw violacionCheck("events_description_length")
 }
 
 function validarAgrupacion(g: Fila<"groups">, datos: Datos) {

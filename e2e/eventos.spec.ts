@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test"
-import { entrarComo, reiniciarSimulador } from "./apoyo"
+import { entrarComo, reiniciarSimulador, salir } from "./apoyo"
 
 test.beforeEach(({ page }) => reiniciarSimulador(page))
 
 test("el admin crea un evento, una categoría y una agrupación", async ({ page }) => {
   await entrarComo(page, "admin")
-  await page.getByRole("button", { name: "Crear evento" }).click()
+  await page.getByRole("button", { name: "Crear evento", exact: true }).click()
   const dialogo = page.getByRole("dialog")
   await dialogo.getByLabel("Nombre").fill("Noche de Prueba")
-  await dialogo.getByLabel("Inicio").fill("2027-02-05")
-  await dialogo.getByLabel("Fin").fill("2027-02-06")
+  await dialogo.getByLabel("Inicio", { exact: true }).fill("05/02/2027")
+  await dialogo.getByLabel("Fin", { exact: true }).fill("06/02/2027")
   await dialogo.getByLabel("Lugar").fill("Barranquilla")
   await dialogo.getByRole("button", { name: "Crear evento" }).click()
 
@@ -18,7 +18,7 @@ test("el admin crea un evento, una categoría y una agrupación", async ({ page 
   await page.getByRole("button", { name: "Agregar categoría" }).click()
   await page.getByRole("dialog").getByLabel("Nombre").fill("Salsa")
   await page.getByRole("dialog").getByRole("button", { name: "Guardar" }).click()
-  await expect(page.getByRole("cell", { name: "Salsa", exact: true })).toBeVisible()
+  await expect(page.getByRole("listitem", { name: "Salsa", exact: true })).toBeVisible()
 
   await page.getByRole("button", { name: "Agregar agrupación" }).click()
   const form = page.getByRole("dialog")
@@ -35,7 +35,7 @@ test("cerrar la calificación pide confirmación y bloquea al jurado", async ({ 
   await page.getByRole("alertdialog").getByRole("button", { name: "Cerrar calificación" }).click()
   await expect(page.getByRole("switch", { name: "Calificación habilitada" })).not.toBeChecked()
 
-  await page.getByRole("button", { name: "Salir" }).click()
+  await salir(page)
   await expect(page).toHaveURL(/\/login/)
   await entrarComo(page, "atorres")
   await page.goto("/jurado/eventos/e-2027/agrupaciones/g-05")
@@ -45,7 +45,9 @@ test("cerrar la calificación pide confirmación y bloquea al jurado", async ({ 
 test("no se borra una categoría con agrupaciones y el admin descalifica una agrupación", async ({ page }) => {
   await entrarComo(page, "admin")
   await page.goto("/admin/eventos/e-2027/programa")
-  await expect(page.getByRole("button", { name: "Borrar Salsa", exact: true })).toBeDisabled()
+  await page.getByRole("button", { name: "Acciones de Salsa", exact: true }).click()
+  await expect(page.getByRole("menuitem", { name: /^Borrar/ })).toHaveAttribute("aria-disabled", "true")
+  await page.keyboard.press("Escape")
 
   await page.goto("/admin/eventos/e-2027/agrupaciones/g-05")
   await page.getByRole("button", { name: "Descalificar" }).click()

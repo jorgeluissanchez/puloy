@@ -1,12 +1,15 @@
 "use client"
 
+import type { CSSProperties } from "react"
+import { TINTAS } from "@/shared/marca/afiche"
+import { BotonContorno, BotonVolver, IconoRotulador } from "@/shared/components/boton-contorno"
 import type { Route } from "next"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState, ViewTransition, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { CalendarDays, ChevronLeft, MapPin, Pencil } from "lucide-react"
+import { CalendarDays, MapPin } from "lucide-react"
 import { supabaseNavegador } from "@/platform/supabase"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
@@ -14,7 +17,6 @@ import { TrazoPildora, TrazoSubrayado } from "@/shared/components/trazos"
 import { formatearRangoCorto } from "@/shared/lib/fechas"
 import { cn } from "@/shared/lib/utils"
 import { useHoy } from "@/shared/lib/use-hoy"
-import { Button } from "@/shared/ui/button"
 import { rutasAdmin } from "../../rutas"
 import { useActualizarEvento } from "../api/mutations"
 import { eventoQuery } from "../api/queries"
@@ -51,15 +53,8 @@ export function EventoLayout({
   const activa = secciones.findLast((s) => ruta === s.href || ruta.startsWith(`${s.href}/`))?.href
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <header className="grid gap-2">
-        <Link
-          href={rutasAdmin.eventos}
-          className="text-muted-foreground hover:text-foreground -ml-1 inline-flex min-h-12 w-fit items-center gap-1 px-1 text-sm font-medium"
-        >
-          <ChevronLeft className="size-4" aria-hidden />
-          Eventos
-        </Link>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="grid gap-1">
             <ViewTransition name={`evento-${e.id}`} share="morph" default="none">
@@ -82,20 +77,22 @@ export function EventoLayout({
               ) : null}
             </p>
           </div>
-          <Button variant="outline" onClick={() => setEditando(true)}>
-            <Pencil aria-hidden />
-            Editar datos
-          </Button>
+          <div className="flex flex-wrap gap-2 sm:mt-1">
+            {ruta === activa ? <BotonVolver href={rutasAdmin.eventos} destino="Eventos" /> : null}
+            <BotonContorno icono={<IconoRotulador />} onClick={() => setEditando(true)}>
+              Editar datos
+            </BotonContorno>
+          </div>
         </div>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
         <nav
           aria-label="Secciones del evento"
-          className="sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-20 -mx-4 overflow-x-auto border-b bg-white/95 px-4 py-1.5 backdrop-blur [scrollbar-width:none] lg:static lg:backdrop-blur-none lg:mx-0 lg:self-start lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0"
+          className="sticky top-[env(safe-area-inset-top)] z-20 -mx-4 overflow-x-auto border-b bg-white/95 px-4 py-1.5 backdrop-blur [scrollbar-width:none] lg:static lg:backdrop-blur-none lg:mx-0 lg:self-start lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0"
         >
           <ul className="flex gap-1 lg:grid">
-            {secciones.map((s) => {
+            {secciones.map((s, i) => {
               const actual = s.href === activa
               return (
                 <li key={s.href}>
@@ -103,8 +100,8 @@ export function EventoLayout({
                     href={s.href}
                     aria-current={actual ? "page" : undefined}
                     className={cn(
-                      "relative isolate flex min-h-12 items-center gap-2 rounded-lg px-3 py-2 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors lg:whitespace-normal",
-                      actual ? "text-institucional font-bold" : "hover:bg-muted text-foreground/80",
+                      "group/item relative isolate flex min-h-12 items-center gap-2 rounded-lg px-3 py-2 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors lg:whitespace-normal",
+                      actual ? "text-institucional font-bold" : "text-foreground",
                     )}
                   >
                     {actual ? (
@@ -112,11 +109,44 @@ export function EventoLayout({
                         <TrazoPildora className="text-alegria" />
                       </span>
                     ) : null}
-                    <span aria-hidden className="shrink-0 [&_svg]:size-4">
+                    <span
+                      aria-hidden
+                      className="shrink-0 transition-transform duration-200 group-hover/item:-rotate-12 group-focus-visible/item:-rotate-12 motion-reduce:transition-none [&_svg]:size-4"
+                    >
                       {s.icono}
                     </span>
-                    {s.titulo}
-                    <span className="ml-auto">{s.contador}</span>
+                    <span className="relative">
+                      {s.titulo}
+                      {actual ? null : (
+                        <svg
+                          aria-hidden
+                          viewBox="0 0 100 6"
+                          preserveAspectRatio="none"
+                          className="subrayado-hover absolute inset-x-0 -bottom-1.5 h-1.5 w-full"
+                        >
+                          <path
+                            d="M2 4C30 1.5 60 5 98 2.5"
+                            pathLength="1"
+                            fill="none"
+                            stroke="#FFC603"
+                            strokeWidth="4"
+                            strokeLinecap="round"
+                            vectorEffect="non-scaling-stroke"
+                          />
+                        </svg>
+                      )}
+                    </span>
+                    <span
+                      className="inline-flex shrink-0"
+                      style={
+                        {
+                          "--contador-fondo": actual ? "#0D2436" : TINTAS[i % TINTAS.length]?.fondo,
+                          "--contador-texto": actual ? "#FFFFFF" : TINTAS[i % TINTAS.length]?.texto,
+                        } as CSSProperties
+                      }
+                    >
+                      {s.contador}
+                    </span>
                   </Link>
                 </li>
               )

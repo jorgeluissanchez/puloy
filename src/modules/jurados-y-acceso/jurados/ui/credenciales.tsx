@@ -1,5 +1,6 @@
 "use client"
 
+import { BotonContorno } from "@/shared/components/boton-contorno"
 import { Check, Copy } from "lucide-react"
 import { useState } from "react"
 import { Alert, AlertDescription } from "@/shared/ui/alert"
@@ -24,19 +25,16 @@ export function Credenciales({ credenciales, onListo }: { credenciales: DatosCre
         </AlertDescription>
       </Alert>
       <div className="flex flex-wrap justify-end gap-2">
-        <Button
-          variant="outline"
+        <BotonContorno
+          icono={copiado ? <Check aria-hidden className="size-5" /> : <Copy aria-hidden className="size-5" />}
           onClick={async () => {
             await navigator.clipboard.writeText(texto)
             setCopiado(true)
           }}
         >
-          {copiado ? <Check aria-hidden /> : <Copy aria-hidden />}
           {copiado ? "Copiado" : "Copiar todo"}
-        </Button>
-        <Button variant="outline" onClick={() => window.print()}>
-          Imprimir
-        </Button>
+        </BotonContorno>
+        <BotonContorno onClick={() => window.print()}>Imprimir</BotonContorno>
         <Button onClick={onListo}>Listo</Button>
       </div>
     </div>

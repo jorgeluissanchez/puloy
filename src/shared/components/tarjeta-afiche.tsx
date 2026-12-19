@@ -2,7 +2,7 @@ import type { Route } from "next"
 import Link from "next/link"
 import { ViewTransition, type ReactNode } from "react"
 import { cn } from "@/shared/lib/utils"
-import { CapaAfiche } from "./capa-afiche"
+import { CapaAfiche, type IdCapa } from "./capa-afiche"
 
 interface Props {
   id: string
@@ -12,21 +12,46 @@ interface Props {
   abierta: boolean
   accion?: ReactNode
   destacada?: boolean
+  /** Desde md, un recorte del afiche (torito, perro, mariposa, garabatos) en lugar de la escena completa. */
+  recorte?: IdCapa
+  /** Desde md, más alta: el evento abierto o el próximo en la grilla de mampostería. */
+  alta?: boolean
 }
 
 /** Tarjeta de evento minimalista: el afiche a sangre y el texto encima. */
-export function TarjetaAfiche({ id, nombre, fecha, href, abierta, accion, destacada = false }: Props) {
+export function TarjetaAfiche({
+  id,
+  nombre,
+  fecha,
+  href,
+  abierta,
+  accion,
+  destacada = false,
+  recorte,
+  alta = false,
+}: Props) {
   return (
     <article
       className={cn(
         "group relative isolate grid overflow-hidden rounded-2xl text-white shadow-sm",
         destacada ? "min-h-64 md:min-h-80" : "min-h-52",
+        recorte && "md:bg-institucional",
+        recorte && (alta ? "md:min-h-[26rem]" : "md:min-h-60"),
       )}
     >
       <CapaAfiche
         id="escena"
-        className="absolute inset-0 -z-20 size-full object-cover object-[50%_18%] transition-transform duration-700 group-hover:scale-105"
+        className={cn(
+          "absolute inset-0 -z-20 size-full object-cover object-[50%_18%] transition-transform duration-700 group-hover:scale-105",
+          recorte && "md:hidden",
+        )}
       />
+      {recorte ? (
+        <CapaAfiche
+          id={recorte}
+          className="absolute -top-[6%] -right-[8%] -z-20 hidden h-[115%] w-auto max-w-none rotate-[-4deg] object-contain transition-transform duration-700 group-hover:scale-105 group-hover:rotate-0 md:block"
+        />
+      ) : null}
       <div
         aria-hidden
         className="from-institucional via-institucional/80 absolute inset-0 -z-10 bg-gradient-to-t to-transparent"
@@ -46,7 +71,7 @@ export function TarjetaAfiche({ id, nombre, fecha, href, abierta, accion, destac
             <Link
               href={href}
               className={cn(
-                "font-titulo leading-none after:absolute after:inset-0 focus-visible:outline-none",
+                "font-titulo leading-none after:absolute after:inset-0",
                 destacada ? "text-4xl md:text-5xl" : "text-3xl",
               )}
             >

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { entrarComo, reiniciarSimulador } from "./apoyo"
+import { entrarComo, reiniciarSimulador, salir } from "./apoyo"
 
 test.beforeEach(({ page }) => reiniciarSimulador(page))
 
@@ -24,6 +24,6 @@ test("el jurado no puede entrar a la zona del admin", async ({ page }) => {
 
 test("salir cierra la sesión", async ({ page }) => {
   await entrarComo(page, "atorres")
-  await page.getByRole("button", { name: "Salir" }).click()
+  await salir(page)
   await expect(page).toHaveURL(/\/login$/)
 })

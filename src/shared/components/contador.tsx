@@ -2,7 +2,7 @@
 export function Contador({ valor }: { valor: number | undefined }) {
   if (valor === undefined) return null
   return (
-    <span className="bg-muted text-muted-foreground ml-1 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums">
+    <span className="inline-grid h-6 min-w-6 place-items-center rounded-full bg-(--contador-fondo,#0D2436) px-1.5 text-xs font-bold text-(--contador-texto,#FFFFFF) tabular-nums ring-2 ring-[#0D2436]">
       {valor}
     </span>
   )

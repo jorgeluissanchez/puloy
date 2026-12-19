@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { entrarComo, reiniciarSimulador } from "./apoyo"
+import { entrarComo, reiniciarSimulador, salir } from "./apoyo"
 
 test.beforeEach(({ page }) => reiniciarSimulador(page))
 
@@ -18,7 +18,7 @@ test("el admin crea un jurado y este entra con la contraseña mostrada una vez",
   await datos.getByRole("button", { name: "Listo" }).click()
   await expect(page.getByRole("button", { name: "Copiar usuario gnunez" })).toBeVisible()
 
-  await page.getByRole("button", { name: "Salir" }).click()
+  await salir(page)
   await expect(page).toHaveURL(/\/login/)
   await page.getByLabel("Usuario").fill("gnunez")
   await page.getByLabel("Contraseña").fill(contrasena)
@@ -29,14 +29,17 @@ test("el admin crea un jurado y este entra con la contraseña mostrada una vez",
 test("asignar y quitar jurados del evento respeta las reglas", async ({ page }) => {
   await entrarComo(page, "admin")
   await page.goto("/admin/eventos/e-2027/jurados")
-  await page.getByRole("button", { name: "Quitar a Carlos Mendoza" }).click()
+  await page.getByRole("button", { name: "Acciones de Carlos Mendoza" }).click()
+  await page.getByRole("menuitem", { name: "Quitar del evento" }).click()
   await page.getByRole("alertdialog").getByRole("button", { name: "Quitar" }).click()
   await expect(page.getByText("No se puede quitar: el jurado ya calificó en este evento.")).toBeVisible()
 
-  await page.getByRole("button", { name: "Quitar a Fernanda Ríos" }).click()
+  await page.getByRole("button", { name: "Acciones de Fernanda Ríos" }).click()
+  await page.getByRole("menuitem", { name: "Quitar del evento" }).click()
   await page.getByRole("alertdialog").getByRole("button", { name: "Quitar" }).click()
   await expect(page.getByText("El reglamento prevé 5 jurados; este evento tiene 4.")).toBeVisible()
   await page.getByLabel("Jurado", { exact: true }).selectOption({ label: "Fernanda Ríos (frios)" })
   await page.getByRole("button", { name: "Asignar" }).click()
-  await expect(page.getByRole("button", { name: "Quitar a Fernanda Ríos" })).toBeVisible()
+  await expect(page.getByRole("article", { name: "Fernanda Ríos" })).toBeVisible()
+  await expect(page.getByText("¡La mesa está completa!")).toBeVisible()
 })

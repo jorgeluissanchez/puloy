@@ -23,7 +23,7 @@ export function FormAnulacion({ onAnular }: { onAnular: (motivo: string) => Prom
           <c.CampoAreaTexto etiqueta="Motivo de la anulación" placeholder="Ej.: calificó la agrupación equivocada." />
         )}
       </formulario.AppField>
-      <p className="text-muted-foreground text-sm">
+      <p className="text-base">
         La calificación queda en el historial, deja de contar en el ranking y el jurado puede volver a calificar.
       </p>
       <formulario.AppForm>

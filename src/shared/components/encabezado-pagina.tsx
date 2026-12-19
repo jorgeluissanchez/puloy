@@ -1,7 +1,7 @@
 import type { Route } from "next"
-import Link from "next/link"
 import type { ReactNode } from "react"
-import { ChevronLeft } from "lucide-react"
+import { cn } from "@/shared/lib/utils"
+import { BotonVolver } from "./boton-contorno"
 import { CapaAfiche } from "./capa-afiche"
 import { TrazoSubrayado } from "./trazos"
 
@@ -17,21 +17,12 @@ interface Props {
 /** Cabecera única de página: título rotulado con su trazo rojo + una línea, acción principal a la derecha. */
 export function EncabezadoPagina({ titulo, volver, descripcion, acciones, personaje }: Props) {
   return (
-    <header className="relative isolate grid gap-2">
+    <header className="relative isolate grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
       {personaje ? (
         <CapaAfiche
           id={personaje}
           className="animate-aparecer absolute right-0 bottom-0 -z-10 hidden w-36 sm:block lg:w-44"
         />
-      ) : null}
-      {volver ? (
-        <Link
-          href={volver.href}
-          className="text-muted-foreground hover:text-foreground -ml-1 inline-flex min-h-11 w-fit items-center gap-1 rounded-md px-1 text-sm font-medium"
-        >
-          <ChevronLeft className="size-4" aria-hidden />
-          {volver.texto}
-        </Link>
       ) : null}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="grid min-w-0 gap-1">
@@ -43,7 +34,12 @@ export function EncabezadoPagina({ titulo, volver, descripcion, acciones, person
           </h1>
           {descripcion ? <div className="text-muted-foreground max-w-prose">{descripcion}</div> : null}
         </div>
-        {acciones ? <div className="flex shrink-0 flex-wrap gap-2">{acciones}</div> : null}
+        {acciones || volver ? (
+          <div className={cn("flex max-w-full flex-wrap gap-2", volver && !acciones && "max-sm:order-first")}>
+            {volver ? <BotonVolver href={volver.href} destino={volver.texto} /> : null}
+            {acciones}
+          </div>
+        ) : null}
       </div>
     </header>
   )

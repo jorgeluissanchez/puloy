@@ -16,3 +16,10 @@ export async function entrarComo(page: Page, usuario: string) {
   await page.getByRole("button", { name: "Entrar" }).click()
   await expect(page).toHaveURL(usuario === "admin" ? /\/admin$/ : /\/jurado$/)
 }
+
+/** El dock se esconde al bajar en celular: el foco lo trae de vuelta, como con teclado. */
+export async function salir(page: Page) {
+  const boton = page.getByRole("button", { name: "Salir" })
+  await boton.focus()
+  await boton.click()
+}

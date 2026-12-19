@@ -46,11 +46,7 @@ export function JuradosPage() {
     <div className="grid gap-6">
       <EncabezadoPagina
         titulo="Jurados"
-        acciones={
-          <BotonSello compacto onClick={() => setCreando(true)}>
-            Crear jurado
-          </BotonSello>
-        }
+        acciones={<BotonSello onClick={() => setCreando(true)}>Crear jurado</BotonSello>}
       />
       {fichas.isPending ? <Cargando texto="Llamando al jurado…" /> : null}
       {fichas.isError ? <ErrorDeCarga /> : null}

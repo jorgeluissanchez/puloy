@@ -29,7 +29,7 @@ export function ListaAgrupaciones({
     <div className="grid gap-6">
       {secciones.map((seccion) => (
         <section key={seccion.clave} aria-labelledby={`seccion-${seccion.clave}`} className="grid gap-2">
-          <h3 id={`seccion-${seccion.clave}`} className="text-base font-semibold first-letter:uppercase">
+          <h3 id={`seccion-${seccion.clave}`} className="first-letter:uppercase">
             {seccion.titulo}
             <span className="text-muted-foreground font-normal"> · {seccion.agrupaciones.length}</span>
           </h3>
@@ -45,7 +45,7 @@ export function ListaAgrupaciones({
                 />
                 <Link
                   href={rutasEvaluacion.agrupacion(eventoId, agrupacion.id)}
-                  className="bg-card hover:border-institucional/30 focus-visible:ring-ring/60 flex min-h-16 items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors focus-visible:ring-3 focus-visible:outline-none"
+                  className="bg-card hover:border-institucional/30 flex min-h-16 items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors"
                 >
                   <span className="text-muted-foreground w-7 shrink-0 text-center font-mono text-sm font-bold tabular-nums">
                     {String(agrupacion.orden).padStart(2, "0")}

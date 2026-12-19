@@ -4,7 +4,7 @@ import { useState } from "react"
 import { mensajeDeError } from "@/platform/supabase"
 import { useFormulario } from "@/shared/forms"
 import { Alert, AlertDescription } from "@/shared/ui/alert"
-import { esquemaEvento, eventoVacio, type EventoValido, type ValoresEvento } from "../model/evento"
+import { DESCRIPCION_MAXIMA, esquemaEvento, eventoVacio, type EventoValido, type ValoresEvento } from "../model/evento"
 
 interface Props {
   inicial?: ValoresEvento
@@ -36,14 +36,28 @@ export function FormEvento({ inicial = eventoVacio, textoGuardar = "Crear evento
         void formulario.handleSubmit()
       }}
     >
-      <formulario.AppField name="nombre">{(c) => <c.CampoTexto etiqueta="Nombre" />}</formulario.AppField>
+      <formulario.AppField name="nombre">
+        {(c) => <c.CampoTexto etiqueta="Nombre" placeholder="Ej.: Noche de Orquestas 2027" />}
+      </formulario.AppField>
       <div className="grid gap-4 sm:grid-cols-2">
-        <formulario.AppField name="inicio">{(c) => <c.CampoTexto etiqueta="Inicio" tipo="date" />}</formulario.AppField>
-        <formulario.AppField name="fin">{(c) => <c.CampoTexto etiqueta="Fin" tipo="date" />}</formulario.AppField>
+        <formulario.AppField name="inicio">
+          {(c) => <c.SelectorFecha etiqueta="Inicio" finEn="fin" />}
+        </formulario.AppField>
+        <formulario.AppField name="fin">
+          {(c) => <c.SelectorFecha etiqueta="Fin" inicioEn="inicio" />}
+        </formulario.AppField>
       </div>
-      <formulario.AppField name="lugar">{(c) => <c.CampoTexto etiqueta="Lugar" />}</formulario.AppField>
+      <formulario.AppField name="lugar">
+        {(c) => <c.CampoTexto etiqueta="Lugar" placeholder="Ej.: Estadio Romelio Martínez, Barranquilla" />}
+      </formulario.AppField>
       <formulario.AppField name="descripcion">
-        {(c) => <c.CampoAreaTexto etiqueta="Descripción (opcional)" />}
+        {(c) => (
+          <c.CampoAreaTexto
+            etiqueta="Descripción (opcional)"
+            placeholder="Qué se vive esa noche, en pocas palabras"
+            maximo={DESCRIPCION_MAXIMA}
+          />
+        )}
       </formulario.AppField>
       {error ? (
         <Alert variant="destructive">

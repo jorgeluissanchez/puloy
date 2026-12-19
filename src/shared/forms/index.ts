@@ -1,7 +1,9 @@
 "use client"
 
 import { createFormHook } from "@tanstack/react-form"
-import { BotonGuardar, CampoAreaTexto, CampoInterruptor, CampoNumero, CampoSeleccion, CampoTexto } from "./campos"
+import { BotonGuardar, CampoAreaTexto, CampoNumero, CampoSeleccion, CampoTexto } from "./campos"
+import { SelectorFecha } from "./selector-fecha"
+import { CampoInterruptor } from "./campo-interruptor"
 import { CampoRotulado } from "./campo-rotulado"
 import { fieldContext, formContext } from "./contextos"
 
@@ -12,7 +14,15 @@ import { fieldContext, formContext } from "./contextos"
 export const { useAppForm: useFormulario, withForm: conFormulario } = createFormHook({
   fieldContext,
   formContext,
-  fieldComponents: { CampoRotulado, CampoTexto, CampoNumero, CampoAreaTexto, CampoSeleccion, CampoInterruptor },
+  fieldComponents: {
+    CampoRotulado,
+    CampoTexto,
+    CampoNumero,
+    CampoAreaTexto,
+    CampoSeleccion,
+    CampoInterruptor,
+    SelectorFecha,
+  },
   formComponents: { BotonGuardar },
 })
 

@@ -1,12 +1,18 @@
 import type { CSSProperties } from "react"
 import { CapaAfiche, type IdCapa } from "./capa-afiche"
 
-/** Mariposas en los márgenes, fuera de la columna de trabajo. En móvil solo una, del mismo tamaño. */
-const MARIPOSAS: { id: IdCapa; estilo: CSSProperties; giro: number; clase: string }[] = [
-  { id: "mariposa-01", estilo: { right: "0.75rem", top: "5.25rem" }, giro: 8, clase: "w-11 md:w-14 2xl:w-20" },
-  { id: "mariposa-05", estilo: { left: "1.5rem", top: "46%" }, giro: -6, clase: "hidden 2xl:block w-24" },
-  { id: "mariposa-07", estilo: { right: "1.75rem", bottom: "12%" }, giro: 5, clase: "hidden xl:block w-16 2xl:w-24" },
-  { id: "mariposa-10", estilo: { left: "2rem", top: "16%" }, giro: -8, clase: "hidden 2xl:block w-20" },
+// Borde de la columna del marco (max-w-[96rem]): las mariposas viven solo fuera de ella.
+const MARGEN = "calc(50% - 48rem - var(--ancho) - 1.5rem)"
+
+/**
+ * Mariposas en los márgenes libres, nunca sobre la columna de contenido: solo aparecen cuando el viewport
+ * deja sitio a los lados (≥ 1760 px). En móvil y portátiles no hay margen, así que no hay mariposas.
+ */
+const MARIPOSAS: { id: IdCapa; estilo: CSSProperties; giro: number; ancho: string; clase: string }[] = [
+  { id: "mariposa-01", estilo: { right: MARGEN, top: "7rem" }, giro: 8, ancho: "4.5rem", clase: "min-[1760px]:block" },
+  { id: "mariposa-05", estilo: { left: MARGEN, top: "46%" }, giro: -6, ancho: "5.5rem", clase: "min-[1760px]:block" },
+  { id: "mariposa-07", estilo: { right: MARGEN, bottom: "12%" }, giro: 5, ancho: "5rem", clase: "min-[1760px]:block" },
+  { id: "mariposa-10", estilo: { left: MARGEN, top: "16%" }, giro: -8, ancho: "4.5rem", clase: "min-[1900px]:block" },
 ]
 
 /**
@@ -31,10 +37,11 @@ export function FondoCarnaval() {
         <CapaAfiche
           key={m.id}
           id={m.id}
-          className={`mariposas-flotan absolute ${m.clase}`}
+          className={`mariposas-flotan absolute hidden w-(--ancho) ${m.clase}`}
           style={
             {
               ...m.estilo,
+              "--ancho": m.ancho,
               rotate: `${m.giro}deg`,
               "--vuelo": `${9 + n * 1.6}s`,
               "--vuelo-retraso": `${-n * 1.7}s`,

@@ -6,8 +6,8 @@ export default function LayoutAdmin({ children }: LayoutProps<"/admin">) {
     <Marco
       inicio={rutasAdmin.eventos}
       enlaces={[
-        { href: rutasAdmin.eventos, texto: "Eventos" },
-        { href: rutasAdmin.jurados, texto: "Jurados" },
+        { href: rutasAdmin.eventos, texto: "Eventos", icono: "eventos" },
+        { href: rutasAdmin.jurados, texto: "Jurados", icono: "jurados" },
       ]}
     >
       {children}

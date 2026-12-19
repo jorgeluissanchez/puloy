@@ -26,7 +26,7 @@ export function TarjetaSiguiente({
         </span>
         <div className="grid min-w-0 border-l pl-4">
           <p className="text-lg leading-tight font-semibold">{agrupacion.nombre}</p>
-          <p className="text-muted-foreground text-sm first-letter:uppercase">
+          <p className="text-base first-letter:uppercase">
             {agrupacion.categoria.nombre} · {noche}
           </p>
         </div>

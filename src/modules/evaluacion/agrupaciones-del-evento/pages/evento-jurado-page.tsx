@@ -1,14 +1,13 @@
 "use client"
 
-import Link from "next/link"
+import { BotonVolver, EnlaceContorno } from "@/shared/components/boton-contorno"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
-import { ChevronLeft, Trophy } from "lucide-react"
+import { Trophy } from "lucide-react"
 import { supabaseNavegador } from "@/platform/supabase"
 import { Rotulo } from "@/shared/components/rotulo"
 import { SelectorVista } from "@/shared/components/selector-vista"
 import { formatearNoche } from "@/shared/lib/fechas"
-import { Button } from "@/shared/ui/button"
 import { rutasEvaluacion } from "../../rutas"
 import { eventoParaCalificarQuery } from "../api/queries"
 import { agruparPorCategoria, agruparPorNoche } from "../model/orden"
@@ -26,20 +25,15 @@ export function EventoJuradoPage({ eventoId }: { eventoId: string }) {
 
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-6">
-      <Link
-        href={rutasEvaluacion.misEventos}
-        className="text-muted-foreground hover:text-foreground -mb-4 inline-flex min-h-11 w-fit items-center gap-1 text-sm font-medium"
-      >
-        <ChevronLeft className="size-4" aria-hidden />
-        Mis eventos
-      </Link>
       <PanelEventoJurado
         eventoId={eventoId}
         acciones={
-          <Button variant="outline" className="bg-card" render={<Link href={rutasEvaluacion.ranking(eventoId)} />}>
-            <Trophy aria-hidden />
-            Ver ranking
-          </Button>
+          <>
+            <BotonVolver href={rutasEvaluacion.misEventos} destino="Mis eventos" />
+            <EnlaceContorno href={rutasEvaluacion.ranking(eventoId)} icono={<Trophy aria-hidden className="size-5" />}>
+              Ver ranking
+            </EnlaceContorno>
+          </>
         }
       />
       {evento.data ? (

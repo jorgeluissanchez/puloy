@@ -11,6 +11,7 @@ export const aAgrupacion = (f: AgrupacionFila): AgrupacionAdmin => ({
   descalificada: f.disqualified_at !== null,
   motivoDescalificacion: f.disqualification_reason,
   calificaciones: f.scores.length,
+  jurados: f.scores.map((s) => s.juror?.full_name).filter((n): n is string => !!n),
 })
 
 export interface FichaAdmin {

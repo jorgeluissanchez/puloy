@@ -71,11 +71,11 @@ export function PanelAgrupaciones({ eventoId }: { eventoId: string }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-titulo">Programa de la noche</h2>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-base">
             {agrupaciones.data.length} agrupaciones en orden de salida. Así subirán a la tarima.
           </p>
         </div>
-        <BotonSello compacto onClick={() => setEditando("nueva")} disabled={categorias.data.length === 0}>
+        <BotonSello onClick={() => setEditando("nueva")} disabled={categorias.data.length === 0}>
           Agregar agrupación
         </BotonSello>
       </div>

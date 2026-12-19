@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Confirmar } from "@/shared/components/confirmar"
+import { ContornoMano } from "@/shared/components/contorno-mano"
 import { cn } from "@/shared/lib/utils"
 import { Switch } from "@/shared/ui/switch"
 import { textoInterruptor, type Interruptor } from "../model/evento"
@@ -37,12 +38,20 @@ export function InterruptoresEvento({ calificacionHabilitada, rankingPublicado, 
   const fila = (interruptor: Interruptor, valor: boolean) => {
     const t = textos[interruptor]
     return (
-      <div
-        className={cn(
-          "flex items-start gap-4 rounded-xl border-2 p-5 transition-colors",
-          valor ? "border-sostenibilidad bg-sostenibilidad/10" : "bg-card border-dashed",
-        )}
-      >
+      <div className="relative isolate flex items-start gap-4 p-5">
+        <ContornoMano color={valor ? "#01A934" : "#0D2436"} />
+        <svg viewBox="0 0 32 32" aria-hidden className="size-10 shrink-0 -rotate-12">
+          <g
+            fill={valor ? "#FFC603" : "#FFFFFF"}
+            stroke="#0D2436"
+            strokeWidth={2.2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M11.5 4.5c3.8-.4 6.6 2.6 6.2 6.1-.4 3.3-3.4 5.6-6.6 5.1-3.2-.5-5.2-3.5-4.6-6.6.5-2.4 2.5-4.3 5-4.6Z" />
+            <path fill="none" d="M16.2 14.4 27 25.6M22.4 20.8l-2.6 2.7M25.2 23.6l-2.4 2.6" />
+          </g>
+        </svg>
         <Switch
           id={`interruptor-${interruptor}`}
           checked={valor}
@@ -57,7 +66,7 @@ export function InterruptoresEvento({ calificacionHabilitada, rankingPublicado, 
             <span
               className={cn(
                 "rounded-full px-2 py-0.5 text-xs font-semibold",
-                valor ? "bg-sostenibilidad/20 text-institucional" : "bg-muted text-muted-foreground",
+                valor ? "bg-[#01A934] text-[#0D2436]" : "border-2 border-[#0D2436] bg-white text-[#0D2436]",
               )}
             >
               {valor ? t.si : t.no}
@@ -71,7 +80,7 @@ export function InterruptoresEvento({ calificacionHabilitada, rankingPublicado, 
 
   return (
     <section aria-labelledby="estado-evento" className="grid gap-3">
-      <h2 id="estado-evento" className="text-lg">
+      <h2 id="estado-evento" className="font-titulo">
         Las llaves de la noche
       </h2>
       <div className="grid gap-3 md:grid-cols-2">

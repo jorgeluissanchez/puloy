@@ -48,7 +48,8 @@ create table public.events (
   ranking_published boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint events_dates_check check (ends_on >= starts_on)
+  constraint events_dates_check check (ends_on >= starts_on),
+  constraint events_description_length check (description is null or char_length(description) <= 150)
 );
 
 create function public.touch_updated_at() returns trigger language plpgsql as $$

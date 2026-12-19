@@ -3,28 +3,17 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { supabaseNavegador } from "@/platform/supabase"
-import { BarraAvance } from "@/shared/components/barra-avance"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
-import { AvatarRombo } from "@/shared/components/afiche"
 import { CapaAfiche } from "@/shared/components/capa-afiche"
 import { Rotulo } from "@/shared/components/rotulo"
-import { Button } from "@/shared/ui/button"
+import { IconoCategoria } from "@/shared/components/icono-categoria"
 import { porcentaje } from "../../shared/model/avance"
 import { avanceJuradosQuery } from "../api/avance"
 import type { AvanceJurado } from "../model/avance-jurados"
-
-function Cifra({ valor, de, texto }: { valor: number | string; de?: number; texto: string }) {
-  return (
-    <div className="grid">
-      <span className="text-4xl leading-none font-black tabular-nums md:text-5xl">
-        {valor}
-        {de !== undefined ? <span className="text-muted-foreground text-xl font-semibold"> de {de}</span> : null}
-      </span>
-      <span className="text-muted-foreground text-sm">{texto}</span>
-    </div>
-  )
-}
+import { GafeteAvance } from "../ui/gafete-avance"
+import { MedidorGuirnalda } from "../ui/medidor-guirnalda"
+import { IconoCollar, IconoSellos, PlacaCifra } from "../ui/placa-cifra"
 
 /** Portada del evento: cifras con su historia y el avance de cada jurado. */
 export function PanelResumen({ eventoId }: { eventoId: string }) {
@@ -42,19 +31,23 @@ export function PanelResumen({ eventoId }: { eventoId: string }) {
     <div className="grid gap-8">
       <section
         aria-labelledby="portada"
-        className="relative isolate grid gap-6 overflow-hidden rounded-2xl border bg-white p-5 md:p-7"
+        className="relative isolate grid gap-5 overflow-hidden rounded-2xl border-2 border-[#102335]/10 bg-white p-5 pb-32 md:p-7 md:pb-7"
       >
-        <CapaAfiche id="perro" className="absolute -right-6 -bottom-3 -z-10 hidden w-44 opacity-95 sm:block md:w-52" />
-        <div className="pr-24">
-          <h2 id="portada" className="font-titulo text-h3 md:text-h2">
-            Así va la noche
-          </h2>
-        </div>
-        <div className="grid grid-cols-2 gap-5 sm:pr-36 md:pr-44 xl:grid-cols-4">
-          <Cifra valor={`${porcentaje({ enviadas, total })} %`} texto="avance de la noche" />
-          <Cifra valor={enviadas} de={total} texto="calificaciones recibidas" />
-          <Cifra valor={alDia} de={avance.data.length} texto="jurados terminaron" />
-          <Cifra valor={enCompetencia} texto="agrupaciones en competencia" />
+        <CapaAfiche id="perro" className="pointer-events-none absolute right-2 bottom-0 -z-10 w-40 md:w-56" />
+        <h2 id="portada" className="font-titulo text-h3 md:text-h2">
+          Así va la noche
+        </h2>
+        <div className="grid items-center gap-5 md:pr-56 xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+          <MedidorGuirnalda porcentaje={porcentaje({ enviadas, total })} />
+          <div className="grid gap-3 sm:grid-cols-3">
+            <PlacaCifra icono={<IconoCollar />} valor={enviadas} de={total} texto="calificaciones recibidas" />
+            <PlacaCifra icono={<IconoSellos />} valor={alDia} de={avance.data.length} texto="jurados terminaron" />
+            <PlacaCifra
+              icono={<IconoCategoria nombre="Salsa" className="size-6" />}
+              valor={enCompetencia}
+              texto="agrupaciones en competencia"
+            />
+          </div>
         </div>
       </section>
 
@@ -63,27 +56,10 @@ export function PanelResumen({ eventoId }: { eventoId: string }) {
         {avance.data.length === 0 ? (
           <p className="text-muted-foreground">Asigna jurados al evento para ver aquí cómo avanza cada uno.</p>
         ) : (
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="flex flex-wrap justify-center gap-4">
             {avance.data.map((j) => (
-              <li key={j.id} className="bg-card grid gap-3 rounded-xl border p-4">
-                <div className="flex items-center gap-3">
-                  <AvatarRombo nombre={j.nombre} />
-                  <div className="grid min-w-0 flex-1">
-                    <p className="leading-tight font-semibold">{j.nombre}</p>
-                    <p className="text-muted-foreground text-sm tabular-nums">
-                      {j.avance.enviadas} de {j.avance.total} calificadas
-                    </p>
-                  </div>
-                  <span className="text-2xl font-black tabular-nums">{porcentaje(j.avance)} %</span>
-                </div>
-                <BarraAvance valor={j.avance.enviadas} maximo={j.avance.total} etiqueta={`Avance de ${j.nombre}`} />
-                {j.pendientes.length === 0 ? (
-                  <p className="text-muted-foreground text-sm">Terminó.</p>
-                ) : (
-                  <Button variant="link" className="h-auto w-fit p-0" onClick={() => setViendo(j)}>
-                    Ver pendientes ({j.pendientes.length})
-                  </Button>
-                )}
+              <li key={j.id} className="basis-full md:basis-[calc(50%-0.5rem)] 2xl:basis-[calc(33.333%-0.67rem)]">
+                <GafeteAvance jurado={j} onVerPendientes={() => setViendo(j)} />
               </li>
             ))}
           </ul>

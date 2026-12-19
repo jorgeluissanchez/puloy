@@ -16,9 +16,9 @@ export function DetalleJurado({ ficha }: { ficha: FichaJurado }) {
         </dl>
       </div>
       <section className="grid gap-2">
-        <h3 className="text-sm">Eventos asignados</h3>
+        <h3 className="">Eventos asignados</h3>
         {ficha.eventos.length === 0 ? (
-          <p className="text-muted-foreground text-sm">Ninguno todavía.</p>
+          <p className="text-base">Ninguno todavía.</p>
         ) : (
           <ul className="grid gap-1 text-sm">
             {ficha.eventos.map((e) => (
@@ -29,7 +29,7 @@ export function DetalleJurado({ ficha }: { ficha: FichaJurado }) {
       </section>
       {ficha.total > 0 ? (
         <section className="grid gap-2">
-          <h3 className="text-sm">
+          <h3 className="">
             Calificadas: {ficha.enviadas} de {ficha.total}
           </h3>
           <BarraAvance valor={ficha.enviadas} maximo={ficha.total} etiqueta="Avance" />

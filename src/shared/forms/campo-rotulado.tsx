@@ -41,7 +41,7 @@ export function CampoRotulado({
 
   return (
     <div className="group/rotulado grid gap-0.5" data-invalido={invalido || undefined}>
-      <label htmlFor={id} className="text-institucional mb-1 text-lg font-semibold">
+      <label htmlFor={id} className="text-institucional text-lg leading-tight font-semibold">
         {etiqueta}
       </label>
       <div className="relative flex items-end">
@@ -84,7 +84,7 @@ export function CampoRotulado({
           )}
         />
       </div>
-      {descripcion && !invalido ? <p className="text-muted-foreground text-sm">{descripcion}</p> : null}
+      {descripcion && !invalido ? <p className="text-base">{descripcion}</p> : null}
       {invalido ? (
         <p id={idError} className="font-titulo text-tradicion text-base tracking-wide">
           {errores[0]?.message}

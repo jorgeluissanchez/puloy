@@ -16,6 +16,7 @@ export interface AgrupacionAdmin {
   descalificada: boolean
   motivoDescalificacion: string | null
   calificaciones: number
+  jurados?: string[]
 }
 
 export const esquemaAgrupacion = z

@@ -11,6 +11,8 @@ export interface Evento {
   rankingPublicado: boolean
 }
 
+export const DESCRIPCION_MAXIMA = 150
+
 const fecha = (mensaje: string) => z.string().regex(/^\d{4}-\d{2}-\d{2}$/, mensaje)
 
 export const esquemaEvento = z
@@ -19,7 +21,7 @@ export const esquemaEvento = z
     inicio: fecha("Elige la fecha de inicio"),
     fin: fecha("Elige la fecha de fin"),
     lugar: z.string().trim().min(1, "Escribe el lugar").max(160, "Máximo 160 caracteres"),
-    descripcion: z.string().trim().max(500, "Máximo 500 caracteres"),
+    descripcion: z.string().trim().max(DESCRIPCION_MAXIMA, `Máximo ${DESCRIPCION_MAXIMA} caracteres`),
   })
   .refine((e) => !e.inicio || !e.fin || e.fin >= e.inicio, {
     path: ["fin"],
@@ -75,4 +77,9 @@ export function textoInterruptor(interruptor: Interruptor, activar: boolean) {
         confirmar: "Publicar",
       }
     : { titulo: "¿Ocultar el ranking?", descripcion: "Los jurados dejarán de ver el ranking.", confirmar: "Ocultar" }
+}
+
+/** El próximo evento que aún no termina (el de inicio más cercano); undefined si todos pasaron. */
+export function eventoProximo<T extends Pick<Evento, "id" | "inicio" | "fin">>(eventos: readonly T[], hoy: string) {
+  return eventos.filter((e) => e.fin >= hoy).toSorted((a, b) => a.inicio.localeCompare(b.inicio))[0]
 }

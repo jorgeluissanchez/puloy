@@ -1,7 +1,8 @@
 "use client"
 
+import { Dialog } from "@base-ui/react/dialog"
 import type { ReactNode } from "react"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/ui/dialog"
+import { ModalContexto } from "./modal-contexto"
 
 interface Props {
   abierto: boolean
@@ -11,16 +12,46 @@ interface Props {
   children: ReactNode
 }
 
+const MARCO =
+  "fixed z-50 flex flex-col overflow-hidden bg-white text-[#0D2436] shadow-[5px_6px_0_#0D2436] ring-[2.5px] ring-[#0D2436] outline-none dialogo-sello " +
+  "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[1.9rem_1.4rem] pb-[env(safe-area-inset-bottom)] " +
+  "sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:w-[min(36rem,calc(100vw-2rem))] sm:max-h-[min(90dvh,52rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.9rem_1.3rem_2.1rem_1.5rem/1.4rem_1.9rem_1.3rem_2rem] sm:pb-0"
+
+/**
+ * Modal con marco de tinta en tres zonas: cabecera fija, cuerpo que es lo único que hace scroll y pie fijo
+ * (el BotonGuardar del formulario se pega abajo). En celular es una hoja inferior.
+ */
 export function DialogoFormulario({ abierto, onCerrar, titulo, descripcion, children }: Props) {
   return (
-    <Dialog open={abierto} onOpenChange={(abrir) => (abrir ? undefined : onCerrar())}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{titulo}</DialogTitle>
-          {descripcion ? <DialogDescription>{descripcion}</DialogDescription> : null}
-        </DialogHeader>
-        {children}
-      </DialogContent>
-    </Dialog>
+    <Dialog.Root open={abierto} onOpenChange={(abrir) => (abrir ? undefined : onCerrar())}>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-[#0D2436]/45" />
+        <Dialog.Popup className={MARCO}>
+          <header className="flex shrink-0 items-start justify-between gap-3 px-6 pt-5 pb-3">
+            <div className="grid gap-1">
+              <Dialog.Title className="font-titulo text-[clamp(30px,3vw,34px)] leading-tight">{titulo}</Dialog.Title>
+              {descripcion ? <Dialog.Description className="text-base">{descripcion}</Dialog.Description> : null}
+            </div>
+            <Dialog.Close
+              aria-label="Cerrar"
+              className="-mt-1 -mr-2 grid size-12 shrink-0 place-items-center rounded-full hover:bg-[#FFC603]/40"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden className="size-6">
+                <path
+                  d="M5.5 5.8c4.4 3.9 8.6 8 12.6 12.6M18.2 5.4c-4.2 4.5-8.3 8.8-12.6 13"
+                  fill="none"
+                  stroke="#0D2436"
+                  strokeWidth={2.8}
+                  strokeLinecap="round"
+                />
+              </svg>
+            </Dialog.Close>
+          </header>
+          <div className="cuerpo-modal min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">
+            <ModalContexto value={{ onCerrar }}>{children}</ModalContexto>
+          </div>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }

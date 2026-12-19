@@ -1,6 +1,7 @@
 "use client"
 
-import { Ban, Pencil, Undo2 } from "lucide-react"
+import { BotonContorno, IconoPeligro, IconoRotulador } from "@/shared/components/boton-contorno"
+import { Undo2 } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -11,7 +12,6 @@ import { EncabezadoPagina } from "@/shared/components/encabezado-pagina"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { formatearNoche } from "@/shared/lib/fechas"
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert"
-import { Button } from "@/shared/ui/button"
 import { categoriasQuery } from "../../categorias/api/categorias"
 import { nochesDelEvento } from "../../eventos/model/evento"
 import { rutasAdmin } from "../../rutas"
@@ -46,26 +46,23 @@ export function AgrupacionPage({
   const cerrar = () => setDialogo(null)
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <EncabezadoPagina
         titulo={agrupacion.nombre}
         volver={{ href: rutasAdmin.programa(eventoId), texto: "Programa de la noche" }}
         acciones={
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => setDialogo("editar")}>
-              <Pencil aria-hidden />
+            <BotonContorno icono={<IconoRotulador />} onClick={() => setDialogo("editar")}>
               Editar
-            </Button>
+            </BotonContorno>
             {agrupacion.descalificada ? (
-              <Button variant="outline" onClick={() => setDialogo("revertir")}>
-                <Undo2 aria-hidden />
+              <BotonContorno icono={<Undo2 aria-hidden className="size-5" />} onClick={() => setDialogo("revertir")}>
                 Revertir descalificación
-              </Button>
+              </BotonContorno>
             ) : (
-              <Button variant="destructive" onClick={() => setDialogo("descalificar")}>
-                <Ban aria-hidden />
+              <BotonContorno peligro icono={<IconoPeligro />} onClick={() => setDialogo("descalificar")}>
                 Descalificar
-              </Button>
+              </BotonContorno>
             )}
           </div>
         }
@@ -76,7 +73,11 @@ export function AgrupacionPage({
           <AlertDescription>Motivo: {agrupacion.motivoDescalificacion}</AlertDescription>
         </Alert>
       ) : null}
-      <FichaAgrupacion agrupacion={agrupacion} representante={representante} />
+      <FichaAgrupacion
+        agrupacion={agrupacion}
+        representante={representante}
+        onAgregarRepresentante={() => setDialogo("editar")}
+      />
       {calificaciones}
 
       <DialogoFormulario abierto={dialogo === "editar"} onCerrar={cerrar} titulo="Editar agrupación">

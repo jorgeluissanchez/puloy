@@ -1,13 +1,12 @@
 "use client"
 
-import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
 import { supabaseNavegador } from "@/platform/supabase"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { EstadoVacio } from "@/shared/components/estado-vacio"
 import { Rotulo } from "@/shared/components/rotulo"
 import { formatearRangoCorto } from "@/shared/lib/fechas"
-import { Button } from "@/shared/ui/button"
+import { EnlaceContorno } from "@/shared/components/boton-contorno"
 import { PanelEventoJurado } from "../../agrupaciones-del-evento/pages/panel-evento-jurado"
 import { rutasEvaluacion } from "../../rutas"
 import { misEventosQuery } from "../api/queries"
@@ -35,11 +34,7 @@ export function MisEventosPage() {
         eventoId={activo.id}
         enlazarNombre
         detalle={formatearRangoCorto(activo.inicio, activo.fin)}
-        acciones={
-          <Button variant="outline" className="bg-card" render={<Link href={rutasEvaluacion.evento(activo.id)} />}>
-            Ver todas las agrupaciones
-          </Button>
-        }
+        acciones={<EnlaceContorno href={rutasEvaluacion.evento(activo.id)}>Ver todas las agrupaciones</EnlaceContorno>}
       />
       {otros.length > 0 ? (
         <section aria-labelledby="otros-eventos" className="grid gap-3">

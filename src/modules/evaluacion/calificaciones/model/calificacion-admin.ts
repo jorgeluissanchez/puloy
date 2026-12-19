@@ -57,3 +57,28 @@ export const esquemaAnulacion = z.object({
   motivo: z.string().trim().min(1, "Escribe el motivo de la anulación").max(300, "Máximo 300 caracteres"),
 })
 export type AnulacionValida = z.output<typeof esquemaAnulacion>
+
+export interface FranjaAgrupacion {
+  grupo: CalificacionAdmin["grupo"]
+  calificaciones: CalificacionAdmin[]
+  /** Promedio de los totales vigentes; null si todas están anuladas. */
+  promedio: number | null
+}
+
+/** Una franja por agrupación, en el orden en que llegan (ya vienen en orden de salida). */
+export function agruparPorAgrupacion(lista: readonly CalificacionAdmin[]): FranjaAgrupacion[] {
+  const porGrupo = new Map<string, { grupo: CalificacionAdmin["grupo"]; calificaciones: CalificacionAdmin[] }>()
+  for (const c of lista) {
+    const franja = porGrupo.get(c.grupo.id) ?? { grupo: c.grupo, calificaciones: [] }
+    franja.calificaciones.push(c)
+    porGrupo.set(c.grupo.id, franja)
+  }
+  return [...porGrupo.values()].map(({ grupo, calificaciones }) => {
+    const vigentes = calificaciones.filter((c) => c.anulacion === null)
+    return {
+      grupo,
+      calificaciones,
+      promedio: vigentes.length ? vigentes.reduce((s, c) => s + c.total, 0) / vigentes.length : null,
+    }
+  })
+}

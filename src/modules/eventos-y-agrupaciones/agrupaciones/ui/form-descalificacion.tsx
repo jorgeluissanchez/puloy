@@ -26,9 +26,7 @@ export function FormDescalificacion({ onDescalificar }: { onDescalificar: (motiv
           />
         )}
       </formulario.AppField>
-      <p className="text-muted-foreground text-sm">
-        La agrupación sale del ranking y aparece al final del reporte con este motivo.
-      </p>
+      <p className="text-base">La agrupación sale del ranking y aparece al final del reporte con este motivo.</p>
       <formulario.AppForm>
         <formulario.BotonGuardar texto="Descalificar" />
       </formulario.AppForm>

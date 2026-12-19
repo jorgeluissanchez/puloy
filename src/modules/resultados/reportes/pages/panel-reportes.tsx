@@ -16,7 +16,7 @@ export function PanelReportes({ eventoId }: { eventoId: string }) {
         descripcion="Una hoja con la agrupación ganadora de cada categoría (todas, si hay empate en el primer puesto)."
         href={rutaReporte(eventoId, "ganadores")}
       />
-      <p className="text-muted-foreground text-sm md:col-span-2">
+      <p className="text-base md:col-span-2">
         Se generan al momento con las calificaciones vigentes. Revisa que la calificación esté cerrada antes de
         entregarlos.
       </p>

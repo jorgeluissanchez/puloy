@@ -1,12 +1,12 @@
 "use client"
 
-import { Check, Copy, Ellipsis } from "lucide-react"
+import { BotonMenuPuntos } from "@/shared/components/boton-menu-puntos"
+import { Check, Copy } from "lucide-react"
 import { useState } from "react"
 import { AvatarRombo } from "@/shared/components/afiche"
 import { BarraAvance } from "@/shared/components/barra-avance"
 import { formatearMomento } from "@/shared/lib/fechas"
 import { cn } from "@/shared/lib/utils"
-import { Button } from "@/shared/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,7 +40,7 @@ export function TarjetaJurado({ ficha, eventosLibres, onVerDetalle, onAsignar, o
       <div className="flex items-start gap-3">
         <AvatarRombo nombre={ficha.nombre} className="size-12" />
         <div className="grid min-w-0 flex-1 gap-0.5">
-          <h3 className="truncate text-base">{ficha.nombre}</h3>
+          <h3 className="truncate">{ficha.nombre}</h3>
           <button
             type="button"
             className="text-muted-foreground hover:text-foreground inline-flex min-h-8 w-fit items-center gap-1 font-mono text-sm"
@@ -55,11 +55,7 @@ export function TarjetaJurado({ ficha, eventosLibres, onVerDetalle, onAsignar, o
           </button>
         </div>
         <DropdownMenu>
-          <DropdownMenuTrigger
-            render={<Button variant="ghost" size="icon" aria-label={`Acciones de ${ficha.nombre}`} />}
-          >
-            <Ellipsis aria-hidden />
-          </DropdownMenuTrigger>
+          <DropdownMenuTrigger render={<BotonMenuPuntos aria-label={`Acciones de ${ficha.nombre}`} />} />
           <DropdownMenuContent align="end" className="min-w-56">
             <DropdownMenuItem onClick={onVerDetalle}>Ver detalle</DropdownMenuItem>
             {eventosLibres.map((e) => (
@@ -89,7 +85,7 @@ export function TarjetaJurado({ ficha, eventosLibres, onVerDetalle, onAsignar, o
           </p>
         </div>
       ) : (
-        <p className="text-muted-foreground text-sm">Todavía no tiene noche asignada.</p>
+        <p className="text-base">Todavía no tiene noche asignada.</p>
       )}
     </article>
   )

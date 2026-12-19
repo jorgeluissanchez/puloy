@@ -1,5 +1,6 @@
 "use client"
 
+import { claseContorno, PlacaContorno } from "@/shared/components/boton-contorno"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -41,8 +42,11 @@ export function ConfirmarEnvio({ abierto, total, penalizada, notas, onConfirmar,
           ))}
         </dl>
         <AlertDialogFooter>
-          <AlertDialogCancel className="h-12">Volver a revisar</AlertDialogCancel>
-          <BotonSello compacto type="button" onClick={onConfirmar}>
+          <AlertDialogCancel className={claseContorno}>
+            <PlacaContorno />
+            Volver a revisar
+          </AlertDialogCancel>
+          <BotonSello type="button" onClick={onConfirmar}>
             Enviar calificación
           </BotonSello>
         </AlertDialogFooter>

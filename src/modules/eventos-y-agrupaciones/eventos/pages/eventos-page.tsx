@@ -21,15 +21,11 @@ export function EventosPage() {
   const eventos = useQuery(eventosQuery(supabaseNavegador()))
   const crear = useCrearEvento()
 
-  const botonCrear = (
-    <BotonSello compacto onClick={() => setCreando(true)}>
-      Crear evento
-    </BotonSello>
-  )
+  const botonCrear = <BotonSello onClick={() => setCreando(true)}>Crear evento</BotonSello>
 
   return (
     <div className="grid gap-6">
-      <EncabezadoPagina titulo="Eventos" acciones={eventos.data?.length ? botonCrear : null} />
+      <EncabezadoPagina titulo="Eventos" />
       {eventos.isPending ? <Cargando /> : null}
       {eventos.isError ? <ErrorDeCarga /> : null}
       {eventos.data?.length === 0 ? (
@@ -39,7 +35,7 @@ export function EventosPage() {
           accion={botonCrear}
         />
       ) : null}
-      {eventos.data?.length ? <ListaEventos eventos={eventos.data} /> : null}
+      {eventos.data?.length ? <ListaEventos eventos={eventos.data} onCrear={() => setCreando(true)} /> : null}
       <DialogoFormulario abierto={creando} onCerrar={() => setCreando(false)} titulo="Nuevo evento">
         <FormEvento
           onGuardar={async (valores) => {

@@ -5,12 +5,13 @@ import { clasesFuentes } from "./fuentes"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: { default: "Puloy · Noche de Orquestas 2027", template: "%s · Puloy" },
+  title: { default: "Noche de Orquestas · Puloy", template: "%s · Noche de Orquestas" },
+  applicationName: "Puloy",
   description: "Evaluación de agrupaciones del Carnaval de Barranquilla 2027.",
 }
 
 export const viewport: Viewport = {
-  themeColor: "#102335",
+  themeColor: "#FE0405",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

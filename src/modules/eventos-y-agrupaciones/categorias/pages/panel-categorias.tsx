@@ -1,6 +1,5 @@
 "use client"
 
-import { Plus } from "lucide-react"
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -8,11 +7,12 @@ import { mensajeDeError, supabaseNavegador } from "@/platform/supabase"
 import { Confirmar } from "@/shared/components/confirmar"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
-import { Button } from "@/shared/ui/button"
 import { categoriasQuery, useBorrarCategoria, useGuardarCategoria } from "../api/categorias"
 import { siguienteOrden, type Categoria } from "../model/categoria"
 import { FormCategoria } from "../ui/form-categoria"
-import { TablaCategorias } from "../ui/tabla-categorias"
+import { TarjetasCategorias } from "../ui/tarjetas-categorias"
+
+const conOrden = (x: Categoria, orden: number) => ({ nombre: x.nombre, descripcion: x.descripcion, orden })
 
 export function PanelCategorias({ eventoId }: { eventoId: string }) {
   const categorias = useQuery(categoriasQuery(supabaseNavegador(), eventoId))
@@ -25,18 +25,27 @@ export function PanelCategorias({ eventoId }: { eventoId: string }) {
   if (categorias.isError) return <ErrorDeCarga />
 
   return (
-    <section aria-label="Categorías" className="bg-card grid gap-3 rounded-xl border p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg">Categorías</h2>
-        <Button variant="outline" onClick={() => setEditando("nueva")}>
-          <Plus aria-hidden />
-          Agregar categoría
-        </Button>
-      </div>
+    <section aria-labelledby="titulo-categorias" className="grid gap-4">
+      <h2 id="titulo-categorias">Categorías</h2>
       {categorias.data.length === 0 ? (
-        <p className="text-muted-foreground">Aún no hay categorías. Agrega la primera.</p>
+        <p className="text-base">Aún no hay categorías: crea la primera y las agrupaciones podrán competir en ella.</p>
       ) : null}
-      <TablaCategorias categorias={categorias.data} onEditar={setEditando} onBorrar={setPorBorrar} />
+      <TarjetasCategorias
+        categorias={categorias.data}
+        onEditar={setEditando}
+        onBorrar={setPorBorrar}
+        onAgregar={() => setEditando("nueva")}
+        onMover={async (c, sentido) => {
+          const vecina = categorias.data[categorias.data.indexOf(c) + sentido]
+          if (!vecina) return
+          try {
+            await guardar.mutateAsync({ id: c.id, valores: conOrden(c, vecina.orden) })
+            await guardar.mutateAsync({ id: vecina.id, valores: conOrden(vecina, c.orden) })
+          } catch (causa) {
+            toast.error(mensajeDeError(causa))
+          }
+        }}
+      />
       <DialogoFormulario
         abierto={editando !== null}
         onCerrar={() => setEditando(null)}

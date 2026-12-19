@@ -7,7 +7,7 @@ import { EncabezadoPagina } from "@/shared/components/encabezado-pagina"
 import { Cargando } from "@/shared/components/estado-carga"
 import { EstadoVacio } from "@/shared/components/estado-vacio"
 import { rankingQuery } from "../api/ranking"
-import { TablaRanking } from "../ui/tabla-ranking"
+import { PodioCategoria } from "../ui/podio-categoria"
 
 export function RankingJuradoPage({ eventoId }: { eventoId: string }) {
   const ranking = useQuery(rankingQuery(supabaseNavegador(), eventoId))
@@ -26,9 +26,13 @@ export function RankingJuradoPage({ eventoId }: { eventoId: string }) {
           texto="Cuando la administración lo publique, aquí se sabrá quién se lleva la noche."
         />
       ) : null}
-      {ranking.data?.map((c) => (
-        <TablaRanking key={c.id} categoria={c} conJurados={false} />
-      ))}
+      {ranking.data ? (
+        <div className="grid gap-4 md:block md:columns-2 md:gap-4">
+          {ranking.data.map((c) => (
+            <PodioCategoria key={c.id} categoria={c} conJurados={false} />
+          ))}
+        </div>
+      ) : null}
     </div>
   )
 }

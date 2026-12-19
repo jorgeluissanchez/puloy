@@ -1,12 +1,11 @@
 "use client"
 
-import Link from "next/link"
+import { BotonContorno, EnlaceContorno } from "@/shared/components/boton-contorno"
 import { useState } from "react"
 import { mensajeDeError, tipoDeError, type TipoDeError } from "@/platform/supabase"
 import { useFormulario } from "@/shared/forms"
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert"
 import { BotonSello } from "@/shared/components/boton-sello"
-import { Button } from "@/shared/ui/button"
 import { borrarBorrador, guardarBorrador, leerBorrador, type Almacen } from "../model/borrador"
 import {
   aCalificacionValida,
@@ -105,27 +104,21 @@ export function FormCalificacion({ criterios, onEnviar, grupoId }: Props) {
         </formulario.Subscribe>
       </div>
 
-      <div className="sticky bottom-0 z-20 -mx-4 grid gap-2 border-t bg-white/95 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgb(16_35_53/0.35)] backdrop-blur md:mx-0 md:rounded-2xl md:border md:pt-3">
+      <div className="sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-20 -mx-4 grid gap-2 border-t bg-white/95 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgb(16_35_53/0.35)] backdrop-blur md:mx-0 md:rounded-2xl md:border md:pt-3">
         {fallo ? (
           <Alert variant="destructive">
             <AlertTitle>No se envió la calificación</AlertTitle>
             <AlertDescription className="grid gap-2">
               <span>{fallo.mensaje}</span>
               {fallo.tipo === "red" || fallo.tipo === "desconocido" ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-11 w-fit"
-                  disabled={enviando}
-                  onClick={() => void enviar(fallo.valores)}
-                >
+                <BotonContorno className="w-fit" disabled={enviando} onClick={() => void enviar(fallo.valores)}>
                   Reintentar
-                </Button>
+                </BotonContorno>
               ) : null}
               {fallo.tipo === "sesion" ? (
-                <Button variant="outline" className="h-11 w-fit" render={<Link href="/login" />}>
+                <EnlaceContorno href="/login" className="w-fit">
                   Volver a entrar
-                </Button>
+                </EnlaceContorno>
               ) : null}
             </AlertDescription>
           </Alert>
@@ -138,7 +131,7 @@ export function FormCalificacion({ criterios, onEnviar, grupoId }: Props) {
                 calificados={Object.values(notas).filter((n) => n !== null && n !== undefined).length}
                 criterios={criterios.length}
               />
-              <BotonSello type="submit" compacto cargando={enviando} textoCargando="Enviando…">
+              <BotonSello type="submit" cargando={enviando} textoCargando="Enviando…">
                 Revisar y enviar
               </BotonSello>
             </div>

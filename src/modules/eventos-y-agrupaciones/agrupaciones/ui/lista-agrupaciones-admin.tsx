@@ -1,17 +1,13 @@
 "use client"
 
-import Link from "next/link"
 import type { Route } from "next"
-import { MoreHorizontal } from "lucide-react"
 import { useState } from "react"
-import { MarcaCategoria } from "@/shared/components/marca-categoria"
 import { formatearNoche } from "@/shared/lib/fechas"
-import { plural } from "@/shared/lib/plural"
+import { ChipPlaca } from "@/shared/components/chip-placa"
+import { IconoCategoria, tintaCategoria } from "@/shared/components/icono-categoria"
 import { cn } from "@/shared/lib/utils"
-import { Button } from "@/shared/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu"
-import { NativeSelect, NativeSelectOption } from "@/shared/ui/native-select"
-import { puedeBorrarAgrupacion, type AgrupacionAdmin } from "../model/agrupacion"
+import type { AgrupacionAdmin } from "../model/agrupacion"
+import { CarrilNoche } from "./carril-noche"
 
 interface Props {
   agrupaciones: readonly AgrupacionAdmin[]
@@ -21,131 +17,86 @@ interface Props {
   onBorrar: (a: AgrupacionAdmin) => void
 }
 
-const textoConteo = (a: AgrupacionAdmin, total: number | undefined) =>
-  total === undefined ? plural(a.calificaciones, "calificación", "calificaciones") : `${a.calificaciones} de ${total}`
+const CLASE_CHIP = "inline-flex min-h-12 items-center gap-2 rounded-full border-2 px-4 text-sm font-semibold"
 
-/** Programa de la noche: lista compacta de una línea por agrupación; en escritorio las dos noches lado a lado. */
+const dos = (n: number) => String(n).padStart(2, "0")
+
+function ahoraLocal() {
+  const d = new Date()
+  return {
+    fecha: `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`,
+    hora: `${dos(d.getHours())}:${dos(d.getMinutes())}`,
+  }
+}
+
+/** Programa de la noche: una calle por noche (Gantt en escritorio, línea vertical por pestañas en móvil). */
 export function ListaAgrupacionesAdmin({ agrupaciones, totalJurados, enlace, onEditar, onBorrar }: Props) {
   const [filtro, setFiltro] = useState("")
+  const [ahora] = useState(ahoraLocal)
   const categorias = [...new Map(agrupaciones.map((a) => [a.categoria.id, a.categoria.nombre])).entries()]
-  const indice = (id: string) => categorias.findIndex(([c]) => c === id)
-  const visibles = filtro ? agrupaciones.filter((a) => a.categoria.id === filtro) : agrupaciones
   const noches = [...new Set(agrupaciones.map((a) => a.noche))]
+  const [nocheMovil, setNocheMovil] = useState(noches[0] ?? "")
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-5">
       {categorias.length > 1 ? (
-        <label className="flex items-center gap-2 text-sm font-medium">
-          Categoría
-          <NativeSelect value={filtro} onChange={(e) => setFiltro(e.target.value)} className="w-56">
-            <NativeSelectOption value="">Todas</NativeSelectOption>
-            {categorias.map(([id, nombre]) => (
-              <NativeSelectOption key={id} value={id}>
+        <fieldset className="sin-barra -mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 py-1">
+          <legend className="sr-only">Categoría</legend>
+          <ChipPlaca activo={filtro === ""} onClick={() => setFiltro("")} icono={<IconoCategoria nombre={null} />}>
+            Todas
+          </ChipPlaca>
+          {categorias.map(([id, nombre]) => {
+            const tinta = tintaCategoria(nombre)
+            return (
+              <ChipPlaca
+                key={id}
+                activo={filtro === id}
+                onClick={() => setFiltro(filtro === id ? "" : id)}
+                color={tinta.fondo}
+                colorTexto={tinta.texto}
+                icono={<IconoCategoria nombre={nombre} />}
+              >
                 {nombre}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
+              </ChipPlaca>
+            )
+          })}
+        </fieldset>
       ) : null}
-      <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
-        {noches.map((noche) => {
-          const delaNoche = visibles.filter((a) => a.noche === noche)
-          return (
-            <section
-              key={noche}
-              aria-label={formatearNoche(noche)}
-              className="bg-card overflow-hidden rounded-xl border"
-            >
-              <h3 className="bg-muted/50 flex items-baseline justify-between gap-2 border-b px-4 py-2.5 text-base font-semibold">
-                <span className="first-letter:uppercase">{formatearNoche(noche)}</span>
-                <span className="text-muted-foreground text-sm font-normal">
-                  {plural(delaNoche.length, "agrupación", "agrupaciones")}
-                </span>
-              </h3>
-              {delaNoche.length === 0 ? (
-                <p className="text-muted-foreground px-4 py-3 text-sm">Ninguna de esta categoría esta noche.</p>
-              ) : (
-                <ol className="divide-y">
-                  {delaNoche.map((a) => (
-                    <Fila
-                      key={a.id}
-                      agrupacion={a}
-                      indiceCategoria={indice(a.categoria.id)}
-                      conteo={textoConteo(a, totalJurados)}
-                      href={enlace(a.id)}
-                      onEditar={onEditar}
-                      onBorrar={onBorrar}
-                    />
-                  ))}
-                </ol>
+      {noches.length > 1 ? (
+        <div className="flex gap-2 md:hidden">
+          {noches.map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-pressed={nocheMovil === n}
+              onClick={() => setNocheMovil(n)}
+              className={cn(
+                CLASE_CHIP,
+                "flex-1 justify-center first-letter:uppercase",
+                nocheMovil === n ? "bg-institucional border-institucional text-white" : "border-[#102335]/15 bg-white",
               )}
-            </section>
-          )
-        })}
+            >
+              {formatearNoche(n)}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <div className="grid gap-8">
+        {noches.map((noche) => (
+          <CarrilNoche
+            key={noche}
+            noche={noche}
+            agrupaciones={agrupaciones.filter((a) => a.noche === noche)}
+            filtro={filtro}
+            totalJurados={totalJurados}
+            ahora={ahora}
+            visibleEnMovil={noche === nocheMovil || noches.length === 1}
+            enlace={enlace}
+            onEditar={onEditar}
+            onBorrar={onBorrar}
+          />
+        ))}
       </div>
     </div>
-  )
-}
-
-interface PropsFila {
-  agrupacion: AgrupacionAdmin
-  indiceCategoria: number
-  conteo: string
-  href: Route
-  onEditar: (a: AgrupacionAdmin) => void
-  onBorrar: (a: AgrupacionAdmin) => void
-}
-
-function Fila({ agrupacion: a, indiceCategoria, conteo, href, onEditar, onBorrar }: PropsFila) {
-  const borrable = puedeBorrarAgrupacion(a)
-  return (
-    <li className="hover:bg-muted/40 relative grid min-h-12 grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-3 px-4 py-2">
-      <span className="text-muted-foreground font-mono text-sm font-bold tabular-nums">
-        {String(a.orden).padStart(2, "0")}
-      </span>
-      <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
-        {/* El enlace cubre toda la fila: «Ver detalle» es tocar la fila. */}
-        <Link
-          href={href}
-          className={cn(
-            "focus-visible:after:ring-ring/60 min-w-0 truncate font-medium after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-3",
-            a.descalificada && "text-muted-foreground line-through",
-          )}
-        >
-          {a.nombre}
-        </Link>
-        <MarcaCategoria
-          nombre={a.categoria.nombre}
-          indice={indiceCategoria}
-          className="text-muted-foreground shrink-0"
-        />
-      </span>
-      <span className="text-muted-foreground text-right text-sm whitespace-nowrap tabular-nums">
-        {a.descalificada ? "Descalificada" : conteo}
-      </span>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon"
-              className="relative z-10 size-9"
-              aria-label={`Acciones de ${a.nombre}`}
-            />
-          }
-        >
-          <MoreHorizontal aria-hidden />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-52">
-          <DropdownMenuItem onClick={() => onEditar(a)}>Editar</DropdownMenuItem>
-          <DropdownMenuItem variant="destructive" disabled={!borrable} onClick={() => onBorrar(a)}>
-            <span className="grid">
-              Borrar
-              {borrable ? null : <span className="text-muted-foreground text-xs">Tiene calificaciones</span>}
-            </span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </li>
   )
 }

@@ -5,7 +5,7 @@ import { supabaseNavegador } from "@/platform/supabase"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { EstadoVacio } from "@/shared/components/estado-vacio"
 import { juradosDelEventoQuery, rankingQuery } from "../api/ranking"
-import { TablaRanking } from "../ui/tabla-ranking"
+import { PodioCategoria } from "../ui/podio-categoria"
 
 /** Pestaña Ranking del admin: siempre visible, publicado o no. */
 export function PanelRanking({ eventoId }: { eventoId: string }) {
@@ -17,12 +17,14 @@ export function PanelRanking({ eventoId }: { eventoId: string }) {
     return <EstadoVacio titulo="Aún no suena ninguna orquesta" texto="Aún no hay agrupaciones en competencia." />
   return (
     <section aria-label="Ranking por categoría" className="grid gap-4">
-      <p className="text-muted-foreground text-sm">
+      <p className="text-base">
         Promedio de las calificaciones vigentes de ambas noches. Las descalificadas no participan.
       </p>
-      {ranking.data.map((c) => (
-        <TablaRanking key={c.id} categoria={c} conJurados totalJurados={totalJurados} />
-      ))}
+      <div className="grid gap-4 md:block md:columns-2 md:gap-4 min-[1900px]:columns-3">
+        {ranking.data.map((c) => (
+          <PodioCategoria key={c.id} categoria={c} conJurados totalJurados={totalJurados} />
+        ))}
+      </div>
     </section>
   )
 }

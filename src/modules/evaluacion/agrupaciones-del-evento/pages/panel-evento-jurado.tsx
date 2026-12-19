@@ -39,7 +39,7 @@ export function PanelEventoJurado({
         <CapaAfiche id="torito" className="absolute top-3 right-3 -z-10 w-20 rotate-3 sm:w-28" />
         <div className="flex items-start justify-between gap-3 pr-20 sm:pr-28">
           <div className="grid gap-0.5">
-            <h1 className="text-h2 md:text-h1 leading-tight">
+            <h1 className="text-h2 md:text-h1">
               {enlazarNombre ? (
                 <Link href={rutasEvaluacion.evento(e.id)} className="hover:underline">
                   {e.nombre}
@@ -48,7 +48,7 @@ export function PanelEventoJurado({
                 e.nombre
               )}
             </h1>
-            {detalle ? <p className="text-muted-foreground text-sm">{detalle}</p> : null}
+            {detalle ? <p className="text-base">{detalle}</p> : null}
           </div>
         </div>
         <AbanicoAvance agrupaciones={ordenarPorNocheYOrden(e.agrupaciones)} avance={e.avance} />
@@ -73,8 +73,8 @@ export function PanelEventoJurado({
       ) : e.calificacionHabilitada && e.avance.total > 0 ? (
         <section className="bg-card grid justify-items-center gap-2 rounded-xl border p-5 text-center">
           <SelloEnviado />
-          <h2 className="text-lg">Calificaste todas las agrupaciones</h2>
-          <p className="text-muted-foreground text-sm">Gracias. Puedes revisar cada calificación en la lista.</p>
+          <h2 className="">Calificaste todas las agrupaciones</h2>
+          <p className="text-base">Gracias. Puedes revisar cada calificación en la lista.</p>
         </section>
       ) : null}
     </div>

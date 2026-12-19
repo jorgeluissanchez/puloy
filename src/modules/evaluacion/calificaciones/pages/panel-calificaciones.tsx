@@ -6,19 +6,19 @@ import { toast } from "sonner"
 import { mensajeDeError, supabaseNavegador } from "@/platform/supabase"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
-import { Label } from "@/shared/ui/label"
-import { NativeSelect, NativeSelectOption } from "@/shared/ui/native-select"
 import { calificacionesEventoQuery, useAnularCalificacion } from "../api/calificaciones"
 import {
   FILTRO_INICIAL,
+  agruparPorAgrupacion,
   filtrarCalificaciones,
   juradosDe,
   type CalificacionAdmin,
-  type EstadoFiltro,
   type Filtro,
 } from "../model/calificacion-admin"
 import { FormAnulacion } from "../ui/form-anulacion"
-import { TablaCalificaciones } from "../ui/tabla-calificaciones"
+import { FiltrosChips } from "../ui/filtros-chips"
+import { FranjaAgrupacion } from "../ui/franja-agrupacion"
+import { LineaCalificacion } from "../ui/linea-calificacion"
 
 /** Con `grupoId` muestra solo esa agrupación (ficha); sin él, todo el evento (pestaña). */
 export function PanelCalificaciones({ eventoId, grupoId }: { eventoId: string; grupoId?: string }) {
@@ -30,43 +30,34 @@ export function PanelCalificaciones({ eventoId, grupoId }: { eventoId: string; g
   if (consulta.isPending) return <Cargando />
   if (consulta.isError) return <ErrorDeCarga />
   const delAlcance = grupoId ? consulta.data.filter((c) => c.grupo.id === grupoId) : consulta.data
+  const filtradas = filtrarCalificaciones(delAlcance, filtro)
 
   return (
     <section aria-label="Calificaciones" className="grid gap-4">
-      <div className="flex flex-wrap gap-4">
-        <div className="grid gap-1.5">
-          <Label htmlFor="filtro-jurado">Jurado</Label>
-          <NativeSelect
-            id="filtro-jurado"
-            value={filtro.juradoId}
-            onChange={(e) => setFiltro({ ...filtro, juradoId: e.target.value })}
-          >
-            <NativeSelectOption value="">Todos</NativeSelectOption>
-            {juradosDe(delAlcance).map((j) => (
-              <NativeSelectOption key={j.valor} value={j.valor}>
-                {j.etiqueta}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="filtro-estado">Estado</Label>
-          <NativeSelect
-            id="filtro-estado"
-            value={filtro.estado}
-            onChange={(e) => setFiltro({ ...filtro, estado: e.target.value as EstadoFiltro })}
-          >
-            <NativeSelectOption value="todas">Todas</NativeSelectOption>
-            <NativeSelectOption value="vigentes">Vigentes</NativeSelectOption>
-            <NativeSelectOption value="anuladas">Anuladas</NativeSelectOption>
-          </NativeSelect>
-        </div>
-      </div>
-      <TablaCalificaciones
-        calificaciones={filtrarCalificaciones(delAlcance, filtro)}
-        mostrarAgrupacion={!grupoId}
-        onAnular={setPorAnular}
-      />
+      <FiltrosChips filtro={filtro} jurados={juradosDe(delAlcance)} onCambiar={setFiltro} />
+      {filtradas.length === 0 ? <p className="text-muted-foreground">No hay calificaciones con este filtro.</p> : null}
+      {grupoId && filtradas.length === 0 ? null : grupoId ? (
+        <ul
+          aria-label="Calificaciones de la agrupación"
+          className="bg-card divide-y rounded-2xl border-2 border-[#102335]/10 px-3 sm:px-4"
+        >
+          {filtradas.map((c) => (
+            <LineaCalificacion key={c.id} calificacion={c} onAnular={setPorAnular} />
+          ))}
+        </ul>
+      ) : (
+        // Con un filtro activo las franjas llegan abiertas también en móvil: se filtra para ver.
+        <ul key={`${filtro.juradoId}-${filtro.estado}`} className="grid gap-4">
+          {agruparPorAgrupacion(filtradas).map((franja) => (
+            <FranjaAgrupacion
+              key={franja.grupo.id}
+              franja={franja}
+              abiertaInicial={filtro.juradoId !== "" || filtro.estado !== "todas"}
+              onAnular={setPorAnular}
+            />
+          ))}
+        </ul>
+      )}
       <DialogoFormulario
         abierto={porAnular !== null}
         onCerrar={() => setPorAnular(null)}

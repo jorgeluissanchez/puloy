@@ -3,7 +3,8 @@
 import Link from "next/link"
 import { ViewTransition } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowRight, ChevronLeft } from "lucide-react"
+import { ArrowRight } from "lucide-react"
+import { BotonVolver } from "@/shared/components/boton-contorno"
 import { supabaseNavegador } from "@/platform/supabase"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { CapaAfiche } from "@/shared/components/capa-afiche"
@@ -40,20 +41,13 @@ function Calificar({ eventoId, grupoId }: { eventoId: string; grupoId: string })
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-5">
       <header className="grid gap-1">
-        <Link
-          href={rutasEvaluacion.evento(eventoId)}
-          className="text-muted-foreground hover:text-foreground -ml-1 inline-flex min-h-11 w-fit items-center gap-1 px-1 text-sm font-medium"
-        >
-          <ChevronLeft className="size-4" aria-hidden />
-          {ficha.ficha.evento.nombre}
-        </Link>
         <div className="flex items-start gap-3">
           <span className="font-titulo text-tradicion -rotate-3 text-[2.75rem] leading-none tabular-nums">
             {String(ficha.ficha.orden).padStart(2, "0")}
           </span>
           <div className="grid min-w-0 flex-1 gap-1">
             <ViewTransition name={`agrupacion-${grupoId}`} share="morph" default="none">
-              <h1 className="font-sans text-2xl leading-tight font-bold md:text-3xl">{ficha.ficha.nombre}</h1>
+              <h1 className="">{ficha.ficha.nombre}</h1>
             </ViewTransition>
             <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
               <span className="first-letter:uppercase">
@@ -62,6 +56,11 @@ function Calificar({ eventoId, grupoId }: { eventoId: string; grupoId: string })
               <InsigniaEstado estado={ficha.estadoAgrupacion} />
             </p>
           </div>
+          <BotonVolver
+            href={rutasEvaluacion.evento(eventoId)}
+            destino={ficha.ficha.evento.nombre}
+            className="shrink-0"
+          />
         </div>
       </header>
 
@@ -91,7 +90,7 @@ function Calificar({ eventoId, grupoId }: { eventoId: string; grupoId: string })
           <h2 id="titulo-enviada" className="linea-mascara font-titulo text-h2">
             <span className="animate-subir-linea block [animation-delay:200ms]">Calificación enviada</span>
           </h2>
-          <p className="text-muted-foreground text-sm">Quedó registrada y ya no se puede modificar.</p>
+          <p className="text-base">Quedó registrada y ya no se puede modificar.</p>
           {siguiente ? (
             <Button
               size="lg"

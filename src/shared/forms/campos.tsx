@@ -1,78 +1,30 @@
 "use client"
 
-import { useId, type ReactNode } from "react"
+import { useState } from "react"
 import { BotonSello } from "@/shared/components/boton-sello"
+import { BotonContorno } from "@/shared/components/boton-contorno"
+import { cn } from "@/shared/lib/utils"
 import { CampoRotulado } from "./campo-rotulado"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/ui/field"
-import { Input } from "@/shared/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/shared/ui/native-select"
-import { Switch } from "@/shared/ui/switch"
-import { Textarea } from "@/shared/ui/textarea"
-import { useFieldContext, useFormContext } from "./contextos"
-import { aMensajes } from "./errores"
+import { useFormContext } from "./contextos"
+import { useModal } from "@/shared/components/modal-contexto"
+import { TrazoSubrayado } from "@/shared/components/trazos"
 
-interface PropsCampo {
-  etiqueta: string
-  descripcion?: ReactNode
-  placeholder?: string
-}
-
-function useEstadoCampo<T>() {
-  const campo = useFieldContext<T>()
-  const errores = aMensajes(campo.state.meta.errors)
-  const invalido = (campo.state.meta.isTouched || campo.form.state.submissionAttempts > 0) && errores.length > 0
-  const id = `${useId()}-${campo.name}`
-  return { campo, errores, invalido, id }
-}
-
-function Envoltura(props: {
-  id: string
-  etiqueta: string
-  descripcion?: ReactNode | undefined
-  invalido: boolean
-  errores: Array<{ message: string }>
-  children: ReactNode
-}) {
-  return (
-    <Field data-invalid={props.invalido}>
-      <FieldLabel htmlFor={props.id}>{props.etiqueta}</FieldLabel>
-      {props.children}
-      {props.descripcion ? <FieldDescription>{props.descripcion}</FieldDescription> : null}
-      {props.invalido ? <FieldError errors={props.errores} /> : null}
-    </Field>
-  )
-}
+import { CLASE_CONTROL, Rotulado, useEstadoCampo, type PropsCampo } from "./rotulado"
 
 export function CampoTexto({
   etiqueta,
   descripcion,
   placeholder,
   tipo = "text",
-}: PropsCampo & { tipo?: "text" | "email" | "tel" | "password" | "date" }) {
-  const { campo, errores, invalido, id } = useEstadoCampo<string>()
-  if (tipo !== "date")
-    return <CampoRotulado etiqueta={etiqueta} descripcion={descripcion} placeholder={placeholder} tipo={tipo} />
-  return (
-    <Envoltura id={id} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
-      <Input
-        id={id}
-        name={campo.name}
-        type={tipo}
-        placeholder={placeholder}
-        value={campo.state.value}
-        onBlur={campo.handleBlur}
-        onChange={(evento) => campo.handleChange(evento.target.value)}
-        aria-invalid={invalido}
-      />
-    </Envoltura>
-  )
+}: PropsCampo & { tipo?: "text" | "email" | "tel" | "password" }) {
+  return <CampoRotulado etiqueta={etiqueta} descripcion={descripcion} placeholder={placeholder} tipo={tipo} />
 }
 
 export function CampoNumero({ etiqueta, descripcion, placeholder }: PropsCampo) {
   const { campo, errores, invalido, id } = useEstadoCampo<number | null>()
   return (
-    <Envoltura id={id} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
-      <Input
+    <Rotulado id={id} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
+      <input
         id={id}
         name={campo.name}
         type="number"
@@ -82,25 +34,75 @@ export function CampoNumero({ etiqueta, descripcion, placeholder }: PropsCampo) 
         onBlur={campo.handleBlur}
         onChange={(evento) => campo.handleChange(evento.target.value === "" ? null : Number(evento.target.value))}
         aria-invalid={invalido}
+        aria-describedby={invalido ? `${id}-error` : undefined}
+        className={cn(CLASE_CONTROL, "h-12 tabular-nums")}
       />
-    </Envoltura>
+    </Rotulado>
   )
 }
 
-export function CampoAreaTexto({ etiqueta, descripcion, placeholder }: PropsCampo) {
+/** Color del contador: amarillo vivo desde 20 antes del tope, rojo vivo (con temblor) al llegar. */
+export function estadoContador(largo: number, maximo: number): "normal" | "cerca" | "tope" {
+  if (largo >= maximo) return "tope"
+  if (largo >= maximo - 20) return "cerca"
+  return "normal"
+}
+
+export function CampoAreaTexto({ etiqueta, descripcion, placeholder, maximo }: PropsCampo & { maximo?: number }) {
   const { campo, errores, invalido, id } = useEstadoCampo<string>()
+  const [recortado, setRecortado] = useState(false)
+  const largo = [...campo.state.value].length
+  const estado = maximo ? estadoContador(largo, maximo) : "normal"
   return (
-    <Envoltura id={id} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
-      <Textarea
+    <Rotulado
+      id={id}
+      etiqueta={etiqueta}
+      descripcion={recortado ? `Lo pegado era más largo: se recortó a ${maximo} caracteres.` : descripcion}
+      invalido={invalido}
+      errores={errores}
+      sinTrazo
+      extra={
+        maximo ? (
+          <span
+            aria-live="polite"
+            className={cn(
+              "shrink-0 rounded-full px-2 py-0.5 text-sm font-bold tabular-nums",
+              estado === "normal" && "text-[#0D2436]",
+              estado === "cerca" && "bg-[#FFC603] text-[#0D2436]",
+              estado === "tope" && "contador-tope bg-[#E10600] text-white",
+            )}
+          >
+            {largo}/{maximo}
+          </span>
+        ) : null
+      }
+    >
+      <textarea
         id={id}
         name={campo.name}
         placeholder={placeholder}
+        maxLength={maximo}
+        rows={3}
         value={campo.state.value}
         onBlur={campo.handleBlur}
-        onChange={(evento) => campo.handleChange(evento.target.value)}
+        onPaste={(evento) => {
+          if (!maximo) return
+          const pegado = evento.clipboardData.getData("text")
+          setRecortado([...campo.state.value].length + [...pegado].length > maximo)
+        }}
+        onChange={(evento) => {
+          const valor = [...evento.target.value]
+          campo.handleChange(maximo ? valor.slice(0, maximo).join("") : evento.target.value)
+        }}
         aria-invalid={invalido}
+        aria-describedby={invalido ? `${id}-error` : undefined}
+        // Un renglón dibujado bajo cada línea de texto (2 rem de interlineado).
+        className={cn(
+          CLASE_CONTROL,
+          "min-h-24 resize-none [field-sizing:content] bg-[repeating-linear-gradient(transparent,transparent_calc(2rem-2px),rgb(13_36_54/0.25)_calc(2rem-2px),rgb(13_36_54/0.25)_2rem)] leading-8",
+        )}
       />
-    </Envoltura>
+    </Rotulado>
   )
 }
 
@@ -112,41 +114,41 @@ export interface Opcion {
 export function CampoSeleccion({ etiqueta, descripcion, opciones }: PropsCampo & { opciones: readonly Opcion[] }) {
   const { campo, errores, invalido, id } = useEstadoCampo<string>()
   return (
-    <Envoltura id={id} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
-      <NativeSelect
+    <Rotulado id={id} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
+      <select
         id={id}
         name={campo.name}
         value={campo.state.value}
         onBlur={campo.handleBlur}
         onChange={(evento) => campo.handleChange(evento.target.value)}
         aria-invalid={invalido}
+        aria-describedby={invalido ? `${id}-error` : undefined}
+        className={cn(CLASE_CONTROL, "h-12 cursor-pointer appearance-none pr-10")}
       >
-        <NativeSelectOption value="">Selecciona…</NativeSelectOption>
+        <option value="">Selecciona…</option>
         {opciones.map((opcion) => (
-          <NativeSelectOption key={opcion.valor} value={opcion.valor}>
+          <option key={opcion.valor} value={opcion.valor}>
             {opcion.etiqueta}
-          </NativeSelectOption>
+          </option>
         ))}
-      </NativeSelect>
-    </Envoltura>
+      </select>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#0D2436"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+        className="pointer-events-none absolute right-1 bottom-3 size-6"
+      >
+        <path d="M5.2 9.4c2.3 1.8 4.4 3.9 6.6 6 2.2-2.4 4.4-4.6 7-6.6" />
+      </svg>
+    </Rotulado>
   )
 }
 
-export function CampoInterruptor({ etiqueta, descripcion }: PropsCampo) {
-  const campo = useFieldContext<boolean>()
-  const id = `${useId()}-${campo.name}`
-  return (
-    <Field orientation="horizontal">
-      <Switch id={id} checked={campo.state.value} onCheckedChange={(valor) => campo.handleChange(valor)} />
-      <div className="grid gap-1">
-        <FieldLabel htmlFor={id}>{etiqueta}</FieldLabel>
-        {descripcion ? <FieldDescription>{descripcion}</FieldDescription> : null}
-      </div>
-    </Field>
-  )
-}
-
-/** Deshabilitado mientras no haya cambios o se esté enviando. */
+/** Sin cambios: contorno de tinta con «Sin cambios» (nunca un rojo lavado). Con cambios: la placa roja viva. */
 export function BotonGuardar({
   texto = "Guardar",
   siempreActivo = false,
@@ -155,13 +157,31 @@ export function BotonGuardar({
   siempreActivo?: boolean
 }) {
   const formulario = useFormContext()
-  return (
+  const modal = useModal()
+  const boton = (
     <formulario.Subscribe selector={(estado) => [estado.isDirty, estado.isSubmitting] as const}>
-      {([sucio, enviando]) => (
-        <BotonSello type="submit" disabled={!sucio && !siempreActivo} cargando={enviando} textoCargando="Guardando…">
-          {texto}
-        </BotonSello>
-      )}
+      {([sucio, enviando]) =>
+        !sucio && !siempreActivo ? (
+          <BotonContorno type="submit" disabled aria-label={texto} className="w-full sm:w-auto">
+            Sin cambios
+          </BotonContorno>
+        ) : (
+          <BotonSello type="submit" cargando={enviando} textoCargando="Guardando…">
+            {texto}
+          </BotonSello>
+        )
+      }
     </formulario.Subscribe>
+  )
+  if (!modal) return boton
+  // Pie fijo del modal: pegado abajo del cuerpo con scroll, fondo blanco y separador a mano.
+  return (
+    <div className="sticky bottom-0 z-10 -mx-6 mt-1 flex flex-col-reverse gap-3 bg-white px-6 pt-4 pb-5 sm:flex-row sm:justify-end">
+      <TrazoSubrayado className="absolute inset-x-4 top-0 h-2.5 text-[#0D2436]" />
+      <BotonContorno onClick={modal.onCerrar} className="w-full sm:w-auto">
+        Cancelar
+      </BotonContorno>
+      {boton}
+    </div>
   )
 }
