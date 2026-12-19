@@ -34,9 +34,9 @@ const lim = (n: number) => Math.min(100, Math.max(0, n))
  * El borde ondulado de rotulador de siempre, con variantes: amplitud y fase de las ondas, qué lado se curva más,
  * una leve inclinación (−2° a 2°) y el grosor de la tinta.
  */
-export function generarPlaca(semilla: string): Placa {
+export function generarPlaca(semilla: string, amplitud = 1): Placa {
   const r = prng(semilla)
-  const base = 1.6 + r() * 1.8
+  const base = (1.6 + r() * 1.8) * amplitud
   const masCurvo = Math.floor(r() * 4)
   const amp = [0, 1, 2, 3].map((lado) => base * (lado === masCurvo ? 1.8 : 0.6 + r() * 0.8))
   const fase = r() * 10 - 5

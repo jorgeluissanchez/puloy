@@ -39,10 +39,12 @@ export function PanelCalificaciones({ eventoId, grupoId }: { eventoId: string; g
       {grupoId && filtradas.length === 0 ? null : grupoId ? (
         <ul
           aria-label="Calificaciones de la agrupación"
-          className="bg-card divide-y rounded-2xl border-2 border-[#102335]/10 px-3 sm:px-4"
+          className="bg-card grid rounded-2xl border-[2.5px] border-[#0D2436] px-4 py-1 shadow-[4px_4px_0_#0D2436] sm:px-5"
         >
           {filtradas.map((c) => (
-            <LineaCalificacion key={c.id} calificacion={c} onAnular={setPorAnular} />
+            <li key={c.id} className="grid border-[#0D2436]/15 not-first:border-t">
+              <LineaCalificacion calificacion={c} onAnular={setPorAnular} />
+            </li>
           ))}
         </ul>
       ) : (

@@ -13,7 +13,7 @@ function colorDeNota(valor: number) {
 const CUENTA =
   "M20 3.5c9.6-.4 16.7 7.4 16.4 16.6-.3 9.4-7.6 16.6-16.8 16.4C10.4 36.3 3.3 29 3.6 19.6 3.9 10.6 10.7 3.9 20 3.5Z"
 
-/** Notas por criterio como cuentas ensartadas en un hilo; el criterio aparece al pasar o enfocar. */
+/** Notas por criterio como cuentas de color; el criterio aparece al pasar o enfocar. */
 export function CuentasNotas({
   notas,
   nombre,
@@ -24,24 +24,7 @@ export function CuentasNotas({
   tachadas: boolean
 }) {
   return (
-    <div className="relative isolate w-fit">
-      <svg
-        viewBox="0 0 100 20"
-        preserveAspectRatio="none"
-        aria-hidden
-        className="absolute inset-x-1 top-1/2 -z-10 h-4 w-[calc(100%-0.5rem)] -translate-y-1/2"
-      >
-        <path
-          className="hilo-dibujar"
-          d="M0 10 C12 4 18 16 30 10 S48 4 60 10 S78 16 100 9"
-          fill="none"
-          stroke="#102335"
-          strokeOpacity={0.9}
-          strokeWidth={1.5}
-          vectorEffect="non-scaling-stroke"
-          pathLength={400}
-        />
-      </svg>
+    <div className="w-fit">
       <ul className="flex flex-wrap gap-1.5" aria-label={`Notas de ${nombre}`}>
         {notas.map((n, i) => (
           <li
