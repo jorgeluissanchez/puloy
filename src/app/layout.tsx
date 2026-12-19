@@ -9,7 +9,12 @@ export const metadata: Metadata = {
   description: "Evaluación de agrupaciones del Carnaval de Barranquilla 2027.",
 }
 
-export const viewport: Viewport = { themeColor: "#102335", width: "device-width", initialScale: 1 }
+export const viewport: Viewport = {
+  themeColor: "#102335",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

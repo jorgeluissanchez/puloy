@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // Capas vectoriales del afiche: estáticas y versionadas por el script; caché larga.
+  headers: async () => [
+    {
+      source: "/ilustraciones/:ruta*",
+      headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+    },
+  ],
   serverExternalPackages: ["@react-pdf/renderer"],
   // La fuente de los títulos se lee del disco al generar los PDF.
   outputFileTracingIncludes: { "/admin/eventos/[id]/reportes/[tipo]": ["./src/app/fuentes/alegria.ttf"] },

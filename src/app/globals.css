@@ -346,3 +346,123 @@
   animation-duration: 320ms;
   animation-timing-function: var(--ease-salida);
 }
+
+/* El desfile entra deslizándose y luego se mece muy despacio; con menos movimiento queda quieto. */
+@keyframes desfile-entrada {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+@keyframes desfile-vaiven {
+  to {
+    transform: translateX(-8px);
+  }
+}
+@utility animate-desfile {
+  animation:
+    desfile-entrada 900ms var(--ease-salida) both,
+    desfile-vaiven 14s ease-in-out 900ms infinite alternate;
+}
+
+/* Campo rotulado: el trazo se dibuja de izquierda a derecha al enfocar; el error vibra una vez. */
+/* En reposo opaco a 0: un guion de longitud 0 con remate redondo dejaría un punto. */
+.trazo-enfoque path {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 520ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0ms linear 520ms;
+}
+.group\/rotulado:focus-within .trazo-enfoque path,
+.trazo-lleno path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 820ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trazo-enfoque path {
+    transition: none !important;
+  }
+}
+.dibujar path {
+  stroke-dasharray: 1;
+  animation: dibujar-trazo 360ms var(--ease-salida) both;
+}
+@keyframes dibujar-trazo {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.trazo-vibra {
+  animation: vibrar 320ms ease-in-out 1;
+}
+@keyframes vibrar {
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+/* Login: el afiche cubre la pantalla conservando su proporción (1080 × 615). */
+.afiche-cubre {
+  width: max(100vw, calc(100dvh * 1080 / 615));
+  aspect-ratio: 1080 / 615;
+}
+/* Intro: el titular y la fecha se despegan y el ingreso entra escalonado en su hueco. */
+.salida-titular {
+  animation: despegar 520ms var(--ease-salida) forwards;
+}
+@keyframes despegar {
+  to {
+    opacity: 0;
+    transform: translateY(-14px) scale(1.04) rotate(-1.5deg);
+    visibility: hidden;
+  }
+}
+.entrada-ingreso > * {
+  animation: aparecer 420ms var(--ease-salida) both;
+}
+.entrada-ingreso > :nth-child(1) {
+  animation-delay: 260ms;
+}
+.entrada-ingreso > :nth-child(2) {
+  animation-delay: 340ms;
+}
+.entrada-ingreso > :nth-child(3) {
+  animation-delay: 420ms;
+}
+.entrada-ingreso > :nth-child(4) {
+  animation-delay: 520ms;
+}
+
+/* Tras la intro, las mariposas del afiche flotan muy despacio. */
+.mariposas-flotan {
+  animation: deriva var(--vuelo, 9s) ease-in-out var(--vuelo-retraso, 0s) infinite;
+  will-change: transform;
+}
+@keyframes deriva {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(6px, -10px) rotate(4deg);
+  }
+  50% {
+    transform: translate(-3px, -16px) rotate(-3deg);
+  }
+  75% {
+    transform: translate(-7px, -6px) rotate(2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mariposas-flotan {
+    animation: none;
+  }
+}

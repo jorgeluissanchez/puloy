@@ -1,7 +1,8 @@
 "use client"
 
 import { useId, type ReactNode } from "react"
-import { Button } from "@/shared/ui/button"
+import { BotonSello } from "@/shared/components/boton-sello"
+import { CampoRotulado } from "./campo-rotulado"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/ui/field"
 import { Input } from "@/shared/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/shared/ui/native-select"
@@ -49,6 +50,8 @@ export function CampoTexto({
   tipo = "text",
 }: PropsCampo & { tipo?: "text" | "email" | "tel" | "password" | "date" }) {
   const { campo, errores, invalido, id } = useEstadoCampo<string>()
+  if (tipo !== "date")
+    return <CampoRotulado etiqueta={etiqueta} descripcion={descripcion} placeholder={placeholder} tipo={tipo} />
   return (
     <Envoltura id={id} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
       <Input
@@ -155,9 +158,9 @@ export function BotonGuardar({
   return (
     <formulario.Subscribe selector={(estado) => [estado.isDirty, estado.isSubmitting] as const}>
       {([sucio, enviando]) => (
-        <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={(!sucio && !siempreActivo) || enviando}>
-          {enviando ? "Guardando…" : texto}
-        </Button>
+        <BotonSello type="submit" disabled={!sucio && !siempreActivo} cargando={enviando} textoCargando="Guardando…">
+          {texto}
+        </BotonSello>
       )}
     </formulario.Subscribe>
   )
