@@ -1089,3 +1089,18 @@
     opacity: 0;
   }
 }
+
+/* Cabecera del evento compacta: botones más bajos y en una fila; en móvil se queda solo Editar datos. */
+.cabecera-compacta-botones {
+  flex-wrap: nowrap;
+}
+@media (width < 40rem) {
+  .cabecera-compacta-botones > a {
+    display: none;
+  }
+}
+.cabecera-compacta-botones > * {
+  white-space: nowrap;
+  min-height: 2.5rem;
+  font-size: 0.875rem;
+}

@@ -6,7 +6,7 @@ import { BotonContorno, BotonVolver, IconoRotulador } from "@/shared/components/
 import type { Route } from "next"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useState, ViewTransition, type ReactNode } from "react"
+import { useEffect, useRef, useState, ViewTransition, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { CalendarDays, MapPin } from "lucide-react"
@@ -46,6 +46,7 @@ export function EventoLayout({
   const hoy = useHoy()
   const evento = useQuery(eventoQuery(supabaseNavegador(), eventoId))
   const actualizar = useActualizarEvento(eventoId)
+  const { centinela, cabecera, marco, compacta } = useCabeceraCompacta(evento.isSuccess)
 
   if (evento.isPending) return <Cargando texto="Abriendo el evento…" />
   if (evento.isError) return <ErrorDeCarga />
@@ -53,17 +54,32 @@ export function EventoLayout({
   const activa = secciones.findLast((s) => ruta === s.href || ruta.startsWith(`${s.href}/`))?.href
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
-      <header className="grid gap-2">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="grid gap-1">
+    <div ref={marco} className="grid grid-cols-[minmax(0,1fr)] gap-5">
+      <div ref={centinela} aria-hidden className="pointer-events-none -mb-5 h-0" />
+      <header
+        ref={cabecera}
+        data-compacta={compacta || undefined}
+        className="cabecera-evento sticky top-0 z-30 -mx-4 grid gap-2 bg-white px-4 pt-[env(safe-area-inset-top)] sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10"
+      >
+        <div
+          className={cn(
+            "flex flex-wrap items-start justify-between gap-3",
+            compacta && "flex-nowrap items-center py-2",
+          )}
+        >
+          <div className="grid min-w-0 gap-1">
             <ViewTransition name={`evento-${e.id}`} share="morph" default="none">
-              <h1 className="relative inline-block pb-2 leading-none">
+              <h1
+                className={cn(
+                  "relative inline-block max-w-full pb-2 leading-none transition-[font-size] duration-300 motion-reduce:transition-none",
+                  compacta && "font-titulo text-h3 truncate pb-1",
+                )}
+              >
                 {e.nombre}
                 <TrazoSubrayado className="text-tradicion absolute inset-x-0 bottom-0 h-2.5" />
               </h1>
             </ViewTransition>
-            <p className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            <p hidden={compacta} className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-sm">
               <span className="inline-flex items-center gap-1">
                 <CalendarDays className="size-4" aria-hidden />
                 {formatearRangoCorto(e.inicio, e.fin)}
@@ -77,19 +93,22 @@ export function EventoLayout({
               ) : null}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2 sm:mt-1">
+          <div className={cn("flex flex-wrap gap-2 sm:mt-1", compacta && "cabecera-compacta-botones sm:mt-0")}>
             {ruta === activa ? <BotonVolver href={rutasAdmin.eventos} destino="Eventos" /> : null}
             <BotonContorno icono={<IconoRotulador />} onClick={() => setEditando(true)}>
               Editar datos
             </BotonContorno>
           </div>
         </div>
+        {compacta ? (
+          <TrazoSubrayado variante="bajo" className="text-institucional absolute inset-x-0 -bottom-2 h-3" />
+        ) : null}
       </header>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
         <nav
           aria-label="Secciones del evento"
-          className="sticky top-[env(safe-area-inset-top)] z-20 -mx-4 overflow-x-auto border-b bg-white/95 px-4 py-1.5 backdrop-blur [scrollbar-width:none] lg:static lg:backdrop-blur-none lg:mx-0 lg:self-start lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0"
+          className="sticky top-(--alto-cabecera) z-20 -mx-4 overflow-x-auto bg-white px-4 py-1.5 [scrollbar-width:none] lg:top-[calc(var(--alto-cabecera)+1.5rem)] lg:mx-0 lg:max-h-[calc(100dvh-var(--alto-cabecera)-8rem)] lg:self-start lg:overflow-y-auto lg:bg-transparent lg:p-0 [&::-webkit-scrollbar]:hidden"
         >
           <ul className="flex gap-1 lg:grid">
             {secciones.map((s, i) => {
@@ -153,7 +172,7 @@ export function EventoLayout({
             })}
           </ul>
         </nav>
-        <div className="min-w-0">{children}</div>
+        <div className="min-w-0 [&_[id]]:scroll-mt-[calc(var(--alto-cabecera)+5rem)]">{children}</div>
       </div>
 
       <DialogoFormulario abierto={editando} onCerrar={() => setEditando(false)} titulo="Editar datos del evento">
@@ -169,4 +188,28 @@ export function EventoLayout({
       </DialogoFormulario>
     </div>
   )
+}
+
+/** Cabecera que se compacta al bajar: un centinela con IntersectionObserver y su alto en --alto-cabecera. */
+function useCabeceraCompacta(listo: boolean) {
+  const centinela = useRef<HTMLDivElement>(null)
+  const cabecera = useRef<HTMLElement>(null)
+  const marco = useRef<HTMLDivElement>(null)
+  const [compacta, setCompacta] = useState(false)
+  useEffect(() => {
+    if (!listo || !centinela.current) return
+    const io = new IntersectionObserver(([e]) => setCompacta(!e?.isIntersecting), { rootMargin: "120px 0px 0px 0px" })
+    io.observe(centinela.current)
+    return () => io.disconnect()
+  }, [listo])
+  useEffect(() => {
+    if (!listo || !cabecera.current || !marco.current) return
+    const destino = marco.current
+    const ro = new ResizeObserver(([e]) => {
+      destino.style.setProperty("--alto-cabecera", `${Math.round(e?.borderBoxSize[0]?.blockSize ?? 0)}px`)
+    })
+    ro.observe(cabecera.current)
+    return () => ro.disconnect()
+  }, [listo])
+  return { centinela, cabecera, marco, compacta }
 }
