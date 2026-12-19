@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { entrarComo, reiniciarSimulador, salir } from "./apoyo"
+import { elegir, entrarComo, reiniciarSimulador, salir } from "./apoyo"
 
 test.beforeEach(({ page }) => reiniciarSimulador(page))
 
@@ -23,7 +23,7 @@ test("el admin crea un evento, una categoría y una agrupación", async ({ page 
   await page.getByRole("button", { name: "Agregar agrupación" }).click()
   const form = page.getByRole("dialog")
   await form.getByLabel("Nombre", { exact: true }).fill("Orquesta Inventada")
-  await form.getByLabel("Categoría").selectOption({ label: "Salsa" })
+  await elegir(page, form.getByLabel("Categoría"), "Salsa")
   await form.getByRole("button", { name: "Guardar" }).click()
   await expect(page.getByRole("link", { name: "Orquesta Inventada", exact: true })).toBeVisible()
 })

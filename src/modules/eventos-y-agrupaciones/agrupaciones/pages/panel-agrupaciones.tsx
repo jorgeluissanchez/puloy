@@ -1,5 +1,6 @@
 "use client"
 
+import { IconoCategoria } from "@/shared/components/icono-categoria"
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -38,7 +39,11 @@ export function PanelAgrupaciones({ eventoId }: { eventoId: string }) {
   if (agrupaciones.isPending || categorias.isPending || evento.isPending) return <Cargando />
   if (agrupaciones.isError || categorias.isError || evento.isError) return <ErrorDeCarga />
 
-  const opcionesCategorias = categorias.data.map((c) => ({ valor: c.id, etiqueta: c.nombre }))
+  const opcionesCategorias = categorias.data.map((c) => ({
+    valor: c.id,
+    etiqueta: c.nombre,
+    icono: <IconoCategoria nombre={c.nombre} className="size-6" />,
+  }))
   const noches = nochesDelEvento(evento.data.inicio, evento.data.fin).map((n) => ({
     valor: n,
     etiqueta: formatearNoche(n),

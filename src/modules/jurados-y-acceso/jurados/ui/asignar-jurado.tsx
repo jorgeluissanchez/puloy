@@ -4,8 +4,8 @@ import { UserPlus } from "lucide-react"
 import { useState } from "react"
 import { ContornoGuirnalda } from "@/shared/components/tarjeta-crear"
 import { Button } from "@/shared/ui/button"
-import { Label } from "@/shared/ui/label"
-import { NativeSelect, NativeSelectOption } from "@/shared/ui/native-select"
+import { TrazoSubrayado } from "@/shared/components/trazos"
+import { SelectTinta } from "@/shared/forms/select-tinta"
 import type { Jurado } from "../model/jurado"
 
 const CLASE_TARJETA = "con-guirnalda relative isolate grid h-full min-h-56 content-center gap-3 p-6"
@@ -48,21 +48,21 @@ export function AsignarJurado({
         <UserPlus aria-hidden className="size-6" />
         Asignar jurado
       </p>
-      <div className="grid gap-1.5">
-        <Label htmlFor="jurado-por-asignar">Jurado</Label>
-        <NativeSelect
+      <div className="group/rotulado grid gap-0.5">
+        <label htmlFor="jurado-por-asignar" className="text-institucional text-lg leading-tight font-semibold">
+          Jurado
+        </label>
+        <SelectTinta
           id="jurado-por-asignar"
-          className="w-full [&_select]:h-12 [&_select]:text-base"
-          value={elegido}
-          onChange={(e) => setElegido(e.target.value)}
-        >
-          <NativeSelectOption value="">Elige un jurado</NativeSelectOption>
-          {disponibles.map((j) => (
-            <NativeSelectOption key={j.id} value={j.id}>
-              {j.nombre} ({j.usuario})
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+          valor={elegido}
+          onCambiar={setElegido}
+          placeholder="Elige un jurado"
+          opciones={disponibles.map((j) => ({ valor: j.id, etiqueta: `${j.nombre} (${j.usuario})` }))}
+        />
+        <div className="relative -mt-1 h-3.5">
+          <TrazoSubrayado className="absolute inset-0 text-[#0D2436]/35" />
+          <TrazoSubrayado className="trazo-enfoque text-tradicion absolute inset-0" />
+        </div>
       </div>
       <Button type="submit" className="h-12" disabled={!elegido || enviando}>
         Asignar

@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test"
+import { expect, type Locator, type Page } from "@playwright/test"
 
 export const CONTRASENA_ADMIN = "Admin2027!"
 export const CONTRASENA_JURADO = "Jurado2027!"
@@ -22,4 +22,10 @@ export async function salir(page: Page) {
   const boton = page.getByRole("button", { name: "Salir" })
   await boton.focus()
   await boton.click()
+}
+
+/** SelectTinta: abre la lista (role=listbox) y elige la opción por su nombre. */
+export async function elegir(page: Page, disparador: Locator, opcion: string) {
+  await disparador.click()
+  await page.getByRole("option", { name: opcion, exact: true }).click()
 }

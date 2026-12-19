@@ -28,8 +28,10 @@ describe("FormAgrupacion", () => {
     const u = userEvent.setup()
     render(<FormAgrupacion inicial={vacio} categorias={categorias} noches={noches} onGuardar={onGuardar} />)
     await u.type(screen.getByLabelText("Nombre"), "Orquesta Nueva")
-    await u.selectOptions(screen.getByLabelText("Categoría"), "merengue")
-    await u.selectOptions(screen.getByLabelText("Noche de presentación"), "2027-02-06")
+    await u.click(screen.getByLabelText("Categoría"))
+    await u.click(await screen.findByRole("option", { name: "Merengue" }))
+    await u.click(screen.getByLabelText("Noche de presentación"))
+    await u.click(await screen.findByRole("option", { name: "Sábado 6" }))
     await u.click(screen.getByRole("button", { name: "Guardar" }))
     await waitFor(() =>
       expect(onGuardar).toHaveBeenCalledWith(

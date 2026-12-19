@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { entrarComo, reiniciarSimulador, salir } from "./apoyo"
+import { elegir, entrarComo, reiniciarSimulador, salir } from "./apoyo"
 
 test.beforeEach(({ page }) => reiniciarSimulador(page))
 
@@ -38,7 +38,7 @@ test("asignar y quitar jurados del evento respeta las reglas", async ({ page }) 
   await page.getByRole("menuitem", { name: "Quitar del evento" }).click()
   await page.getByRole("alertdialog").getByRole("button", { name: "Quitar" }).click()
   await expect(page.getByText("El reglamento prevé 5 jurados; este evento tiene 4.")).toBeVisible()
-  await page.getByLabel("Jurado", { exact: true }).selectOption({ label: "Fernanda Ríos (frios)" })
+  await elegir(page, page.getByLabel("Jurado", { exact: true }), "Fernanda Ríos (frios)")
   await page.getByRole("button", { name: "Asignar" }).click()
   await expect(page.getByRole("article", { name: "Fernanda Ríos" })).toBeVisible()
   await expect(page.getByText("¡La mesa está completa!")).toBeVisible()

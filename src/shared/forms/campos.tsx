@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
+import { SelectTinta } from "./select-tinta"
 import { useStore } from "@tanstack/react-form"
 import { useHayCambios } from "./hay-cambios"
 import { createPortal } from "react-dom"
@@ -112,41 +113,30 @@ export function CampoAreaTexto({ etiqueta, descripcion, placeholder, maximo }: P
 export interface Opcion {
   valor: string
   etiqueta: string
+  icono?: ReactNode
 }
 
-export function CampoSeleccion({ etiqueta, descripcion, opciones }: PropsCampo & { opciones: readonly Opcion[] }) {
+export function CampoSeleccion({
+  etiqueta,
+  descripcion,
+  placeholder,
+  opciones,
+  deshabilitado = false,
+}: PropsCampo & { opciones: readonly Opcion[]; deshabilitado?: boolean }) {
   const { campo, errores, invalido, id } = useEstadoCampo<string>()
   return (
     <Rotulado id={id} etiqueta={etiqueta} descripcion={descripcion} invalido={invalido} errores={errores}>
-      <select
+      <SelectTinta
         id={id}
-        name={campo.name}
-        value={campo.state.value}
+        valor={campo.state.value}
+        onCambiar={campo.handleChange}
         onBlur={campo.handleBlur}
-        onChange={(evento) => campo.handleChange(evento.target.value)}
-        aria-invalid={invalido}
-        aria-describedby={invalido ? `${id}-error` : undefined}
-        className={cn(CLASE_CONTROL, "h-12 cursor-pointer appearance-none pr-10")}
-      >
-        <option value="">Selecciona…</option>
-        {opciones.map((opcion) => (
-          <option key={opcion.valor} value={opcion.valor}>
-            {opcion.etiqueta}
-          </option>
-        ))}
-      </select>
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="#0D2436"
-        strokeWidth={2.4}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden
-        className="pointer-events-none absolute right-1 bottom-3 size-6"
-      >
-        <path d="M5.2 9.4c2.3 1.8 4.4 3.9 6.6 6 2.2-2.4 4.4-4.6 7-6.6" />
-      </svg>
+        opciones={opciones}
+        placeholder={placeholder}
+        invalido={invalido}
+        disabled={deshabilitado}
+        describedBy={invalido ? `${id}-error` : undefined}
+      />
     </Rotulado>
   )
 }

@@ -1,5 +1,6 @@
 "use client"
 
+import { IconoCategoria } from "@/shared/components/icono-categoria"
 import { BotonContorno, IconoPeligro, IconoRotulador } from "@/shared/components/boton-contorno"
 import { Undo2 } from "lucide-react"
 import { useState, type ReactNode } from "react"
@@ -92,7 +93,11 @@ export function AgrupacionPage({
             representanteCorreo: representante?.correo ?? "",
             representanteTelefono: representante?.telefono ?? "",
           }}
-          categorias={categorias.data.map((c) => ({ valor: c.id, etiqueta: c.nombre }))}
+          categorias={categorias.data.map((c) => ({
+            valor: c.id,
+            etiqueta: c.nombre,
+            icono: <IconoCategoria nombre={c.nombre} className="size-6" />,
+          }))}
           noches={nochesDelEvento(evento.inicio, evento.fin).map((n) => ({ valor: n, etiqueta: formatearNoche(n) }))}
           categoriaFija={categoriaBloqueada(agrupacion)}
           onGuardar={async (valores) => {
