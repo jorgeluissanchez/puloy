@@ -62,7 +62,7 @@ export function SelectorNota({
               key={valor}
               className={cn(
                 "group/nota relative isolate grid h-16 scroll-mt-24 scroll-mb-56 cursor-pointer place-items-center text-3xl font-black tabular-nums select-none sm:h-20 lg:h-24 lg:text-4xl",
-                "transition-transform duration-150 hover:-rotate-3 active:scale-95 motion-reduce:transition-none",
+                "transition-transform duration-150 active:scale-95 motion-reduce:transition-none",
                 "has-[:focus-visible]:outline-institucional has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-dashed",
                 marcado && "nota-sellada z-10",
               )}
@@ -72,7 +72,7 @@ export function SelectorNota({
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
                 aria-hidden
-                className="absolute inset-0 -z-10 size-full"
+                className="pointer-events-none absolute inset-0 -z-10 size-full"
               >
                 <path d={placa.silueta} fill={marcado ? color.fondo : "#FFFFFF"} />
                 {marcado ? null : <path d={placa.silueta} fill={color.fondo} opacity={0.18} />}
