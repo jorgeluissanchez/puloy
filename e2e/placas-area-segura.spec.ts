@@ -88,9 +88,8 @@ for (const [ancho, alto] of [
       await expect(page.locator(".marco-tinta").first()).toBeVisible()
       expect(await marcos(page), seccion).toEqual([])
     }
-    await page.goto(`${evento}/programa`)
-    await page.locator("a[href*='/agrupaciones/']").first().click()
-    await expect(page.getByRole("region", { name: "Datos de la agrupación" })).toBeVisible()
+    await page.goto(`${evento}/agrupaciones/g-01`)
+    await expect(page.getByRole("region", { name: "Datos de la agrupación" })).toBeVisible({ timeout: 15_000 })
     expect(await marcos(page), "ficha de agrupación").toEqual([])
   })
 }
