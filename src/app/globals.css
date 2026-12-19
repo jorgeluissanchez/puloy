@@ -1104,3 +1104,17 @@
   min-height: 2.5rem;
   font-size: 0.875rem;
 }
+
+/* Con un modal, hoja o diálogo abierto, el dock se esconde abajo: nunca asoma bajo el overlay. */
+body:has([role="dialog"], [role="alertdialog"]) [data-dock] {
+  translate: 0 calc(100% + 3rem);
+  visibility: hidden;
+  transition:
+    translate 250ms ease-in,
+    visibility 0s 250ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has([role="dialog"], [role="alertdialog"]) [data-dock] {
+    transition: none;
+  }
+}

@@ -14,8 +14,8 @@ interface Props {
 
 const MARCO =
   "fixed z-50 flex flex-col overflow-hidden bg-white text-[#0D2436] shadow-[5px_6px_0_#0D2436] ring-[2.5px] ring-[#0D2436] outline-none dialogo-sello " +
-  "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[1.9rem_1.4rem] pb-[env(safe-area-inset-bottom)] " +
-  "sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:w-[min(36rem,calc(100vw-2rem))] sm:max-h-[min(90dvh,52rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.9rem_1.3rem_2.1rem_1.5rem/1.4rem_1.9rem_1.3rem_2rem] sm:pb-0"
+  "inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-bottom))] rounded-[1.9rem_1.4rem_1.6rem_1.5rem] " +
+  "sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:w-[min(36rem,calc(100vw-2rem))] sm:max-h-[min(calc(100dvh-4rem),52rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.9rem_1.3rem_2.1rem_1.5rem/1.4rem_1.9rem_1.3rem_2rem] sm:pb-0"
 
 /**
  * Modal con marco de tinta en tres zonas: cabecera fija, cuerpo que es lo único que hace scroll y pie fijo

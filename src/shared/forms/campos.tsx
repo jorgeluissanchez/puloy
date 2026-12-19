@@ -176,7 +176,7 @@ export function BotonGuardar({
   if (!modal) return boton
   // Pie fijo del modal: pegado abajo del cuerpo con scroll, fondo blanco y separador a mano.
   return (
-    <div className="sticky bottom-0 z-10 -mx-6 mt-1 flex flex-col-reverse gap-3 bg-white px-6 pt-4 pb-5 sm:flex-row sm:justify-end">
+    <div className="sticky bottom-0 z-10 -mx-6 mt-1 grid grid-cols-2 gap-3 bg-white px-6 pt-4 pb-5 sm:flex sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">
       <TrazoSubrayado className="absolute inset-x-4 top-0 h-2.5 text-[#0D2436]" />
       <BotonContorno onClick={modal.onCerrar} className="w-full sm:w-auto">
         Cancelar

@@ -75,6 +75,7 @@ export function NavPrincipal({
   )
   return (
     <div
+      data-dock
       className={cn(
         "fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 mx-auto w-fit max-w-[calc(100vw-2rem)] transition-transform duration-300 ease-out motion-reduce:transition-none",
         !visible && "translate-y-[calc(100%+2rem)] focus-within:translate-y-0",

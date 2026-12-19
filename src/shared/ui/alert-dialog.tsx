@@ -45,7 +45,7 @@ function AlertDialogContent({
         data-slot="alert-dialog-content"
         data-size={size}
         className={cn(
-          "group/alert-dialog-content dialogo-sello fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 rounded-[1.9rem_1.3rem_2.1rem_1.5rem/1.4rem_1.9rem_1.3rem_2rem] bg-white p-6 text-[#0D2436] shadow-[5px_6px_0_#0D2436] ring-[2.5px] ring-[#0D2436] outline-none data-[size=default]:max-w-md data-[size=sm]:max-w-sm",
+          "group/alert-dialog-content dialogo-sello fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-4rem)] w-[calc(100%-2rem)] overflow-y-auto -translate-x-1/2 -translate-y-1/2 gap-5 rounded-[1.9rem_1.3rem_2.1rem_1.5rem/1.4rem_1.9rem_1.3rem_2rem] bg-white p-6 text-[#0D2436] shadow-[5px_6px_0_#0D2436] ring-[2.5px] ring-[#0D2436] outline-none data-[size=default]:max-w-md data-[size=sm]:max-w-sm",
           className,
         )}
         {...props}
@@ -72,7 +72,7 @@ function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">)
     <div
       data-slot="alert-dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto",
+        "grid grid-cols-2 gap-3 sm:flex sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto",
         className,
       )}
       {...props}
