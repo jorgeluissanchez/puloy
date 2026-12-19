@@ -17,7 +17,8 @@ export function TablaCalificaciones({ calificaciones, mostrarAgrupacion, onAnula
   if (calificaciones.length === 0)
     return <p className="text-muted-foreground">No hay calificaciones con este filtro.</p>
   return (
-    <Table>
+    // En móvil cada calificación se apila como una ficha: sin scroll horizontal.
+    <Table className="max-md:block max-md:[&_tbody]:block max-md:[&_tbody_tr]:grid max-md:[&_tbody_tr]:gap-1.5 max-md:[&_tbody_tr]:py-3 max-md:[&_td]:p-0 max-md:[&_td]:text-left max-md:[&_td]:whitespace-normal max-md:[&_thead]:sr-only">
       <TableHeader>
         <TableRow>
           {mostrarAgrupacion ? <TableHead>Agrupación</TableHead> : null}

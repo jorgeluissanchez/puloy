@@ -1,5 +1,5 @@
 import { Trophy } from "lucide-react"
-import { RamoEsquina } from "@/shared/components/ilustraciones"
+import { CapaAfiche } from "@/shared/components/capa-afiche"
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table"
 import { cn } from "@/shared/lib/utils"
@@ -46,9 +46,11 @@ export function TablaRanking({ categoria, conJurados, totalJurados }: Props) {
                 <TableRow>
                   <TableHead>Puesto</TableHead>
                   <TableHead>Agrupación</TableHead>
-                  <TableHead className="text-right">Puntaje</TableHead>
+                  <TableHead className="pl-3 text-right">Puntaje</TableHead>
                   {conJurados ? (
-                    <TableHead className="text-right whitespace-normal">Jurados que calificaron</TableHead>
+                    <TableHead className="text-right whitespace-normal max-sm:sr-only">
+                      Jurados que calificaron
+                    </TableHead>
                   ) : null}
                 </TableRow>
               </TableHeader>
@@ -93,7 +95,7 @@ function Fila({ puesto: p, conJurados, totalJurados }: { puesto: Puesto } & Omit
       </TableCell>
       <TableCell className="text-right font-semibold tabular-nums">{formatearPuntaje(p.puntaje)}</TableCell>
       {conJurados ? (
-        <TableCell className="text-right tabular-nums">{textoJurados(p.jurados, totalJurados)}</TableCell>
+        <TableCell className="text-right tabular-nums max-sm:hidden">{textoJurados(p.jurados, totalJurados)}</TableCell>
       ) : null}
     </TableRow>
   )
@@ -117,8 +119,8 @@ function Revelacion({ categoria }: { categoria: RankingCategoria }) {
   if (primeras.length === 0) return null
   const empate = primeras.length > 1
   return (
-    <div className="papel text-institucional relative isolate overflow-hidden px-5 pt-8 pb-6 md:px-6">
-      <RamoEsquina animada lado="derecha" className="absolute -top-3 -right-3 -z-10 w-28 md:w-36" />
+    <div className="text-institucional relative isolate overflow-hidden border-b border-dashed bg-[#fff9e0] px-5 pt-6 pb-5 md:px-6">
+      <CapaAfiche id="mariposa-07" className="mariposas-flotan absolute top-3 right-4 -z-10 w-12 md:w-16" />
       <div className="animate-aparecer grid gap-1">
         <p className="text-sm font-semibold">
           {empate ? "Empate en el primer puesto" : "Ganadora"} · {categoria.nombre}

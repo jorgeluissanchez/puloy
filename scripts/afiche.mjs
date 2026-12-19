@@ -189,15 +189,7 @@ writeFileSync(`${DIR}/personajes/torito.svg`, recortado(ilustracion.torito, bloq
 writeFileSync(`${DIR}/personajes/perro.svg`, recortado(ilustracion.perro, bloques.perro))
 writeFileSync(`${DIR}/personajes/mariposa.svg`, recortado(ordenadas[0].piezas, listaMariposas[0].svg))
 
-// Para servir: tres capas vectoriales con el mismo viewBox, superpuestas exactas (sin rasterizar nada).
-mkdirSync(SERVIR, { recursive: true })
 const sinTitulos = (s) => s.replace(/<title>[^<]*<\/title>\n?/g, "").replace(/<desc>[^<]*<\/desc>\n?/, "")
-writeFileSync(
-  `${SERVIR}/afiche-base.svg`,
-  sinTitulos(documento([ilustracionSvg, marcaSvg(["logo-alcaldia", "lema"])].join("\n"))),
-)
-writeFileSync(`${SERVIR}/titular-fecha.svg`, sinTitulos(documento(marcaSvg(["titular", "fecha"]))))
-writeFileSync(`${SERVIR}/mariposas.svg`, sinTitulos(documento(bloques.mariposas)))
 
 // Capas sueltas para el login (cada una con su caja): el encuadre se compone con CSS por pantalla.
 const cajaDe = (ps, e = { x: 1, y: 1 }) => {
@@ -216,6 +208,12 @@ const cajas = {}
 const ilus = Object.values(ilustracion).flat()
 cajas.escena = cajaDe(ilus)
 writeFileSync(`${SERVIR}/capas/escena.svg`, suelta(cajas.escena, ilustracionSvg))
+// Garabatos del fondo y personajes sueltos para el resto de pantallas (bordes y un momento ilustrado).
+for (const id of ["garabatos-fondo", "torito", "perro"]) {
+  const nombre = id === "garabatos-fondo" ? "garabatos" : id
+  cajas[nombre] = cajaDe(ilustracion[id])
+  writeFileSync(`${SERVIR}/capas/${nombre}.svg`, suelta(cajas[nombre], caminos(ilustracion[id])))
+}
 for (const id of ["logo-alcaldia", "titular", "fecha", "lema"]) {
   cajas[id] = cajaDe(marca.get(id), ESCALA)
   writeFileSync(`${SERVIR}/capas/${id}.svg`, suelta(cajas[id], marcaSvg([id])))
@@ -322,5 +320,5 @@ console.log(
     `${listaMariposas.length} mariposas (alas sin separar: ${sinSeparar.join(", ") || "ninguna"}); ` +
     `marca ${BANDAS.map(([id]) => `${id} ${marca.get(id).length}`).join(", ")}; ` +
     `píxeles distintos ${((100 * distintos) / (a.length / 3)).toFixed(2)} %; fuente ${kb(SALIDA)} KB; ` +
-    `servido: base ${kb(`${SERVIR}/afiche-base.svg`)} KB, titular-fecha ${kb(`${SERVIR}/titular-fecha.svg`)} KB, mariposas ${kb(`${SERVIR}/mariposas.svg`)} KB`,
+    `servido: escena ${kb(`${SERVIR}/capas/escena.svg`)} KB, garabatos ${kb(`${SERVIR}/capas/garabatos.svg`)} KB`,
 )

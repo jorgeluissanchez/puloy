@@ -16,21 +16,22 @@ export function SelectorNota({ criterio, numero }: { criterio: Criterio; numero:
 
   return (
     <fieldset
-      className={cn("bg-card grid gap-3 rounded-xl border p-4", invalido && "border-destructive")}
+      className={cn("bg-card grid gap-3 rounded-2xl border p-4", invalido && "border-destructive")}
       aria-invalid={invalido}
     >
       <legend className="sr-only">{criterio.nombre}</legend>
       <div className="flex items-start justify-between gap-3" aria-hidden>
         <div className="grid gap-0.5">
-          <span className="text-muted-foreground font-mono text-xs font-bold">
-            {String(numero).padStart(2, "0")} · {criterio.peso} %
+          <span className="text-muted-foreground text-sm font-semibold">
+            <span className="font-titulo text-tradicion mr-1.5 text-lg">{String(numero).padStart(2, "0")}</span>
+            {criterio.peso} %
           </span>
-          <span className="leading-tight font-semibold">{criterio.nombre}</span>
+          <span className="text-[1.0625rem] leading-tight font-bold">{criterio.nombre}</span>
         </div>
         <span
           className={cn(
             "grid size-11 shrink-0 place-items-center rounded-full border-2 text-xl font-bold tabular-nums",
-            elegida === null ? "text-muted-foreground border-dashed" : "border-institucional",
+            elegida === null ? "text-muted-foreground border-dashed" : "border-institucional bg-alegria",
           )}
         >
           {elegida ?? "–"}
@@ -44,11 +45,11 @@ export function SelectorNota({ criterio, numero }: { criterio: Criterio; numero:
             <label
               key={valor}
               className={cn(
-                "flex h-12 cursor-pointer items-center justify-center rounded-lg border text-lg font-semibold tabular-nums transition-[background-color,transform] duration-150 active:scale-95",
+                "flex h-14 cursor-pointer items-center justify-center rounded-xl border text-xl font-bold sm:h-12 tabular-nums transition-[background-color,transform] duration-150 active:scale-95",
                 "has-[:focus-visible]:ring-ring/60 has-[:focus-visible]:ring-3",
                 marcado
                   ? "border-institucional bg-institucional text-white"
-                  : "bg-background hover:border-institucional/40",
+                  : "border-input bg-white hover:border-institucional/50",
               )}
             >
               <input

@@ -2,7 +2,7 @@ import type { Route } from "next"
 import Link from "next/link"
 import { ViewTransition, type ReactNode } from "react"
 import { cn } from "@/shared/lib/utils"
-import { AficheEvento } from "./afiche"
+import { CapaAfiche } from "./capa-afiche"
 
 interface Props {
   id: string
@@ -23,9 +23,9 @@ export function TarjetaAfiche({ id, nombre, fecha, href, abierta, accion, destac
         destacada ? "min-h-64 md:min-h-80" : "min-h-52",
       )}
     >
-      <AficheEvento
-        clave={id}
-        className="absolute inset-0 -z-20 size-full transition-transform duration-700 group-hover:scale-105"
+      <CapaAfiche
+        id="escena"
+        className="absolute inset-0 -z-20 size-full object-cover object-[50%_18%] transition-transform duration-700 group-hover:scale-105"
       />
       <div
         aria-hidden

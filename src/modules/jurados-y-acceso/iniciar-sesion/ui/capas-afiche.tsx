@@ -1,9 +1,6 @@
-import Image from "next/image"
-import type { CSSProperties } from "react"
-import cajas from "../../../../../public/ilustraciones/afiche/capas/cajas.json"
-import { cn } from "@/shared/lib/utils"
+import type { IdCapa } from "@/shared/components/capa-afiche"
 
-export type IdCapa = keyof typeof cajas
+export { CapaAfiche, type IdCapa } from "@/shared/components/capa-afiche"
 
 /**
  * Posiciones fijas alrededor del formulario (en % de la columna de marca), equilibradas a cada lado y con margen
@@ -42,36 +39,6 @@ export const ORBITA: {
   },
   { id: "mariposa-10", lado: "left", borde: "2.5%", top: "78%", ancho: "clamp(4.5rem,6.6vw,8rem)", giro: -8 },
 ]
-
-/** Una capa vectorial suelta del afiche con su tamaño intrínseco: el navegador reserva la caja desde el SSR. */
-export function CapaAfiche({
-  id,
-  alt = "",
-  className,
-  style,
-  preload,
-}: {
-  id: IdCapa
-  alt?: string
-  className?: string
-  style?: CSSProperties
-  preload?: boolean
-}) {
-  const k = cajas[id]
-  return (
-    <Image
-      src={`/ilustraciones/afiche/capas/${id}.svg`}
-      alt={alt}
-      width={k.w}
-      height={k.h}
-      unoptimized
-      preload={preload}
-      draggable={false}
-      className={cn("h-auto select-none", className)}
-      style={style}
-    />
-  )
-}
 
 /** En vertical las mariposas acompañan a la escena, a sus lados, donde queda aire. */
 export const ORBITA_VERTICAL: { id: IdCapa; lado: "left" | "right"; top: string; giro: number }[] = [

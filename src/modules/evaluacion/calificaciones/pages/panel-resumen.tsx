@@ -7,7 +7,7 @@ import { BarraAvance } from "@/shared/components/barra-avance"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { AvatarRombo } from "@/shared/components/afiche"
-import { RamoEsquina } from "@/shared/components/ilustraciones"
+import { CapaAfiche } from "@/shared/components/capa-afiche"
 import { Rotulo } from "@/shared/components/rotulo"
 import { Button } from "@/shared/ui/button"
 import { porcentaje } from "../../shared/model/avance"
@@ -42,15 +42,15 @@ export function PanelResumen({ eventoId }: { eventoId: string }) {
     <div className="grid gap-8">
       <section
         aria-labelledby="portada"
-        className="papel relative isolate grid gap-6 overflow-hidden rounded-2xl border p-5 md:p-7"
+        className="relative isolate grid gap-6 overflow-hidden rounded-2xl border bg-white p-5 md:p-7"
       >
-        <RamoEsquina lado="derecha" className="absolute -top-6 -right-6 -z-10 w-32 md:w-44" />
+        <CapaAfiche id="perro" className="absolute -right-6 -bottom-3 -z-10 hidden w-44 opacity-95 sm:block md:w-52" />
         <div className="pr-24">
-          <h2 id="portada" className="text-lg">
+          <h2 id="portada" className="font-titulo text-h3 md:text-h2">
             Así va la noche
           </h2>
         </div>
-        <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-5 sm:pr-36 md:pr-44 xl:grid-cols-4">
           <Cifra valor={`${porcentaje({ enviadas, total })} %`} texto="avance de la noche" />
           <Cifra valor={enviadas} de={total} texto="calificaciones recibidas" />
           <Cifra valor={alDia} de={avance.data.length} texto="jurados terminaron" />

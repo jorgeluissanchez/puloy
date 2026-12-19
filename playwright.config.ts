@@ -17,6 +17,12 @@ export default defineConfig({
   use: { baseURL: BASE, trace: "retain-on-failure", locale: "es-CO", timezoneId: "America/Bogota" },
   projects: [
     { name: "celular", use: { ...devices["Pixel 7"] } },
+    // iPhone 13 con el motor de Chrome (táctil, 390 × 664): el recorrido del jurado con el pulgar.
+    {
+      name: "iphone-13",
+      testMatch: /(calificar|calificar-tactil|acceso)\.spec\.ts/,
+      use: { ...devices["iPhone 13"], browserName: "chromium", defaultBrowserType: "chromium" },
+    },
     {
       name: "tablet",
       use: { ...devices["Desktop Chrome"], viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true },

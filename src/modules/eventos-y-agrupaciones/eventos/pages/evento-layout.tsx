@@ -10,6 +10,7 @@ import { CalendarDays, ChevronLeft, MapPin, Pencil } from "lucide-react"
 import { supabaseNavegador } from "@/platform/supabase"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
+import { TrazoPildora, TrazoSubrayado } from "@/shared/components/trazos"
 import { formatearRangoCorto } from "@/shared/lib/fechas"
 import { cn } from "@/shared/lib/utils"
 import { useHoy } from "@/shared/lib/use-hoy"
@@ -54,7 +55,7 @@ export function EventoLayout({
       <header className="grid gap-2">
         <Link
           href={rutasAdmin.eventos}
-          className="text-muted-foreground hover:text-foreground -ml-1 inline-flex min-h-10 w-fit items-center gap-1 px-1 text-sm font-medium"
+          className="text-muted-foreground hover:text-foreground -ml-1 inline-flex min-h-12 w-fit items-center gap-1 px-1 text-sm font-medium"
         >
           <ChevronLeft className="size-4" aria-hidden />
           Eventos
@@ -62,7 +63,10 @@ export function EventoLayout({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="grid gap-1">
             <ViewTransition name={`evento-${e.id}`} share="morph" default="none">
-              <h1 className="leading-none">{e.nombre}</h1>
+              <h1 className="relative inline-block pb-2 leading-none">
+                {e.nombre}
+                <TrazoSubrayado className="text-tradicion absolute inset-x-0 bottom-0 h-2.5" />
+              </h1>
             </ViewTransition>
             <p className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-sm">
               <span className="inline-flex items-center gap-1">
@@ -88,7 +92,7 @@ export function EventoLayout({
       <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
         <nav
           aria-label="Secciones del evento"
-          className="bg-background/95 sticky top-[3.6rem] z-20 -mx-4 overflow-x-auto border-b px-4 py-2 backdrop-blur lg:static lg:mx-0 lg:self-start lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0"
+          className="sticky top-[calc(4.25rem+env(safe-area-inset-top))] z-20 -mx-4 overflow-x-auto border-b bg-white/95 px-4 py-1.5 backdrop-blur [scrollbar-width:none] lg:static lg:backdrop-blur-none lg:mx-0 lg:self-start lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0"
         >
           <ul className="flex gap-1 lg:grid">
             {secciones.map((s) => {
@@ -99,10 +103,15 @@ export function EventoLayout({
                     href={s.href}
                     aria-current={actual ? "page" : undefined}
                     className={cn(
-                      "flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors lg:whitespace-normal",
-                      actual ? "bg-institucional text-white" : "hover:bg-muted text-foreground/80",
+                      "relative isolate flex min-h-12 items-center gap-2 rounded-lg px-3 py-2 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors lg:whitespace-normal",
+                      actual ? "text-institucional font-bold" : "hover:bg-muted text-foreground/80",
                     )}
                   >
+                    {actual ? (
+                      <span aria-hidden className="absolute inset-0 -z-10">
+                        <TrazoPildora className="text-alegria" />
+                      </span>
+                    ) : null}
                     <span aria-hidden className="shrink-0 [&_svg]:size-4">
                       {s.icono}
                     </span>

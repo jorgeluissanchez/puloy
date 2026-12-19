@@ -5,6 +5,7 @@ import { useState } from "react"
 import { mensajeDeError, tipoDeError, type TipoDeError } from "@/platform/supabase"
 import { useFormulario } from "@/shared/forms"
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert"
+import { BotonSello } from "@/shared/components/boton-sello"
 import { Button } from "@/shared/ui/button"
 import { borrarBorrador, guardarBorrador, leerBorrador, type Almacen } from "../model/borrador"
 import {
@@ -82,7 +83,7 @@ export function FormCalificacion({ criterios, onEnviar, grupoId }: Props) {
         </formulario.AppField>
       ))}
 
-      <div className="bg-card grid gap-3 rounded-xl border p-4">
+      <div className="bg-card grid gap-3 rounded-2xl border p-4">
         <formulario.AppField name="penalizada">
           {(campo) => (
             <campo.CampoInterruptor
@@ -104,7 +105,7 @@ export function FormCalificacion({ criterios, onEnviar, grupoId }: Props) {
         </formulario.Subscribe>
       </div>
 
-      <div className="bg-card/95 sticky bottom-0 -mx-4 grid gap-3 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:mx-0 md:rounded-xl md:border">
+      <div className="sticky bottom-0 z-20 -mx-4 grid gap-2 border-t bg-white/95 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgb(16_35_53/0.35)] backdrop-blur md:mx-0 md:rounded-2xl md:border md:pt-3">
         {fallo ? (
           <Alert variant="destructive">
             <AlertTitle>No se envió la calificación</AlertTitle>
@@ -131,15 +132,15 @@ export function FormCalificacion({ criterios, onEnviar, grupoId }: Props) {
         ) : null}
         <formulario.Subscribe selector={(estado) => estado.values.notas}>
           {(notas) => (
-            <div className="flex items-center justify-between gap-3">
+            <div className="grid gap-2 sm:flex sm:items-center sm:justify-between sm:gap-4">
               <TotalEnVivo
                 total={calcularPuntaje(criterios, notas)}
                 calificados={Object.values(notas).filter((n) => n !== null && n !== undefined).length}
                 criterios={criterios.length}
               />
-              <Button type="submit" size="lg" className="h-12 px-5 text-base" disabled={enviando}>
-                {enviando ? "Enviando…" : "Revisar y enviar"}
-              </Button>
+              <BotonSello type="submit" compacto cargando={enviando} textoCargando="Enviando…">
+                Revisar y enviar
+              </BotonSello>
             </div>
           )}
         </formulario.Subscribe>

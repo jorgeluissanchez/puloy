@@ -8,11 +8,15 @@ export function TotalEnVivo({
   criterios: number
 }) {
   return (
-    <div className="grid">
-      <span className="text-muted-foreground text-xs font-medium">
+    <div className="flex items-baseline justify-between gap-3 sm:grid sm:gap-0">
+      <span className="text-muted-foreground text-sm font-medium">
         {calificados === criterios ? "Puntaje total" : `Puntaje parcial · ${calificados} de ${criterios}`}
       </span>
-      <output aria-live="polite" aria-label="Puntaje" className="text-3xl leading-none font-black tabular-nums">
+      <output
+        aria-live="polite"
+        aria-label="Puntaje"
+        className="text-[1.75rem] leading-none font-black tabular-nums sm:text-3xl"
+      >
         {total.toFixed(2)}
         <span className="text-muted-foreground text-sm font-semibold"> / 100</span>
       </output>

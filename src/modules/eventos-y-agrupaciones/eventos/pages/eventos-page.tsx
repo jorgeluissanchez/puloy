@@ -1,15 +1,14 @@
 "use client"
 
-import { Plus } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { supabaseNavegador } from "@/platform/supabase"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
+import { BotonSello } from "@/shared/components/boton-sello"
 import { EncabezadoPagina } from "@/shared/components/encabezado-pagina"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { EstadoVacio } from "@/shared/components/estado-vacio"
-import { Button } from "@/shared/ui/button"
 import { rutasAdmin } from "../../rutas"
 import { useCrearEvento } from "../api/mutations"
 import { eventosQuery } from "../api/queries"
@@ -23,10 +22,9 @@ export function EventosPage() {
   const crear = useCrearEvento()
 
   const botonCrear = (
-    <Button onClick={() => setCreando(true)}>
-      <Plus aria-hidden />
+    <BotonSello compacto onClick={() => setCreando(true)}>
       Crear evento
-    </Button>
+    </BotonSello>
   )
 
   return (

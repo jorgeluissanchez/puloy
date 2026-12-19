@@ -2,7 +2,6 @@
 
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -10,6 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/shared/ui/alert-dialog"
+import { BotonSello } from "@/shared/components/boton-sello"
 
 interface Props {
   abierto: boolean
@@ -35,16 +35,16 @@ export function ConfirmarEnvio({ abierto, total, penalizada, notas, onConfirmar,
         <dl className="grid gap-1 text-sm">
           {notas.map((n) => (
             <div key={n.nombre} className="flex justify-between gap-3 border-b pb-1 last:border-0">
-              <dt>{n.nombre}</dt>
-              <dd className="font-semibold tabular-nums">{n.nota ?? "–"}</dd>
+              <dt className="text-sm">{n.nombre}</dt>
+              <dd className="text-base font-bold tabular-nums">{n.nota ?? "–"}</dd>
             </div>
           ))}
         </dl>
         <AlertDialogFooter>
-          <AlertDialogCancel className="h-11">Volver a revisar</AlertDialogCancel>
-          <AlertDialogAction className="h-11" onClick={onConfirmar}>
+          <AlertDialogCancel className="h-12">Volver a revisar</AlertDialogCancel>
+          <BotonSello compacto type="button" onClick={onConfirmar}>
             Enviar calificación
-          </AlertDialogAction>
+          </BotonSello>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

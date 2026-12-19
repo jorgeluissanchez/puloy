@@ -15,6 +15,7 @@ export function RankingJuradoPage({ eventoId }: { eventoId: string }) {
     <div className="mx-auto grid w-full max-w-5xl gap-6">
       <EncabezadoPagina
         titulo="Ranking"
+        personaje="torito"
         volver={{ href: rutasEvaluacion.evento(eventoId), texto: "Agrupaciones" }}
         descripcion="Resultado por categoría con las calificaciones de todo el jurado. El veredicto es inapelable."
       />

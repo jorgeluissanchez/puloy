@@ -6,7 +6,8 @@ import { useQuery } from "@tanstack/react-query"
 import { ArrowRight, ChevronLeft } from "lucide-react"
 import { supabaseNavegador } from "@/platform/supabase"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
-import { RamoEsquina, SelloEnviado } from "@/shared/components/ilustraciones"
+import { CapaAfiche } from "@/shared/components/capa-afiche"
+import { SelloEnviado } from "@/shared/components/ilustraciones"
 import { formatearNoche } from "@/shared/lib/fechas"
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert"
 import { Button } from "@/shared/ui/button"
@@ -47,7 +48,7 @@ function Calificar({ eventoId, grupoId }: { eventoId: string; grupoId: string })
           {ficha.ficha.evento.nombre}
         </Link>
         <div className="flex items-start gap-3">
-          <span className="text-tradicion text-4xl leading-none font-black tabular-nums">
+          <span className="font-titulo text-tradicion -rotate-3 text-[2.75rem] leading-none tabular-nums">
             {String(ficha.ficha.orden).padStart(2, "0")}
           </span>
           <div className="grid min-w-0 flex-1 gap-1">
@@ -81,12 +82,13 @@ function Calificar({ eventoId, grupoId }: { eventoId: string; grupoId: string })
       {enviar.isSuccess && ficha.vigente ? (
         <section
           aria-labelledby="titulo-enviada"
-          className="papel relative isolate grid justify-items-center gap-2 overflow-hidden rounded-2xl border px-5 py-6 text-center"
+          className="relative isolate grid justify-items-center gap-2 overflow-hidden rounded-2xl border bg-white px-5 pt-6 pb-5 text-center"
         >
-          <RamoEsquina animada className="absolute -top-4 -left-4 -z-10 w-24" />
-          <RamoEsquina animada lado="derecha" className="absolute -right-4 -bottom-4 -z-10 w-24 rotate-180" />
-          <SelloEnviado className="size-28" />
-          <h2 id="titulo-enviada" className="linea-mascara">
+          <div className="flex items-end justify-center gap-1">
+            <CapaAfiche id="perro" className="animate-brotar w-32 -scale-x-100 sm:w-40" />
+            <SelloEnviado className="size-24 -translate-y-6 sm:size-28" />
+          </div>
+          <h2 id="titulo-enviada" className="linea-mascara font-titulo text-h2">
             <span className="animate-subir-linea block [animation-delay:200ms]">Calificación enviada</span>
           </h2>
           <p className="text-muted-foreground text-sm">Quedó registrada y ya no se puede modificar.</p>

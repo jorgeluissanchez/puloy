@@ -5,7 +5,8 @@ import type { ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { supabaseNavegador } from "@/platform/supabase"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
-import { RamoEsquina, SelloEnviado } from "@/shared/components/ilustraciones"
+import { CapaAfiche } from "@/shared/components/capa-afiche"
+import { SelloEnviado } from "@/shared/components/ilustraciones"
 import { formatearNoche } from "@/shared/lib/fechas"
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert"
 import { rutasEvaluacion } from "../../rutas"
@@ -34,9 +35,9 @@ export function PanelEventoJurado({
 
   return (
     <div className="grid gap-4">
-      <section className="papel relative isolate overflow-hidden rounded-2xl border px-4 pt-4 pb-3">
-        <RamoEsquina className="absolute -top-5 -right-5 -z-10 w-24 -scale-x-100 opacity-90" />
-        <div className="flex items-start justify-between gap-3 pr-14">
+      <section className="relative isolate overflow-hidden rounded-2xl border bg-white px-4 pt-4 pb-3">
+        <CapaAfiche id="torito" className="absolute top-3 right-3 -z-10 w-20 rotate-3 sm:w-28" />
+        <div className="flex items-start justify-between gap-3 pr-20 sm:pr-28">
           <div className="grid gap-0.5">
             <h1 className="text-h2 md:text-h1 leading-tight">
               {enlazarNombre ? (

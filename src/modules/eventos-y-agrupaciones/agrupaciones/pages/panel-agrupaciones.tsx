@@ -1,6 +1,5 @@
 "use client"
 
-import { Plus } from "lucide-react"
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -9,7 +8,7 @@ import { Confirmar } from "@/shared/components/confirmar"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { formatearNoche } from "@/shared/lib/fechas"
-import { Button } from "@/shared/ui/button"
+import { BotonSello } from "@/shared/components/boton-sello"
 import { categoriasQuery } from "../../categorias/api/categorias"
 import { eventoQuery } from "../../eventos/api/queries"
 import { nochesDelEvento } from "../../eventos/model/evento"
@@ -71,15 +70,14 @@ export function PanelAgrupaciones({ eventoId }: { eventoId: string }) {
     <section aria-label="Agrupaciones" className="grid gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2>Programa de la noche</h2>
+          <h2 className="font-titulo">Programa de la noche</h2>
           <p className="text-muted-foreground text-sm">
             {agrupaciones.data.length} agrupaciones en orden de salida. Así subirán a la tarima.
           </p>
         </div>
-        <Button onClick={() => setEditando("nueva")} disabled={categorias.data.length === 0}>
-          <Plus aria-hidden />
+        <BotonSello compacto onClick={() => setEditando("nueva")} disabled={categorias.data.length === 0}>
           Agregar agrupación
-        </Button>
+        </BotonSello>
       </div>
       {categorias.data.length === 0 ? (
         <p className="text-muted-foreground">Primero crea las categorías del evento.</p>

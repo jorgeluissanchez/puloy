@@ -73,7 +73,7 @@
   --institucional: #102335;
 
   --radius: 0.75rem;
-  --background: #fffdf7;
+  --background: #ffffff;
   --foreground: var(--institucional);
   --card: #ffffff;
   --card-foreground: var(--institucional);
@@ -287,7 +287,7 @@
 
 /* Papel crema con orla de rombos para las piezas protagonistas (login, inicio, enviada, ganador). */
 @utility papel {
-  background-color: #fbf3df;
+  background-color: #ffffff;
 }
 @utility orla {
   border: 6px solid transparent;
@@ -465,4 +465,9 @@
   .mariposas-flotan {
     animation: none;
   }
+}
+
+/* Los garabatos del afiche se desvanecen hacia el centro: textura de borde, nunca detrás del texto. */
+.fondo-garabatos {
+  mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
 }

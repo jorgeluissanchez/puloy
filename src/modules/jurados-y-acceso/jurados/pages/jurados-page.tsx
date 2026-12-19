@@ -1,16 +1,16 @@
 "use client"
 
-import { Plus, Search } from "lucide-react"
+import { Search } from "lucide-react"
 import { useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { mensajeDeError, supabaseNavegador } from "@/platform/supabase"
 import { Confirmar } from "@/shared/components/confirmar"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
+import { BotonSello } from "@/shared/components/boton-sello"
 import { EncabezadoPagina } from "@/shared/components/encabezado-pagina"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { EstadoVacio } from "@/shared/components/estado-vacio"
-import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
 import { RAIZ_JURADOS } from "../../shared/api/keys"
 import { crearJurado, nuevaContrasena } from "../api/acciones"
@@ -47,10 +47,9 @@ export function JuradosPage() {
       <EncabezadoPagina
         titulo="Jurados"
         acciones={
-          <Button onClick={() => setCreando(true)}>
-            <Plus aria-hidden />
+          <BotonSello compacto onClick={() => setCreando(true)}>
             Crear jurado
-          </Button>
+          </BotonSello>
         }
       />
       {fichas.isPending ? <Cargando texto="Llamando al jurado…" /> : null}
