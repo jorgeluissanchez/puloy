@@ -1,17 +1,15 @@
 "use client"
 
-import Link from "next/link"
 import { ViewTransition } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowRight } from "lucide-react"
-import { BotonVolver } from "@/shared/components/boton-contorno"
+import { BotonVolver, EnlaceContorno } from "@/shared/components/boton-contorno"
+import { EnlaceSello } from "@/shared/components/boton-sello"
 import { supabaseNavegador } from "@/platform/supabase"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { CapaAfiche } from "@/shared/components/capa-afiche"
 import { SelloEnviado } from "@/shared/components/ilustraciones"
 import { formatearNoche } from "@/shared/lib/fechas"
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert"
-import { Button } from "@/shared/ui/button"
 import { eventoParaCalificarQuery } from "../../agrupaciones-del-evento/api/queries"
 import { siguientePorCalificar } from "../../agrupaciones-del-evento/model/orden"
 import { rutasEvaluacion } from "../../rutas"
@@ -39,7 +37,7 @@ function Calificar({ eventoId, grupoId }: { eventoId: string; grupoId: string })
   const siguiente = evento.data ? siguientePorCalificar(evento.data.agrupaciones, grupoId) : undefined
 
   return (
-    <div className="mx-auto grid w-full max-w-2xl gap-5">
+    <div className="mx-auto grid w-full max-w-2xl gap-5 lg:max-w-6xl">
       <header className="grid gap-1">
         <div className="flex items-start gap-3">
           <span className="font-titulo text-tradicion -rotate-3 text-[2.75rem] leading-none tabular-nums">
@@ -81,29 +79,29 @@ function Calificar({ eventoId, grupoId }: { eventoId: string; grupoId: string })
       {enviar.isSuccess && ficha.vigente ? (
         <section
           aria-labelledby="titulo-enviada"
-          className="relative isolate grid justify-items-center gap-2 overflow-hidden rounded-2xl border bg-white px-5 pt-6 pb-5 text-center"
+          className="relative isolate grid justify-items-center gap-2 overflow-hidden rounded-[2rem_1.5rem_1.8rem_1.4rem] border-[3px] border-[#0D2436] bg-white px-5 pt-8 pb-6 text-center shadow-[5px_6px_0_#0D2436]"
         >
+          <CapaAfiche id="mariposa-02" className="animate-vaiven absolute top-4 left-6 w-12 -rotate-12" />
+          <CapaAfiche
+            id="mariposa-07"
+            className="animate-vaiven absolute top-10 right-8 w-10 rotate-12 [animation-delay:600ms]"
+          />
           <div className="flex items-end justify-center gap-1">
             <CapaAfiche id="perro" className="animate-brotar w-32 -scale-x-100 sm:w-40" />
             <SelloEnviado className="size-24 -translate-y-6 sm:size-28" />
           </div>
           <h2 id="titulo-enviada" className="linea-mascara font-titulo text-h2">
-            <span className="animate-subir-linea block [animation-delay:200ms]">Calificación enviada</span>
+            <span className="animate-subir-linea block [animation-delay:200ms]">¡Calificación enviada!</span>
           </h2>
           <p className="text-base">Quedó registrada y ya no se puede modificar.</p>
           {siguiente ? (
-            <Button
-              size="lg"
-              className="mt-2 h-auto min-h-14 w-full text-base whitespace-normal"
-              render={<Link href={rutasEvaluacion.agrupacion(eventoId, siguiente.id)} />}
-            >
-              Calificar la siguiente: {siguiente.nombre}
-              <ArrowRight aria-hidden />
-            </Button>
+            <EnlaceSello href={rutasEvaluacion.agrupacion(eventoId, siguiente.id)} className="mt-2">
+              Calificar la siguiente
+            </EnlaceSello>
           ) : (
-            <Button size="lg" className="mt-2 h-12 w-full" render={<Link href={rutasEvaluacion.evento(eventoId)} />}>
+            <EnlaceContorno href={rutasEvaluacion.evento(eventoId)} className="mt-2">
               Volver al evento
-            </Button>
+            </EnlaceContorno>
           )}
         </section>
       ) : null}
@@ -125,6 +123,7 @@ function Calificar({ eventoId, grupoId }: { eventoId: string; grupoId: string })
             grupoId={grupoId}
             criterios={ficha.criterios}
             onEnviar={(valores) => enviar.mutateAsync(valores)}
+            agrupacion={{ orden: ficha.ficha.orden, nombre: ficha.ficha.nombre, categoria: ficha.ficha.categoria }}
           />
         </>
       ) : null}

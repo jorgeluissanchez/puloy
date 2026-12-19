@@ -14,11 +14,12 @@ const criterios: Criterio[] = [
 
 async function elegir(usuario: ReturnType<typeof userEvent.setup>, criterio: string, nota: number) {
   await usuario.click(
-    within(screen.getByRole("radiogroup", { name: criterio })).getByRole("radio", { name: String(nota) }),
+    within(await screen.findByRole("radiogroup", { name: criterio })).getByRole("radio", { name: String(nota) }),
   )
 }
 
 async function llenarTodo(usuario: ReturnType<typeof userEvent.setup>) {
+  // Un criterio por pantalla: tras sellar la nota entra el siguiente.
   for (const c of criterios) await elegir(usuario, c.nombre, 9)
 }
 
@@ -48,7 +49,7 @@ describe("FormCalificacion", () => {
     const usuario = userEvent.setup()
     render(<FormCalificacion criterios={criterios} onEnviar={vi.fn()} />)
     await llenarTodo(usuario)
-    await usuario.click(screen.getByRole("switch"))
+    await usuario.click(await screen.findByRole("switch"))
 
     await usuario.click(screen.getByRole("button", { name: "Revisar y enviar" }))
 
@@ -115,5 +116,19 @@ describe("FormCalificacion", () => {
     )
 
     expect(await screen.findByRole("link", { name: "Volver a entrar" })).toHaveAttribute("href", "/login")
+  })
+})
+
+describe("FormCalificacion por pasos", () => {
+  it("al elegir una nota pasa al siguiente criterio y el último lleva a revisar", async () => {
+    const usuario = userEvent.setup()
+    render(<FormCalificacion criterios={criterios} onEnviar={vi.fn()} />)
+    expect(screen.getAllByRole("radiogroup")).toHaveLength(1)
+    await elegir(usuario, criterios[0]!.nombre, 7)
+    expect(await screen.findByRole("radiogroup", { name: "Destreza vocal" })).toBeInTheDocument()
+    await usuario.click(screen.getByRole("button", { name: "Anterior" }))
+    expect(await screen.findByRole("radiogroup", { name: criterios[0]!.nombre })).toBeInTheDocument()
+    await usuario.click(screen.getByRole("button", { name: "Ir a revisar" }))
+    expect(await screen.findByRole("heading", { name: "Revisar y enviar" })).toBeInTheDocument()
   })
 })

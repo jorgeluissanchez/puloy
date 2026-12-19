@@ -29,3 +29,20 @@ export async function elegir(page: Page, disparador: Locator, opcion: string) {
   await disparador.click()
   await page.getByRole("option", { name: opcion, exact: true }).click()
 }
+
+export const CRITERIOS = [
+  "Acoplamiento y ejecución musical",
+  "Destreza vocal",
+  "Originalidad y creatividad",
+  "Puesta en escena",
+  "Aceptación del público",
+] as const
+
+/** Calificar va por pasos: un criterio por pantalla; al sellar la nota entra el siguiente. */
+export async function calificarTodo(page: Page, nota: number, { tocar = false } = {}) {
+  for (const criterio of CRITERIOS) {
+    const placa = page.getByRole("radiogroup", { name: criterio }).getByText(String(nota), { exact: true })
+    await (tocar ? placa.tap() : placa.click())
+  }
+  await expect(page.getByRole("heading", { name: "Revisar y enviar" })).toBeVisible()
+}

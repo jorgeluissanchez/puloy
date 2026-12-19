@@ -1116,3 +1116,51 @@ body:has([role="dialog"], [role="alertdialog"]) [data-dock] {
     transition: none;
   }
 }
+
+/* Calificar por pasos: el criterio entra de lado como una comparsa que avanza; la nota elegida se sella. */
+@keyframes paso-entra {
+  from {
+    opacity: 0;
+    transform: translateX(var(--paso-desde, 48px));
+  }
+}
+@keyframes nota-sello {
+  0% {
+    transform: scale(1.45) rotate(-12deg);
+  }
+  60% {
+    transform: scale(0.92) rotate(3deg);
+  }
+}
+@keyframes confeti {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(220deg);
+  }
+}
+.paso-entra {
+  animation: paso-entra 320ms var(--ease-salida) both;
+}
+.nota-sellada {
+  animation: nota-sello 360ms var(--ease-salida) both;
+}
+.confeti-pieza {
+  animation: confeti 600ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .paso-entra {
+    animation: aparecer 160ms linear both;
+    --paso-desde: 0;
+  }
+  .nota-sellada,
+  .confeti-pieza {
+    animation: none;
+  }
+  .confeti-pieza {
+    display: none;
+  }
+}
