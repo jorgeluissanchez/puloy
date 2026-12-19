@@ -8,7 +8,7 @@ const ROSETA = Array.from({ length: 28 }, (_, i) => {
   const a = (Math.PI * i) / 14
   const r = i % 2 ? 43 : 49
   return `${(50 + Math.cos(a) * r).toFixed(1)},${(50 + Math.sin(a) * r).toFixed(1)}`
-}).join("")
+}).join(" ")
 
 /** Gafete de avance: sello de iniciales, collar de cuentas con el color del jurado y su % en un sello. */
 export function GafeteAvance({ jurado, onVerPendientes }: { jurado: AvanceJurado; onVerPendientes: () => void }) {
@@ -33,12 +33,17 @@ export function GafeteAvance({ jurado, onVerPendientes }: { jurado: AvanceJurado
             {enviadas} de {total} calificadas
           </p>
         </div>
-        <span className="relative isolate grid size-16 shrink-0 place-items-center">
+        <span className="relative isolate grid size-14 shrink-0 place-items-center">
           <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 -z-10 size-full rotate-6">
-            <polygon points={ROSETA} fill={termino ? "#01A934" : "#FFC603"} stroke="#102335" strokeWidth={2.5} />
+            <polygon
+              points={ROSETA}
+              fill={termino ? "#01A934" : enviadas > 0 ? "#01B1EE" : "#FFFFFF"}
+              stroke="#102335"
+              strokeWidth={2.5}
+            />
           </svg>
-          <span className="text-institucional text-center text-sm leading-none font-black tabular-nums">
-            {termino ? "¡Terminó!" : `${porcentaje(jurado.avance)} %`}
+          <span className="text-institucional text-center text-base leading-none font-black tabular-nums">
+            {termino ? "100 %" : `${porcentaje(jurado.avance)} %`}
           </span>
           {termino ? <CapaAfiche id="mariposa-05" className="absolute -top-4 -right-3 w-8 rotate-12" /> : null}
         </span>
