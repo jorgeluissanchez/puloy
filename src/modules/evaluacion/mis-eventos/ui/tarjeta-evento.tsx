@@ -12,6 +12,7 @@ export function TarjetaEvento({ evento }: { evento: EventoDelJurado }) {
       fecha={formatearRangoCorto(evento.inicio, evento.fin)}
       href={rutasEvaluacion.evento(evento.id)}
       abierta={evento.calificacionHabilitada}
+      lugar={evento.lugar}
       accion={
         evento.rankingPublicado ? (
           <EnlaceContorno href={rutasEvaluacion.ranking(evento.id)}>Ver ranking</EnlaceContorno>

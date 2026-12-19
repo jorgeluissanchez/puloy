@@ -6,6 +6,7 @@ import { CapaAfiche } from "@/shared/components/capa-afiche"
 import { FichasProgreso } from "@/shared/components/fichas-progreso"
 import { ItemTinta, MenuTinta, SeparadorTinta } from "@/shared/components/menu-tinta"
 import { SelloIniciales, tintaDe } from "@/shared/components/sello-iniciales"
+import { SignoMas, TarjetaCrear } from "@/shared/components/tarjeta-crear"
 import { TrazoChulito } from "@/shared/components/trazos"
 import { formatearMomento } from "@/shared/lib/fechas"
 import { cn } from "@/shared/lib/utils"
@@ -154,40 +155,15 @@ export function TarjetaJurado({ ficha, eventosLibres, onVerDetalle, onAsignar, o
   )
 }
 
-/** Tarjeta para crear: contorno de tinta que se redibuja al pasar y un sello «+». */
+/** Tarjeta para crear jurado: la misma guirnalda de las demás tarjetas de crear. */
 export function TarjetaCrearJurado({ onCrear }: { onCrear: () => void }) {
   return (
-    <button
-      type="button"
+    <TarjetaCrear
+      titulo="Crear jurado"
+      texto="Otra silla en la mesa"
       onClick={onCrear}
-      className="group/crear text-institucional relative isolate grid min-h-64 w-full cursor-pointer place-content-center justify-items-center gap-3 p-6 text-center"
-    >
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 -z-10 size-full">
-        <path
-          d="M4 6C30 3 70 4.5 96 3.5c1.5 30 1 60-1 92-30 1.5-62 1-91-1C2.5 66 3 36 4 6Z"
-          fill="#FFFFFF"
-          stroke="#0D2436"
-          strokeWidth={2.8}
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-          className="borde-redibuja"
-        />
-      </svg>
-      <span className="grid size-16 place-items-center rounded-full border-[2.5px] border-[#0D2436] bg-[#FFC603] shadow-[3px_3px_0_#0D2436] transition-transform duration-300 group-hover/crear:-rotate-12 motion-reduce:transition-none">
-        <svg viewBox="0 0 24 24" aria-hidden className="size-8">
-          <path
-            d="M12.2 4.6c-.2 5-.1 10 .1 14.8M4.8 12.1c4.8-.3 9.6-.2 14.4.1"
-            fill="none"
-            stroke="#E10600"
-            strokeWidth={3.2}
-            strokeLinecap="round"
-          />
-        </svg>
-      </span>
-      <span className="font-titulo text-h3">Crear jurado</span>
-      <span aria-hidden className="text-base">
-        Otra silla en la mesa
-      </span>
-    </button>
+      icono={<SignoMas />}
+      className="min-h-72"
+    />
   )
 }

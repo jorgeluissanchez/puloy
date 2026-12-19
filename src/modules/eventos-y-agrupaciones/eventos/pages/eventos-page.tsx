@@ -20,12 +20,24 @@ export function EventosPage() {
   const [creando, setCreando] = useState(false)
   const eventos = useQuery(eventosQuery(supabaseNavegador()))
   const crear = useCrearEvento()
+  const abiertos = eventos.data?.filter((e) => e.calificacionHabilitada).length ?? 0
 
   const botonCrear = <BotonSello onClick={() => setCreando(true)}>Crear evento</BotonSello>
 
   return (
     <div className="grid gap-6">
-      <EncabezadoPagina titulo="Eventos" />
+      <EncabezadoPagina
+        titulo={
+          <span className="inline-flex flex-wrap items-center gap-x-4 gap-y-2">
+            Eventos
+            {abiertos > 0 ? (
+              <span className="text-institucional rotate-3 rounded-lg border-[2.5px] border-[#0D2436] bg-[#01A934] px-2.5 py-0.5 font-sans text-base font-black shadow-[2px_2px_0_#0D2436]">
+                {abiertos === 1 ? "1 evento abierto" : `${abiertos} eventos abiertos`}
+              </span>
+            ) : null}
+          </span>
+        }
+      />
       {eventos.isPending ? <Cargando /> : null}
       {eventos.isError ? <ErrorDeCarga /> : null}
       {eventos.data?.length === 0 ? (

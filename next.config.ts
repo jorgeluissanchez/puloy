@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   typedRoutes: true,
+  images: { formats: ["image/avif", "image/webp"] },
   agentRules: false,
   experimental: { agentUpgrade: false },
   // Capas vectoriales del afiche: estáticas y versionadas por el script; caché larga.

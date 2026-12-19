@@ -3,6 +3,7 @@ import { BotonMenuPuntos } from "@/shared/components/boton-menu-puntos"
 import { IconoCategoria, tintaCategoria, tramaCategoria } from "@/shared/components/icono-categoria"
 import { generarPlaca, generarTrama } from "@/shared/lib/trazos-placa"
 import { plural } from "@/shared/lib/plural"
+import { SignoMas, TarjetaCrear } from "@/shared/components/tarjeta-crear"
 import { ItemTinta, MenuTinta, SeparadorTinta } from "@/shared/components/menu-tinta"
 import { puedeBorrarCategoria, type Categoria } from "../model/categoria"
 
@@ -129,26 +130,12 @@ export function TarjetasCategorias({ categorias, onAgregar, ...acciones }: Props
         <Tarjeta key={c.id} c={c} primera={i === 0} ultima={i === categorias.length - 1} {...acciones} />
       ))}
       <li className="grid min-h-52">
-        <button
-          type="button"
+        <TarjetaCrear
+          titulo="Agregar categoría"
+          texto="Otro ritmo para la noche"
           onClick={onAgregar}
-          className="group/nueva relative isolate grid place-items-center gap-2 rounded-[1.8rem_1.3rem_2rem_1.5rem] border-[3px] border-dashed border-[#0D2436] p-6 text-[#0D2436] hover:bg-[#FFC603]/25"
-        >
-          <svg
-            viewBox="0 0 48 48"
-            aria-hidden
-            className="size-14 transition-transform group-hover/nueva:rotate-90 motion-reduce:transition-none"
-          >
-            <path
-              d="M24.5 7c-.6 11.4-.4 22.7.4 34M7.5 24.6c11.2-.8 22.4-.7 33.4.3"
-              fill="none"
-              stroke="#E10600"
-              strokeWidth="4.5"
-              strokeLinecap="round"
-            />
-          </svg>
-          <span className="text-lg font-bold">Agregar categoría</span>
-        </button>
+          icono={<SignoMas />}
+        />
       </li>
     </ul>
   )

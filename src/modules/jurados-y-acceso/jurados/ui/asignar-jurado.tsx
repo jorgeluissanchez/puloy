@@ -2,13 +2,13 @@
 
 import { UserPlus } from "lucide-react"
 import { useState } from "react"
+import { ContornoGuirnalda } from "@/shared/components/tarjeta-crear"
 import { Button } from "@/shared/ui/button"
 import { Label } from "@/shared/ui/label"
 import { NativeSelect, NativeSelectOption } from "@/shared/ui/native-select"
 import type { Jurado } from "../model/jurado"
 
-const CLASE_TARJETA =
-  "grid h-full min-h-56 content-center gap-3 rounded-2xl border-2 border-dashed border-[#102335]/25 bg-white/70 p-5"
+const CLASE_TARJETA = "con-guirnalda relative isolate grid h-full min-h-56 content-center gap-3 p-6"
 
 /** Última tarjeta de la grilla: asignar otro jurado, o un aviso amable si ya están todos. */
 export function AsignarJurado({
@@ -23,6 +23,7 @@ export function AsignarJurado({
   if (disponibles.length === 0)
     return (
       <div className={CLASE_TARJETA}>
+        <ContornoGuirnalda />
         <p className="font-titulo text-institucional text-xl">¡La mesa está completa!</p>
         <p className="text-base">Todos los jurados están asignados a esta noche.</p>
       </div>
@@ -42,6 +43,7 @@ export function AsignarJurado({
         }
       }}
     >
+      <ContornoGuirnalda />
       <p className="font-titulo text-institucional flex items-center gap-2 text-xl">
         <UserPlus aria-hidden className="size-6" />
         Asignar jurado
