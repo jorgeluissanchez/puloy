@@ -54,7 +54,7 @@ export function EventoLayout({
   const activa = secciones.findLast((s) => ruta === s.href || ruta.startsWith(`${s.href}/`))?.href
 
   return (
-    <div ref={marco} className="grid grid-cols-[minmax(0,1fr)] gap-5">
+    <div ref={marco} className="grid grid-cols-[minmax(0,1fr)] gap-5 [overflow-anchor:none]">
       <div ref={centinela} aria-hidden className="pointer-events-none -mb-5 h-0" />
       <header
         ref={cabecera}
@@ -198,15 +198,21 @@ function useCabeceraCompacta(listo: boolean) {
   const [compacta, setCompacta] = useState(false)
   useEffect(() => {
     if (!listo || !centinela.current) return
-    const io = new IntersectionObserver(([e]) => setCompacta(!e?.isIntersecting), { rootMargin: "120px 0px 0px 0px" })
+    const io = new IntersectionObserver(([e]) => setCompacta(!e?.isIntersecting), { rootMargin: "-8px 0px 0px 0px" })
     io.observe(centinela.current)
     return () => io.disconnect()
   }, [listo])
   useEffect(() => {
     if (!listo || !cabecera.current || !marco.current) return
     const destino = marco.current
+    let altoAbierta = 0
+    // Al compactarse se devuelve abajo el alto perdido: el documento no encoge y el scroll no rebota.
     const ro = new ResizeObserver(([e]) => {
-      destino.style.setProperty("--alto-cabecera", `${Math.round(e?.borderBoxSize[0]?.blockSize ?? 0)}px`)
+      const alto = Math.round(e?.borderBoxSize[0]?.blockSize ?? 0)
+      const abierta = !(e?.target as HTMLElement | undefined)?.dataset.compacta
+      if (abierta) altoAbierta = alto
+      destino.style.setProperty("--alto-cabecera", `${alto}px`)
+      destino.style.paddingBottom = abierta ? "" : `${Math.max(0, altoAbierta - alto)}px`
     })
     ro.observe(cabecera.current)
     return () => ro.disconnect()
