@@ -29,6 +29,7 @@ export function useCargaPendiente() {
 
 const RETRASO_MS = 300
 const SALIDA_MS = 750
+const CALMA_MS = 500
 
 type Fase = "oculto" | "visible" | "saliendo"
 
@@ -51,12 +52,13 @@ export function TelonCarga() {
       if (saliendo) timers.push(setTimeout(() => setSaliendo(false), 0))
       if (!mostrado) timers.push(setTimeout(() => setMostrado(true), RETRASO_MS))
     } else if (mostrado) {
-      timers.push(setTimeout(() => setSaliendo(true), 0))
+      // Espera a que la página quede quieta: entre el layout y sus Suspense hay huecos de un instante.
+      timers.push(setTimeout(() => setSaliendo(true), CALMA_MS))
       timers.push(
         setTimeout(() => {
           setMostrado(false)
           setSaliendo(false)
-        }, SALIDA_MS),
+        }, CALMA_MS + SALIDA_MS),
       )
     }
     return () => timers.forEach(clearTimeout)
