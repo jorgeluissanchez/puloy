@@ -6,12 +6,13 @@ test.beforeEach(({ page }, info) => {
   return reiniciarSimulador(page)
 })
 
-test("con el pulgar: notas de 48 px, barra de envío al alcance y sin scroll horizontal", async ({ page }) => {
+test("en táctil: notas de 48 px, barra de envío al alcance y sin scroll horizontal", async ({ page }) => {
   await entrarComo(page, "atorres")
   await page.getByRole("link", { name: "Calificar" }).tap()
   await expect(page).toHaveURL(/agrupaciones\//)
 
   const grupos = page.getByRole("radiogroup")
+  await expect(grupos).toHaveCount(5)
   const total = await grupos.count()
   for (let i = 0; i < total; i++) {
     const nota = grupos.nth(i).getByText("7", { exact: true })

@@ -25,7 +25,9 @@ function rotular(contenido: ReactNode, tamanos: readonly string[]) {
   return [...contenido].map((letra, i) =>
     letra === " " ? (
       // oxlint-disable-next-line react/no-array-index-key -- las letras no se reordenan
-      <span key={i} className="inline-block w-[0.32em]" />
+      <span key={i} className="inline-block w-[0.32em] whitespace-pre">
+        {" "}
+      </span>
     ) : (
       <span
         // oxlint-disable-next-line react/no-array-index-key -- las letras no se reordenan
