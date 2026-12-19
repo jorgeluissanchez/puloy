@@ -958,3 +958,134 @@
     cursor: not-allowed;
   }
 }
+
+/* Marimonda: cabeza que rebota al ritmo, nariz péndulo, orejas que aletean alternadas, ojos que miran y parpadean. */
+.marimonda * {
+  transform-box: fill-box;
+}
+.marimonda-cabeza {
+  transform-origin: 50% 100%;
+  animation: marimonda-rebote 0.9s cubic-bezier(0.4, 0, 0.3, 1.4) infinite;
+}
+.marimonda-nariz {
+  transform-origin: 50% 0;
+  animation: marimonda-pendulo 1.8s ease-in-out infinite;
+}
+.marimonda-oreja-izq {
+  transform-origin: 100% 50%;
+  animation: marimonda-oreja 0.9s ease-in-out infinite;
+}
+.marimonda-oreja-der {
+  transform-origin: 0% 50%;
+  animation: marimonda-oreja 0.9s ease-in-out 0.45s infinite;
+}
+.marimonda-pupilas {
+  animation: marimonda-mira 3.6s ease-in-out infinite;
+}
+.marimonda-parpados {
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  animation: marimonda-parpadeo 3.6s linear infinite;
+}
+.marimonda-notas {
+  animation: marimonda-notas 1.8s ease-out infinite;
+}
+@keyframes marimonda-rebote {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(2deg);
+  }
+}
+@keyframes marimonda-pendulo {
+  0%,
+  100% {
+    transform: rotate(9deg);
+  }
+  50% {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes marimonda-oreja {
+  0%,
+  100% {
+    transform: rotate(0) scaleX(1);
+  }
+  50% {
+    transform: rotate(-8deg) scaleX(0.88);
+  }
+}
+@keyframes marimonda-mira {
+  0%,
+  20%,
+  100% {
+    transform: translateX(0);
+  }
+  30%,
+  45% {
+    transform: translateX(-3px);
+  }
+  60%,
+  80% {
+    transform: translateX(3px);
+  }
+}
+@keyframes marimonda-parpadeo {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(0);
+  }
+  97% {
+    transform: scaleY(1);
+  }
+}
+@keyframes marimonda-notas {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marimonda
+    :is(
+      .marimonda-cabeza,
+      .marimonda-nariz,
+      .marimonda-oreja-izq,
+      .marimonda-oreja-der,
+      .marimonda-pupilas,
+      .marimonda-parpados,
+      .marimonda-notas
+    ) {
+    animation: none;
+  }
+}
+
+/* Telón de carga: sube como cortina de carnaval y se lleva a la marimonda. */
+.telon-carga[data-fase="saliendo"] {
+  animation: telon-sube 750ms cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+@keyframes telon-sube {
+  to {
+    transform: translateY(-105%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .telon-carga[data-fase="saliendo"] {
+    animation: telon-funde 200ms ease-out forwards;
+  }
+}
+@keyframes telon-funde {
+  to {
+    opacity: 0;
+  }
+}

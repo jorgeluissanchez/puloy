@@ -3,7 +3,7 @@
 import type { Route } from "next"
 import Link from "next/link"
 import type { ComponentProps } from "react"
-import { Maracas } from "@/shared/components/ilustraciones"
+import { Marimonda } from "@/shared/components/marimonda"
 import { cn } from "@/shared/lib/utils"
 
 interface Props extends ComponentProps<"button"> {
@@ -52,7 +52,7 @@ export function BotonSello({
       <Placa />
       {cargando ? (
         <span className="inline-flex items-center gap-2">
-          <Maracas className="h-5 animate-pulse" />
+          <Marimonda mini className="h-7 w-auto" />
           {textoCargando}
         </span>
       ) : (
