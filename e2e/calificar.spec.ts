@@ -33,8 +33,11 @@ test("el jurado califica una agrupación de punta a punta", async ({ page }) => 
 test("sin todas las notas no deja enviar", async ({ page }) => {
   await entrarComo(page, "atorres")
   await page.goto("/jurado/eventos/e-2027/agrupaciones/g-01")
-  await page.getByRole("button", { name: "Revisar y enviar" }).click()
-  await expect(page.getByText("Elige una nota para Destreza vocal")).toBeVisible()
+  // El primer clic puede caer antes de hidratar: se reintenta hasta ver los errores de la revisión.
+  await expect(async () => {
+    await page.getByRole("button", { name: "Revisar y enviar" }).click()
+    await expect(page.getByText("Elige una nota para Destreza vocal")).toBeVisible({ timeout: 1500 })
+  }).toPass()
 })
 
 test("una agrupación descalificada no se puede calificar", async ({ page }) => {
