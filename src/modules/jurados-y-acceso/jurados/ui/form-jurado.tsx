@@ -3,10 +3,16 @@
 import { useState } from "react"
 import { useFormulario } from "@/shared/forms"
 import { Alert, AlertDescription } from "@/shared/ui/alert"
-import { esquemaJurado, type JuradoValido } from "../model/jurado"
+import { esquemaJurado, generarUsuario, type JuradoValido } from "../model/jurado"
 
 /** `onGuardar` devuelve el mensaje de error, o `null` si salió bien. */
-export function FormJurado({ onGuardar }: { onGuardar: (valores: JuradoValido) => Promise<string | null> }) {
+export function FormJurado({
+  onGuardar,
+  existentes = [],
+}: {
+  onGuardar: (valores: JuradoValido) => Promise<string | null>
+  existentes?: readonly string[]
+}) {
   const [error, setError] = useState<string | null>(null)
   const formulario = useFormulario({
     defaultValues: { nombres: "", apellidos: "" },
@@ -28,6 +34,17 @@ export function FormJurado({ onGuardar }: { onGuardar: (valores: JuradoValido) =
           <c.CampoTexto etiqueta="Apellidos" descripcion="El usuario se arma con la inicial y el primer apellido." />
         )}
       </formulario.AppField>
+      <formulario.Subscribe selector={(e) => e.values}>
+        {(v) =>
+          v.nombres.trim() && v.apellidos.trim() ? (
+            <p className="bg-muted rounded-lg px-3 py-2 text-sm">
+              Su usuario será{" "}
+              <strong className="font-mono">{generarUsuario(v.nombres, v.apellidos, existentes)}</strong>. En el
+              siguiente paso verás la contraseña para entregársela.
+            </p>
+          ) : null
+        }
+      </formulario.Subscribe>
       {error ? (
         <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>

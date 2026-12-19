@@ -1,0 +1,61 @@
+import type { Route } from "next"
+import Link from "next/link"
+import { ViewTransition, type ReactNode } from "react"
+import { cn } from "@/shared/lib/utils"
+import { AficheEvento } from "./afiche"
+
+interface Props {
+  id: string
+  nombre: string
+  fecha: string
+  href: Route
+  abierta: boolean
+  accion?: ReactNode
+  destacada?: boolean
+}
+
+/** Tarjeta de evento minimalista: el afiche a sangre y el texto encima. */
+export function TarjetaAfiche({ id, nombre, fecha, href, abierta, accion, destacada = false }: Props) {
+  return (
+    <article
+      className={cn(
+        "group relative isolate grid overflow-hidden rounded-2xl text-white shadow-sm",
+        destacada ? "min-h-64 md:min-h-80" : "min-h-52",
+      )}
+    >
+      <AficheEvento
+        clave={id}
+        className="absolute inset-0 -z-20 size-full transition-transform duration-700 group-hover:scale-105"
+      />
+      <div
+        aria-hidden
+        className="from-institucional via-institucional/80 absolute inset-0 -z-10 bg-gradient-to-t to-transparent"
+      />
+      <span
+        className={cn(
+          "absolute top-3 right-3 rounded-full px-2.5 py-1 text-xs font-bold",
+          abierta ? "bg-sostenibilidad text-institucional" : "bg-white/85 text-institucional",
+        )}
+      >
+        {abierta ? "Abierta" : "Cerrada"}
+      </span>
+      <div className="flex items-end justify-between gap-3 self-end p-5">
+        <div className="grid gap-1">
+          <span className="text-sm font-semibold text-white/90">{fecha}</span>
+          <ViewTransition name={`evento-${id}`} share="morph" default="none">
+            <Link
+              href={href}
+              className={cn(
+                "font-titulo leading-none after:absolute after:inset-0 focus-visible:outline-none",
+                destacada ? "text-4xl md:text-5xl" : "text-3xl",
+              )}
+            >
+              {nombre}
+            </Link>
+          </ViewTransition>
+        </div>
+        {accion ? <div className="relative z-10 shrink-0">{accion}</div> : null}
+      </div>
+    </article>
+  )
+}

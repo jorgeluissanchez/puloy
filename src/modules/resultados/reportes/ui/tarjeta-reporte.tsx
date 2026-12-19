@@ -6,7 +6,7 @@ export function TarjetaReporte({ titulo, descripcion, href }: { titulo: string; 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-titulo text-2xl">{titulo}</CardTitle>
+        <CardTitle className="text-xl font-semibold">{titulo}</CardTitle>
         <CardDescription>{descripcion}</CardDescription>
       </CardHeader>
       <CardContent>

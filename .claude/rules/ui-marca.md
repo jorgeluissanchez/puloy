@@ -8,7 +8,7 @@ paths: ["src/**/*.tsx", "src/app/globals.css", "src/shared/marca/**"]
 
 | Token                          | Hex     | Uso                                                                                           |
 | ------------------------------ | ------- | --------------------------------------------------------------------------------------------- |
-| `tradicion` → `primary`        | #D10000 | Botón principal, cápsulas de fecha. Texto **blanco** (5,9:1). **Nunca** para borrar/anular.   |
+| `tradicion` → `primary`        | #D10000 | Botón principal. Texto **blanco** (5,9:1). **Nunca** para borrar/anular.                      |
 | `rio` → `info`                 | #429DE4 | Estado «Enviada», información. Texto **Institucional** (blanco no pasa AA).                   |
 | `alegria` → `aviso`            | #F7C800 | Estado «Pendiente», avisos, mariposas decorativas. Texto **Institucional**.                   |
 | `sostenibilidad` → `exito`     | #3AA835 | Éxito, barras de avance. Poco uso. Texto Institucional.                                       |
@@ -17,13 +17,17 @@ paths: ["src/**/*.tsx", "src/app/globals.css", "src/shared/marca/**"]
 
 ## Tipografía
 
-- **Alegría** (`font-titulo`, `src/app/fuentes/alegria.ttf`): solo display — h1/h2, títulos de página, cifras grandes de puntaje y ranking, cápsulas de fecha. Nunca cuerpo, formularios ni tablas. Sin tracking extra ni mayúsculas forzadas.
+- **Alegría** (`font-titulo`, `src/app/fuentes/alegria.ttf`): solo el nombre del evento y títulos de página grandes (h1), y el título arqueado (`TituloArqueado`). Nunca en etiquetas pequeñas, insignias, cifras de trabajo, formularios ni tablas.
 - **Figtree** (`font-sans`, 400/500/600/700): todo lo demás; sustituye a Volkswagen Serial hasta tener licencia (ADR 0007). `tabular-nums` en puntajes y tablas.
 - Escala (mobile → md): display 2.5/3 rem, h1 2/2.5, h2 1.5/1.75, h3 1.25, cuerpo 1, pequeño 0.875, leyenda 0.75. Interlineado títulos 1.05–1.15, cuerpo 1.5. Inputs ≥ 16 px.
 
-## Formas
+## Formas e ilustración
 
-Píldoras y radios generosos (`--radius: 1rem`, `rounded-full` en cápsulas y selector de notas). Mariposas amarillas solo como motivo discreto. Logos: **no recrearlos**; marcador de texto `MarcaCarnaval` hasta tener los SVG oficiales (`public/marca/README.md`).
+Radios contenidos (`--radius: 0.75rem`). Ilustración plana y propia en `shared/components/ilustraciones.tsx`, `afiche.tsx` y `mariposa.tsx`: rombos de marimonda, cayenas, sol de rayos, trompeta, maracas y mariposa amarilla. Sin fotos, sin grano y sin haces de luz. Una sola firma en la cabecera: `GuardaRombos`. Las piezas protagonistas (login, inicio del jurado, «Calificación enviada», ganador y portada del evento) usan `papel` y `orla`; las pantallas de trabajo (calificar, tablas) quedan sobrias. Logos: **no recrearlos** (`public/marca/README.md`). Referencias de diseño: themagicalpantry.com, booleansequence, quynh.moe y fineacts.co.
+
+## Movimiento
+
+Solo transform y opacity. La entrada del login es la propia pantalla armándose (clase `secuencia`): corre una vez por sesión y se corta al tocar o al escribir. Transiciones entre pantallas con `<ViewTransition>` (clase `pagina` y nombres compartidos `agrupacion-<id>` y `evento-<id>`). Con `prefers-reduced-motion` se muestra el estado final estático.
 
 ## Reglas de UI
 

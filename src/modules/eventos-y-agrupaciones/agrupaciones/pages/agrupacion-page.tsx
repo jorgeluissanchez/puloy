@@ -49,7 +49,7 @@ export function AgrupacionPage({
     <div className="grid gap-6">
       <EncabezadoPagina
         titulo={agrupacion.nombre}
-        volver={{ href: `${rutasAdmin.evento(eventoId)}?pestana=agrupaciones` as never, texto: evento.nombre }}
+        volver={{ href: rutasAdmin.programa(eventoId), texto: "Programa de la noche" }}
         acciones={
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setDialogo("editar")}>

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import { Proveedores } from "./_composicion/proveedores"
+import { scriptSecuencia } from "./_composicion/secuencia"
 import { clasesFuentes } from "./fuentes"
 import "./globals.css"
 
@@ -12,7 +13,10 @@ export const viewport: Viewport = { themeColor: "#102335", width: "device-width"
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={clasesFuentes}>
+    <html lang="es" className={clasesFuentes} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: scriptSecuencia }} />
+      </head>
       <body className="min-h-dvh antialiased">
         <Proveedores>{children}</Proveedores>
       </body>

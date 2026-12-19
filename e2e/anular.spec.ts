@@ -23,7 +23,7 @@ test("el admin anula una calificación con motivo y el jurado puede volver a cal
 
 test("la pestaña Calificaciones del evento filtra por jurado y estado", async ({ page }) => {
   await entrarComo(page, "admin")
-  await page.goto("/admin/eventos/e-2027?pestana=calificaciones")
+  await page.goto("/admin/eventos/e-2027/calificaciones")
   await page.getByLabel("Estado").selectOption("anuladas")
   await expect(page.getByText("Calificó la agrupación equivocada")).toBeVisible()
   await expect(page.getByRole("button", { name: /Anular calificación de/ })).toHaveCount(0)

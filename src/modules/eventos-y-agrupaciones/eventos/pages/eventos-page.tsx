@@ -23,7 +23,7 @@ export function EventosPage() {
   const crear = useCrearEvento()
 
   const botonCrear = (
-    <Button size="lg" onClick={() => setCreando(true)}>
+    <Button onClick={() => setCreando(true)}>
       <Plus aria-hidden />
       Crear evento
     </Button>

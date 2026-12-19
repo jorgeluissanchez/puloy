@@ -68,8 +68,13 @@ export function PanelAgrupaciones({ eventoId }: { eventoId: string }) {
 
   return (
     <section aria-label="Agrupaciones" className="grid gap-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-muted-foreground text-sm">{agrupaciones.data.length} agrupaciones</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2>Programa de la noche</h2>
+          <p className="text-muted-foreground text-sm">
+            {agrupaciones.data.length} agrupaciones en orden de salida. Así subirán a la tarima.
+          </p>
+        </div>
         <Button onClick={() => setEditando("nueva")} disabled={categorias.data.length === 0}>
           <Plus aria-hidden />
           Agregar agrupación

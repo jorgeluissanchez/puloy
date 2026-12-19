@@ -25,9 +25,10 @@ export function PanelCategorias({ eventoId }: { eventoId: string }) {
   if (categorias.isError) return <ErrorDeCarga />
 
   return (
-    <section aria-label="Categorías" className="grid gap-4">
-      <div className="flex justify-end">
-        <Button onClick={() => setEditando("nueva")}>
+    <section aria-label="Categorías" className="bg-card grid gap-3 rounded-xl border p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg">Categorías</h2>
+        <Button variant="outline" onClick={() => setEditando("nueva")}>
           <Plus aria-hidden />
           Agregar categoría
         </Button>

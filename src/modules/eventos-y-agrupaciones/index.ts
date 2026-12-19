@@ -1,8 +1,11 @@
 /** API pública del módulo `eventos-y-agrupaciones` (administración del evento). */
 export { AgrupacionPage } from "./agrupaciones/pages/agrupacion-page"
 export { PanelAgrupaciones } from "./agrupaciones/pages/panel-agrupaciones"
+export { ContadorAgrupaciones } from "./agrupaciones/pages/contador-agrupaciones"
+export { ContadorCategorias } from "./categorias/pages/contador-categorias"
 export { PanelCategorias } from "./categorias/pages/panel-categorias"
-export { EventoPage, type Pestana } from "./eventos/pages/evento-page"
+export { EstadoEvento } from "./eventos/pages/estado-evento"
+export { EventoLayout, type SeccionEvento } from "./eventos/pages/evento-layout"
 export { EventosPage } from "./eventos/pages/eventos-page"
 export { RAIZ_EVENTOS } from "./shared/api/keys"
 export { rutasAdmin } from "./rutas"

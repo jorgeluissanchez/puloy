@@ -72,7 +72,7 @@
   --sostenibilidad: #3aa835;
   --institucional: #102335;
 
-  --radius: 1rem;
+  --radius: 0.75rem;
   --background: #fffdf7;
   --foreground: var(--institucional);
   --card: #ffffff;
@@ -133,15 +133,11 @@
   body {
     @apply bg-background text-foreground leading-normal;
   }
-  h1,
-  h2 {
-    @apply font-titulo;
-  }
   h1 {
-    @apply text-h1 md:text-[2.5rem];
+    @apply font-titulo text-h1 md:text-[2.5rem];
   }
   h2 {
-    @apply text-h2 md:text-[1.75rem];
+    @apply text-xl font-semibold md:text-2xl;
   }
   h3 {
     @apply text-h3 font-semibold;
@@ -153,73 +149,48 @@
   }
 }
 
-/* Escena nocturna: movimiento solo con transform/opacity; se apaga con prefers-reduced-motion. */
+/* Movimiento: solo transform/opacity, breve y como respuesta a una acción. */
 @theme inline {
-  --ease-escena: cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-telon-izq: telon-izq 1.1s var(--ease-escena) 0.15s both;
-  --animate-telon-der: telon-der 1.1s var(--ease-escena) 0.15s both;
-  --animate-entrada: entrada 0.7s var(--ease-escena) both;
-  --animate-haz: haz 7s ease-in-out infinite alternate;
-  --animate-sello: sello 0.5s var(--ease-escena) both;
-  --animate-revelar: revelar 0.9s var(--ease-escena) both;
-  --animate-confeti: confeti 3.2s linear infinite;
+  --ease-salida: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-aparecer: aparecer 280ms var(--ease-salida) both;
+  --animate-trazo: trazo 900ms var(--ease-salida) both;
+  --animate-brotar: brotar 420ms var(--ease-salida) both;
+  --animate-vaiven: vaiven 4s ease-in-out infinite alternate;
+  --animate-desvanecer: desvanecer 320ms ease-out both;
 }
 
-@keyframes telon-izq {
-  to {
-    transform: translateX(-101%);
-  }
-}
-@keyframes telon-der {
-  to {
-    transform: translateX(101%);
-  }
-}
-@keyframes entrada {
+@keyframes aparecer {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(8px);
   }
 }
-@keyframes haz {
+@keyframes trazo {
   from {
-    transform: rotate(-9deg);
+    stroke-dashoffset: 1;
   }
   to {
-    transform: rotate(9deg);
+    stroke-dashoffset: 0;
   }
 }
-@keyframes sello {
+@keyframes brotar {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.2) rotate(-40deg);
   }
 }
-@keyframes revelar {
+@keyframes vaiven {
   from {
-    opacity: 0;
-    transform: translateY(24px) scale(0.97);
-  }
-}
-@keyframes confeti {
-  from {
-    transform: translateY(-20%) rotate(0deg);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
+    transform: translateY(-3px) rotate(-3deg);
   }
   to {
-    transform: translateY(260%) rotate(540deg);
-    opacity: 0;
+    transform: translateY(3px) rotate(3deg);
   }
 }
-
-@utility grano {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.55'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
-  opacity: 0.18;
-  pointer-events: none;
+@keyframes desvanecer {
+  to {
+    opacity: 0;
+  }
 }
 
 @utility cinta-carnaval {
@@ -232,6 +203,18 @@
   );
 }
 
+/* Transiciones entre pantallas (React <ViewTransition>). */
+::view-transition-old(.pagina) {
+  animation: 140ms ease-in both desvanecer;
+}
+::view-transition-new(.pagina) {
+  animation: 260ms var(--ease-salida) 60ms both aparecer;
+}
+::view-transition-group(.morph) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-salida);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -239,5 +222,127 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
   }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* La secuencia de entrada termina al instante si ya se vio, si se tocó la pantalla o con menos movimiento. */
+[data-sin-secuencia] .secuencia,
+[data-sin-secuencia] .secuencia * {
+  animation: none !important;
+}
+
+/* Mariposa amarilla que cruza la página muy de vez en cuando. */
+@theme inline {
+  --animate-vuelo: vuelo 46s linear 8s infinite;
+  --animate-aleteo: aleteo 180ms ease-in-out infinite alternate;
+}
+@keyframes vuelo {
+  0% {
+    opacity: 0;
+    transform: translate(-8vw, 72vh) rotate(-8deg);
+  }
+  1.5% {
+    opacity: 1;
+  }
+  7% {
+    transform: translate(45vw, 38vh) rotate(6deg);
+  }
+  13% {
+    opacity: 1;
+    transform: translate(108vw, 18vh) rotate(-4deg);
+  }
+  14%,
+  100% {
+    opacity: 0;
+    transform: translate(108vw, 18vh);
+  }
+}
+@keyframes aleteo {
+  to {
+    transform: scaleX(0.35);
+  }
+}
+
+@theme inline {
+  --animate-ramo: ramo 700ms var(--ease-salida) both;
+  --animate-girar-lento: girar 90s linear infinite;
+}
+@keyframes ramo {
+  from {
+    opacity: 0;
+    transform: translate(-24px, -24px) rotate(-6deg);
+  }
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Papel crema con orla de rombos para las piezas protagonistas (login, inicio, enviada, ganador). */
+@utility papel {
+  background-color: #fbf3df;
+}
+@utility orla {
+  border: 6px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    repeating-linear-gradient(
+        45deg,
+        var(--tradicion) 0 6px,
+        var(--alegria) 6px 12px,
+        var(--rio) 12px 18px,
+        var(--sostenibilidad) 18px 24px
+      )
+      border-box;
+}
+
+/* Objetivos táctiles: los componentes de shadcn vienen a 32px; aquí suben sin tocar `shared/ui`. */
+@layer components {
+  [data-slot="button"],
+  [data-slot="input"],
+  [data-slot="native-select"],
+  [data-slot="tabs-trigger"] {
+    min-height: 2.5rem;
+  }
+  [data-slot="button"][data-size="icon"] {
+    min-width: 2.5rem;
+  }
+  @media (pointer: coarse) {
+    [data-slot="button"],
+    [data-slot="input"],
+    [data-slot="native-select"],
+    [data-slot="tabs-trigger"] {
+      min-height: 2.75rem;
+    }
+    [data-slot="button"][data-size="icon"] {
+      min-width: 2.75rem;
+    }
+  }
+}
+
+/* Texto que sube línea a línea desde una máscara. */
+@utility linea-mascara {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+@theme inline {
+  --animate-subir-linea: subir-linea 620ms var(--ease-salida) both;
+}
+@keyframes subir-linea {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+::view-transition-group(indicador-nav) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-salida);
 }

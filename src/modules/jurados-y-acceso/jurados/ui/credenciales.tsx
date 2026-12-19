@@ -32,7 +32,10 @@ export function Credenciales({ credenciales, onListo }: { credenciales: DatosCre
           }}
         >
           {copiado ? <Check aria-hidden /> : <Copy aria-hidden />}
-          {copiado ? "Copiado" : "Copiar"}
+          {copiado ? "Copiado" : "Copiar todo"}
+        </Button>
+        <Button variant="outline" onClick={() => window.print()}>
+          Imprimir
         </Button>
         <Button onClick={onListo}>Listo</Button>
       </div>

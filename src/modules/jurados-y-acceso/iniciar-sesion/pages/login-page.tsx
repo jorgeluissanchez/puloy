@@ -2,35 +2,51 @@
 
 import { useRouter } from "next/navigation"
 import { supabaseNavegador } from "@/platform/supabase"
-import { EscenaNocturna, imagenesEscena } from "@/shared/components/escena"
-import { CapsulaFecha } from "@/shared/components/marca-carnaval"
+import { TituloArqueado } from "@/shared/components/afiche"
+import { GuardaRombos, RamoEsquina } from "@/shared/components/ilustraciones"
 import { iniciarSesion } from "../api/iniciar-sesion"
 import { FormLogin } from "../ui/form-login"
 
-/** Sin autoregistro ni «olvidé mi contraseña»: las cuentas las crea la administración. */
+/**
+ * La primera carga es la propia pantalla armándose en una sola secuencia (sin pantalla intermedia).
+ * Sin autoregistro ni «olvidé mi contraseña»: las cuentas las crea la administración.
+ */
 export function LoginPage() {
   const router = useRouter()
   return (
-    <EscenaNocturna imagen={imagenesEscena.telon} prioridad className="min-h-dvh">
-      <Telon />
-      <main className="mx-auto grid min-h-dvh w-full max-w-5xl content-center gap-10 p-5 md:grid-cols-[1.1fr_1fr] md:items-center md:p-10">
-        <div className="animate-entrada grid gap-4 [animation-delay:0.8s]">
-          <p className="text-alegria text-sm font-semibold">Carnaval de Barranquilla 2027</p>
-          <h1 className="text-[3rem] leading-[0.95] drop-shadow-[0_4px_24px_rgb(0_0_0/0.6)] md:text-[4.5rem]">
-            Noche de Orquestas
-          </h1>
-          <p className="max-w-sm text-white/80">
-            Las orquestas suben a la tarima. Tú pones la nota, criterio por criterio, desde tu celular.
+    <div className="secuencia papel relative isolate grid min-h-dvh place-items-center overflow-hidden px-4 py-8">
+      <RamoEsquina animada className="absolute -top-6 -left-6 -z-10 w-36 [animation-delay:250ms] sm:w-52 lg:w-72" />
+      <RamoEsquina
+        animada
+        lado="derecha"
+        className="absolute -right-6 -bottom-6 -z-10 w-36 rotate-180 [animation-delay:400ms] sm:w-52 lg:w-72"
+      />
+      <main className="grid w-full max-w-sm gap-4 sm:max-w-md">
+        <header className="grid justify-items-center text-center">
+          <p className="linea-mascara text-institucional text-sm font-semibold">
+            <span className="animate-subir-linea block [animation-delay:300ms]">Carnaval de Barranquilla 2027</span>
           </p>
-          <CapsulaFecha texto="Feb. 5 y 6" />
-        </div>
+          <h1 className="sr-only">Noche de Orquestas</h1>
+          <div className="animate-aparecer w-full [animation-delay:500ms] [animation-duration:700ms]">
+            <TituloArqueado texto="Noche de Orquestas" className="text-institucional -mt-1" />
+          </div>
+          <p className="linea-mascara text-institucional mt-1 text-sm">
+            <span className="animate-subir-linea block [animation-delay:800ms]">
+              5 y 6 de febrero · Calificación del jurado
+            </span>
+          </p>
+          <GuardaRombos className="animate-aparecer mt-4 h-2 w-40 [animation-delay:900ms]" />
+        </header>
         <section
           aria-labelledby="titulo-ingreso"
-          className="animate-entrada bg-card text-card-foreground grid gap-4 rounded-3xl p-6 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.7)] [animation-delay:1s] md:p-8"
+          className="orla bg-card animate-aparecer grid gap-4 rounded-2xl p-6 shadow-lg [animation-delay:1000ms] [&_button[type=submit]]:h-12 [&_button[type=submit]]:w-full [&_input]:h-12"
         >
-          <h2 id="titulo-ingreso" className="text-h2">
-            Ingreso del jurado
-          </h2>
+          <div className="grid gap-1">
+            <h2 id="titulo-ingreso" className="text-xl">
+              Ingresar
+            </h2>
+            <p className="text-muted-foreground text-sm">La orquesta ya afina. Falta tu nombre en la lista.</p>
+          </div>
           <FormLogin
             onEntrar={async (credenciales) => {
               const destino = await iniciarSesion(supabaseNavegador(), credenciales)
@@ -43,18 +59,6 @@ export function LoginPage() {
           </p>
         </section>
       </main>
-      <div aria-hidden className="cinta-carnaval absolute inset-x-0 bottom-0 h-1.5" />
-    </EscenaNocturna>
-  )
-}
-
-/** Telón rojo que se abre al cargar; solo transform, no tapa la interacción al terminar. */
-function Telon() {
-  const pliegues = "repeating-linear-gradient(90deg, rgb(0 0 0/0.28) 0 6px, transparent 6px 38px)"
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 z-20 flex">
-      <div className="animate-telon-izq bg-tradicion h-full w-1/2" style={{ backgroundImage: pliegues }} />
-      <div className="animate-telon-der bg-tradicion h-full w-1/2" style={{ backgroundImage: pliegues }} />
     </div>
   )
 }

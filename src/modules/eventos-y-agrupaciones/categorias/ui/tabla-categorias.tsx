@@ -1,4 +1,3 @@
-import { Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/shared/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table"
 import { puedeBorrarCategoria, type Categoria } from "../model/categoria"
@@ -17,7 +16,7 @@ export function TablaCategorias({ categorias, onEditar, onBorrar }: Props) {
           <TableHead className="w-16">Orden</TableHead>
           <TableHead>Categoría</TableHead>
           <TableHead className="text-right">Agrupaciones</TableHead>
-          <TableHead className="w-28">
+          <TableHead className="w-44">
             <span className="sr-only">Acciones</span>
           </TableHead>
         </TableRow>
@@ -34,18 +33,18 @@ export function TablaCategorias({ categorias, onEditar, onBorrar }: Props) {
             </TableCell>
             <TableCell className="text-right tabular-nums">{c.agrupaciones}</TableCell>
             <TableCell className="text-right">
-              <Button variant="ghost" size="icon" aria-label={`Editar ${c.nombre}`} onClick={() => onEditar(c)}>
-                <Pencil aria-hidden />
+              <Button variant="ghost" size="sm" aria-label={`Editar ${c.nombre}`} onClick={() => onEditar(c)}>
+                Editar
               </Button>
               <Button
                 variant="ghost"
-                size="icon"
+                size="sm"
                 aria-label={`Borrar ${c.nombre}`}
                 disabled={!puedeBorrarCategoria(c)}
                 title={puedeBorrarCategoria(c) ? undefined : "Tiene agrupaciones: no se puede borrar"}
                 onClick={() => onBorrar(c)}
               >
-                <Trash2 aria-hidden />
+                Borrar
               </Button>
             </TableCell>
           </TableRow>

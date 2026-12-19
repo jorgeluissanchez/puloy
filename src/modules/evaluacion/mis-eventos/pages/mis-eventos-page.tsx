@@ -1,35 +1,54 @@
 "use client"
 
+import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
 import { supabaseNavegador } from "@/platform/supabase"
-import { EncabezadoPagina } from "@/shared/components/encabezado-pagina"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { EstadoVacio } from "@/shared/components/estado-vacio"
+import { Rotulo } from "@/shared/components/rotulo"
+import { formatearRangoCorto } from "@/shared/lib/fechas"
+import { Button } from "@/shared/ui/button"
+import { PanelEventoJurado } from "../../agrupaciones-del-evento/pages/panel-evento-jurado"
+import { rutasEvaluacion } from "../../rutas"
 import { misEventosQuery } from "../api/queries"
 import { TarjetaEvento } from "../ui/tarjeta-evento"
 
+/** Al abrir, el evento en curso y la próxima agrupación; los demás eventos debajo. */
 export function MisEventosPage() {
   const eventos = useQuery(misEventosQuery(supabaseNavegador()))
-  return (
-    <div className="grid gap-6">
-      <EncabezadoPagina
-        titulo="Mis eventos"
-        escena
-        descripcion="Las noches que te tocan calificar. Entra a una para ver sus agrupaciones."
+  if (eventos.isPending) return <Cargando />
+  if (eventos.isError) return <ErrorDeCarga />
+  if (eventos.data.length === 0)
+    return (
+      <EstadoVacio
+        titulo="Aún no tienes eventos asignados"
+        texto="La administración te avisará cuando te asigne una noche para calificar."
       />
-      {eventos.isPending ? <Cargando /> : null}
-      {eventos.isError ? <ErrorDeCarga /> : null}
-      {eventos.data?.length === 0 ? (
-        <EstadoVacio
-          titulo="La tarima aún está a oscuras"
-          texto="Aún no tienes eventos asignados. La administración te avisará cuando te asigne uno."
-        />
+    )
+
+  const activo = eventos.data.find((e) => e.calificacionHabilitada) ?? eventos.data[0]!
+  const otros = eventos.data.filter((e) => e.id !== activo.id)
+
+  return (
+    <div className="mx-auto grid w-full max-w-2xl gap-6">
+      <PanelEventoJurado
+        eventoId={activo.id}
+        enlazarNombre
+        detalle={formatearRangoCorto(activo.inicio, activo.fin)}
+        acciones={
+          <Button variant="outline" className="bg-card" render={<Link href={rutasEvaluacion.evento(activo.id)} />}>
+            Ver todas las agrupaciones
+          </Button>
+        }
+      />
+      {otros.length > 0 ? (
+        <section aria-labelledby="otros-eventos" className="grid gap-3">
+          <Rotulo id="otros-eventos">Otros eventos</Rotulo>
+          {otros.map((evento) => (
+            <TarjetaEvento key={evento.id} evento={evento} />
+          ))}
+        </section>
       ) : null}
-      <div className="animate-entrada grid gap-4 [animation-delay:0.2s] md:grid-cols-2">
-        {eventos.data?.map((evento) => (
-          <TarjetaEvento key={evento.id} evento={evento} />
-        ))}
-      </div>
     </div>
   )
 }

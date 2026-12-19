@@ -1,8 +1,11 @@
 import type { Route } from "next"
 import Link from "next/link"
-import type { ReactNode } from "react"
+import { Suspense, ViewTransition, type ReactNode } from "react"
 import { BotonCerrarSesion } from "@/platform/sesion"
-import { MarcaCarnaval } from "@/shared/components/marca-carnaval"
+import { Emblema, GuardaRombos } from "@/shared/components/ilustraciones"
+import { Mariposa } from "@/shared/components/mariposa"
+import { Logotipo } from "./logotipo"
+import { NavPrincipal } from "./nav-principal"
 
 interface Props {
   inicio: Route
@@ -14,27 +17,35 @@ interface Props {
 export function Marco({ inicio, enlaces, children }: Props) {
   return (
     <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr]">
-      <header className="bg-institucional relative text-white">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-          <Link href={inicio} aria-label="Inicio">
-            <MarcaCarnaval compacta />
+      <header className="bg-institucional sticky top-0 z-40 text-white">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-4">
+          <Link
+            href={inicio}
+            className="group flex items-center gap-2.5 rounded-md focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none"
+          >
+            <Emblema />
+            <span className="grid leading-tight">
+              <Logotipo texto="Noche de Orquestas" />
+              <span className="hidden font-mono text-[0.65rem] tracking-wider text-white/70 uppercase sm:block">
+                Carnaval de Barranquilla · 2027
+              </span>
+            </span>
           </Link>
-          <nav aria-label="Principal" className="flex flex-wrap items-center gap-1">
-            {enlaces.map((enlace) => (
-              <Link
-                key={enlace.href}
-                href={enlace.href}
-                className="rounded-full px-3 py-2 text-sm transition-colors duration-150 hover:bg-white/10"
-              >
-                {enlace.texto}
-              </Link>
-            ))}
+          <div className="flex items-center gap-1 [&_button]:text-white [&_button:hover]:bg-white/10">
+            <Suspense fallback={null}>
+              <NavPrincipal enlaces={enlaces} />
+            </Suspense>
             <BotonCerrarSesion />
-          </nav>
+          </div>
         </div>
-        <div aria-hidden className="cinta-carnaval h-1 w-full" />
+        <GuardaRombos />
       </header>
-      <main className="mx-auto w-full max-w-6xl min-w-0 p-4 md:p-6">{children}</main>
+      <Mariposa />
+      <main className="mx-auto w-full max-w-6xl min-w-0 px-4 pt-5 pb-10 md:px-6 md:pt-8">
+        <ViewTransition update="pagina" enter="pagina" default="none">
+          <div>{children}</div>
+        </ViewTransition>
+      </main>
     </div>
   )
 }

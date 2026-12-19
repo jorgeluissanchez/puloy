@@ -10,7 +10,7 @@ describe("Credenciales", () => {
     render(<Credenciales credenciales={{ usuario: "gnunez", contrasena: "Abc23456xyzQ" }} onListo={() => {}} />)
     expect(screen.getByText("gnunez")).toBeInTheDocument()
     expect(screen.getByText("Abc23456xyzQ")).toBeInTheDocument()
-    await usuario.click(screen.getByRole("button", { name: "Copiar" }))
+    await usuario.click(screen.getByRole("button", { name: "Copiar todo" }))
     expect(escribir).toHaveBeenCalledWith("Usuario: gnunez\nContraseña: Abc23456xyzQ")
     expect(screen.getByRole("button", { name: "Copiado" })).toBeInTheDocument()
   })

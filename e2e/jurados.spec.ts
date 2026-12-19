@@ -16,7 +16,7 @@ test("el admin crea un jurado y este entra con la contraseña mostrada una vez",
   const contrasena = (await datos.locator("dd").nth(1).textContent()) ?? ""
   expect(contrasena).toHaveLength(12)
   await datos.getByRole("button", { name: "Listo" }).click()
-  await expect(page.getByRole("cell", { name: "gnunez" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Copiar usuario gnunez" })).toBeVisible()
 
   await page.getByRole("button", { name: "Salir" }).click()
   await expect(page).toHaveURL(/\/login/)
@@ -28,7 +28,7 @@ test("el admin crea un jurado y este entra con la contraseña mostrada una vez",
 
 test("asignar y quitar jurados del evento respeta las reglas", async ({ page }) => {
   await entrarComo(page, "admin")
-  await page.goto("/admin/eventos/e-2027?pestana=jurados")
+  await page.goto("/admin/eventos/e-2027/jurados")
   await page.getByRole("button", { name: "Quitar a Carlos Mendoza" }).click()
   await page.getByRole("alertdialog").getByRole("button", { name: "Quitar" }).click()
   await expect(page.getByText("No se puede quitar: el jurado ya calificó en este evento.")).toBeVisible()

@@ -1,5 +1,5 @@
 import { Trophy } from "lucide-react"
-import { EscenaNocturna, imagenesEscena, Papelillo } from "@/shared/components/escena"
+import { RamoEsquina } from "@/shared/components/ilustraciones"
 import { Badge } from "@/shared/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table"
@@ -11,7 +11,7 @@ export function TablaRanking({ categoria, conJurados }: { categoria: RankingCate
     <Card className="overflow-hidden pt-0">
       <Revelacion categoria={categoria} />
       <CardHeader>
-        <CardTitle className="font-titulo text-2xl">{categoria.nombre}</CardTitle>
+        <CardTitle className="text-xl font-semibold">{categoria.nombre}</CardTitle>
       </CardHeader>
       <CardContent>
         {categoria.puestos.length === 0 ? (
@@ -51,27 +51,24 @@ export function TablaRanking({ categoria, conJurados }: { categoria: RankingCate
   )
 }
 
-/** Momento de revelación: el ganador bajo el confeti antes de la tabla. */
+/** Momento de revelación: el ganador bajo el sol de rayos, entre cayenas. */
 function Revelacion({ categoria }: { categoria: RankingCategoria }) {
   const ganadores = categoria.puestos.filter((p) => p.puesto === 1)
   if (ganadores.length === 0) return null
   return (
-    <EscenaNocturna imagen={imagenesEscena.confeti} haces={false} className="px-5 pt-10 pb-6 md:px-6">
-      <Papelillo cantidad={14} />
-      <div className="animate-revelar relative grid gap-1">
-        <p className="text-alegria text-sm font-semibold">
+    <div className="papel text-institucional relative isolate overflow-hidden px-5 pt-8 pb-6 md:px-6">
+      <RamoEsquina animada lado="derecha" className="absolute -top-3 -right-3 -z-10 w-28 md:w-36" />
+      <div className="animate-aparecer grid gap-1">
+        <p className="text-sm font-semibold">
           {ganadores.length > 1 ? "Ganadoras en empate" : "Ganadora"} · {categoria.nombre}
         </p>
         {ganadores.map((g) => (
-          <p
-            key={g.grupoId}
-            className="font-titulo flex flex-wrap items-baseline justify-between gap-x-4 text-h2 md:text-h1"
-          >
-            <span>{g.nombre}</span>
-            <span className="text-alegria tabular-nums">{formatearPuntaje(g.puntaje)}</span>
+          <p key={g.grupoId} className="flex flex-wrap items-baseline justify-between gap-x-4">
+            <span className="font-titulo text-h2 md:text-h1">{g.nombre}</span>
+            <span className="text-tradicion text-2xl font-bold tabular-nums">{formatearPuntaje(g.puntaje)}</span>
           </p>
         ))}
       </div>
-    </EscenaNocturna>
+    </div>
   )
 }

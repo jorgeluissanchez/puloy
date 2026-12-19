@@ -1,10 +1,20 @@
-export function TotalEnVivo({ total, completo }: { total: number; completo: boolean }) {
+export function TotalEnVivo({
+  total,
+  calificados,
+  criterios,
+}: {
+  total: number
+  calificados: number
+  criterios: number
+}) {
   return (
-    <div className="bg-institucional flex items-baseline justify-between rounded-3xl px-5 py-4 text-white">
-      <span className="text-sm">{completo ? "Puntaje total" : "Puntaje parcial"}</span>
-      <output aria-live="polite" aria-label="Puntaje" className="font-titulo text-display tabular-nums">
+    <div className="grid">
+      <span className="text-muted-foreground text-xs font-medium">
+        {calificados === criterios ? "Puntaje total" : `Puntaje parcial · ${calificados} de ${criterios}`}
+      </span>
+      <output aria-live="polite" aria-label="Puntaje" className="text-3xl leading-none font-black tabular-nums">
         {total.toFixed(2)}
-        <span className="font-sans text-base"> / 100</span>
+        <span className="text-muted-foreground text-sm font-semibold"> / 100</span>
       </output>
     </div>
   )

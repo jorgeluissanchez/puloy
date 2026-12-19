@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { agruparPorCategoria, agruparPorNoche, ordenarPorNocheYOrden, type AgrupacionDelJurado } from "./orden"
+import {
+  agruparPorCategoria,
+  agruparPorNoche,
+  ordenarPorNocheYOrden,
+  siguientePorCalificar,
+  type AgrupacionDelJurado,
+} from "./orden"
 
 const a = (id: string, noche: string, orden: number, categoria = "salsa", ordenCategoria = 1): AgrupacionDelJurado => ({
   id,
@@ -37,5 +43,22 @@ describe("agrupar", () => {
       ["salsa", ["y"]],
       ["merengue", ["z", "x"]],
     ])
+  })
+})
+
+describe("siguientePorCalificar", () => {
+  it("salta enviadas y descalificadas, acepta anuladas y respeta el orden de salida", () => {
+    const lista = [
+      { ...a("c", "2027-02-06", 1) },
+      { ...a("b", "2027-02-05", 2), estado: "anulada" as const },
+      { ...a("x", "2027-02-05", 1), estado: "enviada" as const },
+      { ...a("d", "2027-02-05", 3), estado: "descalificada" as const },
+    ]
+    expect(siguientePorCalificar(lista)?.id).toBe("b")
+    expect(siguientePorCalificar(lista, "b")?.id).toBe("c")
+  })
+
+  it("sin pendientes no hay siguiente", () => {
+    expect(siguientePorCalificar([{ ...a("x", "2027-02-05", 1), estado: "enviada" }])).toBeUndefined()
   })
 })

@@ -14,18 +14,18 @@ test("el admin crea un evento, una categoría y una agrupación", async ({ page 
   await dialogo.getByRole("button", { name: "Crear evento" }).click()
 
   await expect(page.getByRole("heading", { name: "Noche de Prueba", level: 1 })).toBeVisible()
+  await page.getByRole("link", { name: /^Programa/ }).click()
   await page.getByRole("button", { name: "Agregar categoría" }).click()
   await page.getByRole("dialog").getByLabel("Nombre").fill("Salsa")
   await page.getByRole("dialog").getByRole("button", { name: "Guardar" }).click()
   await expect(page.getByRole("cell", { name: "Salsa", exact: true })).toBeVisible()
 
-  await page.getByRole("tab", { name: "Agrupaciones" }).click()
   await page.getByRole("button", { name: "Agregar agrupación" }).click()
   const form = page.getByRole("dialog")
   await form.getByLabel("Nombre", { exact: true }).fill("Orquesta Inventada")
   await form.getByLabel("Categoría").selectOption({ label: "Salsa" })
   await form.getByRole("button", { name: "Guardar" }).click()
-  await expect(page.getByRole("link", { name: "Orquesta Inventada" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Orquesta Inventada", exact: true })).toBeVisible()
 })
 
 test("cerrar la calificación pide confirmación y bloquea al jurado", async ({ page }) => {
@@ -44,8 +44,8 @@ test("cerrar la calificación pide confirmación y bloquea al jurado", async ({ 
 
 test("no se borra una categoría con agrupaciones y el admin descalifica una agrupación", async ({ page }) => {
   await entrarComo(page, "admin")
-  await page.goto("/admin/eventos/e-2027")
-  await expect(page.getByRole("button", { name: "Borrar Salsa" })).toBeDisabled()
+  await page.goto("/admin/eventos/e-2027/programa")
+  await expect(page.getByRole("button", { name: "Borrar Salsa", exact: true })).toBeDisabled()
 
   await page.goto("/admin/eventos/e-2027/agrupaciones/g-05")
   await page.getByRole("button", { name: "Descalificar" }).click()

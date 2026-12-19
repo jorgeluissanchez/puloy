@@ -1,13 +1,12 @@
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert"
-import { Skeleton } from "@/shared/ui/skeleton"
+import { Maracas } from "./ilustraciones"
 
+/** Mientras llegan los datos: unas maracas que marcan el compás, sin bloques grises. */
 export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
   return (
-    <div aria-busy="true" className="grid gap-3">
-      <output className="sr-only">{texto}</output>
-      <Skeleton className="h-8 w-2/3" />
-      <Skeleton className="h-24 w-full" />
-      <Skeleton className="h-24 w-full" />
+    <div aria-busy="true" className="text-muted-foreground grid justify-items-center gap-2 py-10 text-sm">
+      <Maracas className="h-12" />
+      <output>{texto}</output>
     </div>
   )
 }

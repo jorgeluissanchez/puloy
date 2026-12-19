@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { CapsulaFecha } from "@/shared/components/marca-carnaval"
+import { MarcaCarnaval } from "@/shared/components/marca-carnaval"
 import { razonDeContraste } from "./contraste"
 import { paleta, parejasDeUso } from "./paleta"
 
@@ -41,7 +41,7 @@ function PaletaYTipografia() {
         <p>Cuerpo en Figtree 16 px, interlineado 1,5. Puntajes con cifras tabulares: 100,00 · 88,89.</p>
         <p className="text-sm">Pequeño 14 px</p>
         <p className="text-leyenda">Leyenda 12 px</p>
-        <CapsulaFecha texto="FEB. 5 Y 6" />
+        <MarcaCarnaval />
       </section>
     </div>
   )

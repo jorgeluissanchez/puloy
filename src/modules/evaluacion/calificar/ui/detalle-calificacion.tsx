@@ -13,11 +13,11 @@ export function DetalleCalificacion({
   return (
     <section
       aria-label={calificacion.anulada ? "Calificación anulada" : "Tu calificación"}
-      className="bg-card grid gap-4 rounded-3xl border p-5"
+      className="bg-card grid gap-4 rounded-xl border p-5"
     >
       <div className="flex items-baseline justify-between">
         <span className="text-muted-foreground text-sm">Enviada el {formatoHora.format(calificacion.enviadaEn)}</span>
-        <span className="font-titulo text-h1 tabular-nums">{calificacion.total.toFixed(2)}</span>
+        <span className="text-3xl font-black tabular-nums">{calificacion.total.toFixed(2)}</span>
       </div>
       <dl className="grid gap-2">
         {criterios.map((criterio) => (

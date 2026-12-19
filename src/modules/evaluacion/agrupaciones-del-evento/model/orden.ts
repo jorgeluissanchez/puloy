@@ -39,3 +39,10 @@ export function agruparPorCategoria(lista: readonly AgrupacionDelJurado[]): Secc
     agrupaciones: ordenarPorNocheYOrden(lista.filter((a) => a.categoria.id === categoria.id)),
   }))
 }
+
+/** La próxima que el jurado debe calificar: primera pendiente o anulada en orden de salida. */
+export function siguientePorCalificar(lista: readonly AgrupacionDelJurado[], excepto?: string) {
+  return ordenarPorNocheYOrden(lista).find(
+    (a) => a.id !== excepto && (a.estado === "pendiente" || a.estado === "anulada"),
+  )
+}
