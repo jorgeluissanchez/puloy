@@ -48,8 +48,14 @@ export function EventoLayout({
   const actualizar = useActualizarEvento(eventoId)
   const { centinela, cabecera, marco, compacta } = useCabeceraCompacta(evento.isSuccess)
 
-  if (evento.isPending) return <Cargando texto="Abriendo el evento…" />
-  if (evento.isError) return <ErrorDeCarga />
+  // Los hijos se montan siempre (ocultos mientras tanto): Next valida la navegación instantánea del segmento.
+  if (!evento.isSuccess)
+    return (
+      <>
+        {evento.isPending ? <Cargando texto="Abriendo el evento…" /> : <ErrorDeCarga />}
+        <div hidden>{children}</div>
+      </>
+    )
   const e = evento.data
   const activa = secciones.findLast((s) => ruta === s.href || ruta.startsWith(`${s.href}/`))?.href
 
