@@ -7,9 +7,9 @@ import { toast } from "sonner"
 import { mensajeDeError, supabaseNavegador } from "@/platform/supabase"
 import { Confirmar } from "@/shared/components/confirmar"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
-import { BotonSello } from "@/shared/components/boton-sello"
 import { EncabezadoPagina } from "@/shared/components/encabezado-pagina"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
+import { BotonSello } from "@/shared/components/boton-sello"
 import { EstadoVacio } from "@/shared/components/estado-vacio"
 import { Input } from "@/shared/ui/input"
 import { RAIZ_JURADOS } from "../../shared/api/keys"
@@ -21,7 +21,8 @@ import { normalizar, type Credenciales as DatosCredenciales } from "../model/jur
 import { Credenciales } from "../ui/credenciales"
 import { DetalleJurado } from "../ui/detalle-jurado"
 import { FormJurado } from "../ui/form-jurado"
-import { TarjetaJurado } from "../ui/tarjeta-jurado"
+import { TarjetaCrearJurado, TarjetaJurado } from "../ui/tarjeta-jurado"
+import { FichasProgreso } from "@/shared/components/fichas-progreso"
 
 const UMBRAL_BUSQUEDA = 6
 
@@ -44,21 +45,23 @@ export function JuradosPage() {
 
   return (
     <div className="grid gap-6">
-      <EncabezadoPagina
-        titulo="Jurados"
-        acciones={<BotonSello onClick={() => setCreando(true)}>Crear jurado</BotonSello>}
-      />
+      <EncabezadoPagina titulo="Jurados" />
       {fichas.isPending ? <Cargando texto="Llamando al jurado…" /> : null}
       {fichas.isError ? <ErrorDeCarga /> : null}
       {fichas.data ? (
         <>
           {activo ? (
-            <p className="text-muted-foreground -mt-3 text-sm">
-              <strong className="text-foreground tabular-nums">
-                {enActivo} de {JURADOS_REGLAMENTO}
-              </strong>{" "}
-              asignados a {activo.nombre}
-              {enActivo < JURADOS_REGLAMENTO ? ` · faltan ${JURADOS_REGLAMENTO - enActivo}` : ""}
+            <p className="text-institucional -mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-base">
+              <FichasProgreso
+                hechas={enActivo}
+                total={JURADOS_REGLAMENTO}
+                unidad={`jurados asignados a ${activo.nombre}`}
+                relleno="#01A934"
+              />
+              <span aria-hidden>
+                asignados a <strong>{activo.nombre}</strong>
+                {enActivo < JURADOS_REGLAMENTO ? ` · faltan ${JURADOS_REGLAMENTO - enActivo}` : " · ¡mesa completa!"}
+              </span>
             </p>
           ) : null}
           {lista.length > UMBRAL_BUSQUEDA ? (
@@ -77,9 +80,10 @@ export function JuradosPage() {
             <EstadoVacio
               titulo="Aún no hay jurados"
               texto="La tarima espera a quienes van a escuchar. Crea la primera cuenta."
+              accion={<BotonSello onClick={() => setCreando(true)}>Crear jurado</BotonSello>}
             />
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid gap-x-8 gap-y-10 pt-2 sm:grid-cols-2 lg:grid-cols-3 min-[1800px]:grid-cols-4">
               {visibles.map((f) => (
                 <li key={f.id}>
                   <TarjetaJurado
@@ -98,6 +102,9 @@ export function JuradosPage() {
                   />
                 </li>
               ))}
+              <li>
+                <TarjetaCrearJurado onCrear={() => setCreando(true)} />
+              </li>
             </ul>
           )}
         </>

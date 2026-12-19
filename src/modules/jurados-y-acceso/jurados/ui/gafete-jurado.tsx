@@ -1,43 +1,38 @@
-import { SelloIniciales, tintaDe } from "@/shared/components/sello-iniciales"
-import { ItemTinta, MenuTinta } from "@/shared/components/menu-tinta"
 import { BotonMenuPuntos } from "@/shared/components/boton-menu-puntos"
+import { FichasProgreso } from "@/shared/components/fichas-progreso"
+import { ItemTinta, MenuTinta } from "@/shared/components/menu-tinta"
+import { SelloIniciales, tintaDe } from "@/shared/components/sello-iniciales"
 import type { Collar } from "../model/collar-jurado"
 import type { Jurado } from "../model/jurado"
-import { FichasProgreso } from "@/shared/components/fichas-progreso"
+import { CredencialTinta } from "./credencial-tinta"
 
-/** Credencial del jurado en la noche: cinta de color, sello de iniciales, nombre con la letra del lema y su collar. */
+/** Credencial del jurado en la noche: el mismo gafete colgado de la lista global, con su avance en fichas. */
 export function GafeteJurado({ jurado, collar, onQuitar }: { jurado: Jurado; collar: Collar; onQuitar: () => void }) {
   const tinta = tintaDe(jurado.nombre)
   return (
-    <article
-      aria-label={jurado.nombre}
-      className="bg-card relative grid h-full content-start gap-4 overflow-hidden rounded-2xl border-2 border-[#102335]/10 px-4 pt-8 pb-4 shadow-[0_2px_0_#10233514]"
-    >
-      <span aria-hidden className="absolute inset-x-0 top-0 h-2.5" style={{ backgroundColor: tinta.fondo }} />
-      <span
-        aria-hidden
-        className="bg-background absolute top-4 left-1/2 h-2.5 w-14 -translate-x-1/2 rounded-full border border-[#102335]/20"
-      />
-      <div className="flex items-start gap-3">
-        <SelloIniciales nombre={jurado.nombre} className="size-16 -rotate-6" />
-        <div className="grid min-w-0 flex-1 gap-1.5 pt-1">
-          <h3 className="font-titulo text-institucional break-words">{jurado.nombre}</h3>
-          <span className="bg-muted text-institucional w-fit rounded-md px-2 py-0.5 font-mono text-xs">
-            {jurado.usuario}
-          </span>
-        </div>
-        <MenuTinta disparador={<BotonMenuPuntos className="-mt-2 -mr-2" aria-label={`Acciones de ${jurado.nombre}`} />}>
+    <CredencialTinta semilla={jurado.id} color={tinta.fondo} etiqueta={jurado.nombre} className="h-full">
+      <div className="absolute top-11 right-5">
+        <MenuTinta disparador={<BotonMenuPuntos aria-label={`Acciones de ${jurado.nombre}`} />}>
           <ItemTinta icono="quitar" destructivo onClick={onQuitar}>
             Quitar del evento
           </ItemTinta>
         </MenuTinta>
       </div>
+      <div className="flex items-center gap-4 pr-8">
+        <SelloIniciales nombre={jurado.nombre} className="size-16 shrink-0 -rotate-6" />
+        <div className="grid min-w-0 gap-1.5">
+          <h3 className="font-titulo text-institucional text-xl leading-tight break-words">{jurado.nombre}</h3>
+          <span className="text-institucional w-fit rounded-md border-2 border-[#0D2436] px-2 font-mono text-sm font-semibold">
+            {jurado.usuario}
+          </span>
+        </div>
+      </div>
       <FichasProgreso
         hechas={collar.enviadas}
         total={collar.total}
-        unidad="agrupaciones calificadas"
-        relleno="#01A934"
+        unidad={`agrupaciones calificadas por ${jurado.nombre}`}
+        relleno={tinta.fondo}
       />
-    </article>
+    </CredencialTinta>
   )
 }

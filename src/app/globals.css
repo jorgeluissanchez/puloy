@@ -167,7 +167,7 @@
 }
 @keyframes trazo {
   from {
-    stroke-dashoffset: 1;
+    stroke-dashoffset: 2400;
   }
   to {
     stroke-dashoffset: 0;
@@ -813,5 +813,39 @@
 @media (prefers-reduced-motion: reduce) {
   .ficha-llena {
     animation: none;
+  }
+}
+/* Gafetes de jurado: cuelgan torcidos y se balancean al pasar. */
+@keyframes gafete-balanceo {
+  0%,
+  100% {
+    rotate: var(--giro, 0deg);
+  }
+  35% {
+    rotate: calc(var(--giro, 0deg) + 2.2deg);
+  }
+  70% {
+    rotate: calc(var(--giro, 0deg) - 1.6deg);
+  }
+}
+.gafete-colgado {
+  rotate: var(--giro, 0deg);
+  transform-origin: 50% 0;
+}
+/* Contorno de «Crear …»: un solo trazo de tinta que se redibuja al pasar. */
+@keyframes borde-redibuja {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.borde-redibuja {
+  stroke-dasharray: 2400;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gafete-colgado:hover {
+    animation: gafete-balanceo 900ms ease-in-out;
+  }
+  :hover > svg > .borde-redibuja {
+    animation: borde-redibuja 700ms ease-out;
   }
 }
