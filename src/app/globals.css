@@ -923,3 +923,38 @@
     cursor: not-allowed;
   }
 }
+
+/* Cursores de tinta (solo con ratón): flecha con acento y manita que señala; los campos de texto conservan el I-beam. */
+@media (pointer: fine) {
+  html {
+    cursor:
+      url("/cursores/flecha.svg") 3 2,
+      auto;
+  }
+  :is(
+    a[href],
+    button:not(:disabled),
+    [role="button"],
+    summary,
+    label[for],
+    [role="menuitem"],
+    [role="option"],
+    [role="tab"],
+    [role="switch"],
+    select
+  ):not([aria-disabled="true"]) {
+    cursor:
+      url("/cursores/mano.svg") 10 3,
+      pointer;
+  }
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]),
+    textarea,
+    [contenteditable="true"]
+  ) {
+    cursor: text;
+  }
+  :is(button:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: not-allowed;
+  }
+}
