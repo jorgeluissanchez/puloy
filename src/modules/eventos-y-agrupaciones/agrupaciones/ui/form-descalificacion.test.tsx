@@ -4,13 +4,13 @@ import { describe, expect, it, vi } from "vitest"
 import { FormDescalificacion } from "./form-descalificacion"
 
 describe("FormDescalificacion", () => {
-  it("exige motivo y lo envía recortado", async () => {
+  it("no se envía sin motivo y lo envía recortado", async () => {
     const onDescalificar = vi.fn().mockResolvedValue(undefined)
     const u = userEvent.setup()
     render(<FormDescalificacion onDescalificar={onDescalificar} />)
     await u.type(screen.getByLabelText("Motivo de la descalificación"), "  ")
-    await u.click(screen.getByRole("button", { name: "Descalificar" }))
-    expect(await screen.findByText("Escribe el motivo de la descalificación")).toBeInTheDocument()
+    // Solo espacios no cuenta como cambio: el botón sigue deshabilitado.
+    expect(screen.getByRole("button", { name: "Descalificar" })).toBeDisabled()
     await u.type(screen.getByLabelText("Motivo de la descalificación"), "Fuera de tiempo ")
     await u.click(screen.getByRole("button", { name: "Descalificar" }))
     await waitFor(() => expect(onDescalificar).toHaveBeenCalledWith("Fuera de tiempo"))

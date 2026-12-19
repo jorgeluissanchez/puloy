@@ -15,7 +15,7 @@ export function FormDescalificacion({ onDescalificar }: { onDescalificar: (motiv
       className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault()
-        void formulario.handleSubmit()
+        void formulario.handleSubmit().catch(() => undefined)
       }}
     >
       <formulario.AppField name="motivo">

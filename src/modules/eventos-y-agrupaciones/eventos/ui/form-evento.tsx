@@ -23,6 +23,7 @@ export function FormEvento({ inicial = eventoVacio, textoGuardar = "Crear evento
         await onGuardar(esquemaEvento.parse(value))
       } catch (causa) {
         setError(mensajeDeError(causa))
+        throw causa
       }
     },
   })
@@ -33,7 +34,7 @@ export function FormEvento({ inicial = eventoVacio, textoGuardar = "Crear evento
       className="grid gap-4"
       onSubmit={(evento) => {
         evento.preventDefault()
-        void formulario.handleSubmit()
+        void formulario.handleSubmit().catch(() => undefined)
       }}
     >
       <formulario.AppField name="nombre">

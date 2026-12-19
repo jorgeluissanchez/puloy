@@ -17,7 +17,11 @@ export function FormJurado({
   const formulario = useFormulario({
     defaultValues: { nombres: "", apellidos: "" },
     validators: { onSubmit: esquemaJurado },
-    onSubmit: async ({ value }) => setError(await onGuardar(esquemaJurado.parse(value))),
+    onSubmit: async ({ value }) => {
+      const fallo = await onGuardar(esquemaJurado.parse(value))
+      setError(fallo)
+      if (fallo) throw new Error(fallo)
+    },
   })
   return (
     <form
@@ -25,7 +29,7 @@ export function FormJurado({
       className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault()
-        void formulario.handleSubmit()
+        void formulario.handleSubmit().catch(() => undefined)
       }}
     >
       <formulario.AppField name="nombres">{(c) => <c.CampoTexto etiqueta="Nombres" />}</formulario.AppField>

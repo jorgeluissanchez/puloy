@@ -3,7 +3,6 @@
 import type { Route } from "next"
 import Link from "next/link"
 import type { ComponentProps } from "react"
-import { Marimonda } from "@/shared/components/marimonda"
 import { cn } from "@/shared/lib/utils"
 
 interface Props extends ComponentProps<"button"> {
@@ -20,7 +19,7 @@ function clasesSello() {
     "font-sans text-[1.0625rem] leading-none font-bold text-white transition-transform duration-200 ease-out",
     "hover:scale-[1.03] hover:-rotate-[1.5deg] active:scale-[0.97] active:rotate-0",
     "focus-visible:outline-institucional focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-dashed",
-    "disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:rotate-0",
+    "disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:scale-100 disabled:hover:rotate-0",
   )
 }
 
@@ -50,14 +49,7 @@ export function BotonSello({
       className={cn(clasesSello(), className)}
     >
       <Placa />
-      {cargando ? (
-        <span className="inline-flex items-center gap-2">
-          <Marimonda mini className="h-7 w-auto" />
-          {textoCargando}
-        </span>
-      ) : (
-        <span>{children}</span>
-      )}
+      <span>{cargando ? textoCargando : children}</span>
     </button>
   )
 }

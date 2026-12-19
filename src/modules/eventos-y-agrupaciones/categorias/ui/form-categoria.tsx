@@ -22,6 +22,7 @@ export function FormCategoria({ inicial, onGuardar }: Props) {
         await onGuardar(esquemaCategoria.parse(value))
       } catch (causa) {
         setError(mensajeDeError(causa))
+        throw causa
       }
     },
   })
@@ -31,7 +32,7 @@ export function FormCategoria({ inicial, onGuardar }: Props) {
       className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault()
-        void formulario.handleSubmit()
+        void formulario.handleSubmit().catch(() => undefined)
       }}
     >
       <formulario.AppField name="nombre">{(c) => <c.CampoTexto etiqueta="Nombre" />}</formulario.AppField>

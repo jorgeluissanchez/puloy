@@ -8,6 +8,8 @@ import { credencialesSchema, ERROR_CREDENCIALES, ERROR_SIN_CONEXION, type Creden
 
 export function FormLogin({ onEntrar }: { onEntrar: (credenciales: Credenciales) => Promise<unknown> }) {
   const [error, setError] = useState<string | null>(null)
+  // Tras entrar bien, «Entrando…» sigue hasta que la página nueva desmonta este formulario.
+  const [saliendo, setSaliendo] = useState(false)
   const formulario = useFormulario({
     defaultValues: { usuario: "", contrasena: "" },
     validators: { onSubmit: credencialesSchema },
@@ -15,6 +17,7 @@ export function FormLogin({ onEntrar }: { onEntrar: (credenciales: Credenciales)
       setError(null)
       try {
         await onEntrar(credencialesSchema.parse(value))
+        setSaliendo(true)
       } catch (causa) {
         setError(tipoDeError(causa) === "red" ? ERROR_SIN_CONEXION : ERROR_CREDENCIALES)
       }
@@ -51,7 +54,12 @@ export function FormLogin({ onEntrar }: { onEntrar: (credenciales: Credenciales)
       ) : null}
       <formulario.Subscribe selector={(estado) => estado.isSubmitting}>
         {(enviando) => (
-          <BotonSello type="submit" cargando={enviando} textoCargando="Entrando…" className="w-full sm:w-full">
+          <BotonSello
+            type="submit"
+            cargando={enviando || saliendo}
+            textoCargando="Entrando…"
+            className="w-full sm:w-full"
+          >
             Entrar
           </BotonSello>
         )}

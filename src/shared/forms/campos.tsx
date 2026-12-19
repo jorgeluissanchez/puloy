@@ -1,6 +1,8 @@
 "use client"
 
 import { useState } from "react"
+import { useStore } from "@tanstack/react-form"
+import { useHayCambios } from "./hay-cambios"
 import { createPortal } from "react-dom"
 import { BotonSello } from "@/shared/components/boton-sello"
 import { BotonContorno } from "@/shared/components/boton-contorno"
@@ -149,7 +151,23 @@ export function CampoSeleccion({ etiqueta, descripcion, opciones }: PropsCampo &
   )
 }
 
-/** Sin cambios: contorno de tinta con «Sin cambios» (nunca un rojo lavado). Con cambios: la placa roja viva. */
+/** «Guardar» → «Guardando…», «Crear cuenta» → «Creando…». */
+export function textoEnCurso(texto: string) {
+  const verbo = texto.split(" ")[0]!.toLowerCase()
+  const conocidos: Record<string, string> = {
+    crear: "Creando…",
+    publicar: "Publicando…",
+    anular: "Anulando…",
+    descalificar: "Descalificando…",
+    enviar: "Enviando…",
+  }
+  return conocidos[verbo] ?? "Guardando…"
+}
+
+/**
+ * Siempre la placa roja; sin cambios reales queda deshabilitada con el mismo texto. Tras guardar bien sigue
+ * «…ando» hasta que el modal se cierra o la página cambia; si falla, se reactiva.
+ */
 export function BotonGuardar({
   texto = "Guardar",
   siempreActivo = false,
@@ -159,44 +177,27 @@ export function BotonGuardar({
 }) {
   const formulario = useFormContext()
   const modal = useModal()
-  const boton = (
-    <formulario.Subscribe selector={(estado) => [estado.isDirty, estado.isSubmitting] as const}>
-      {([sucio, enviando]) =>
-        !sucio && !siempreActivo ? (
-          <BotonContorno type="submit" disabled aria-label={texto} className="w-full sm:w-auto">
-            Sin cambios
-          </BotonContorno>
-        ) : (
-          <BotonSello type="submit" cargando={enviando} textoCargando="Guardando…">
-            {texto}
-          </BotonSello>
-        )
-      }
-    </formulario.Subscribe>
+  const cambios = useHayCambios(formulario)
+  const [enviando, exito, intentos] = useStore(
+    formulario.store,
+    (e) => [e.isSubmitting, e.isSubmitSuccessful, e.submissionAttempts] as const,
   )
-  if (!modal) return boton
+  const ocupado = enviando || (intentos > 0 && exito && !!modal)
+  const inactivo = !cambios && !siempreActivo && !ocupado
+  const props = {
+    cargando: ocupado,
+    textoCargando: textoEnCurso(texto),
+    disabled: inactivo,
+    title: inactivo ? "Sin cambios para guardar" : undefined,
+    "aria-label": texto,
+  }
+  if (!modal)
+    return (
+      <BotonSello type="submit" {...props}>
+        {texto}
+      </BotonSello>
+    )
   // Pie del modal: su propia fila bajo el cuerpo con scroll. El submit oculto mantiene Enter dentro del form.
-  const enviar = (
-    <formulario.Subscribe selector={(estado) => [estado.isDirty, estado.isSubmitting] as const}>
-      {([sucio, enviando]) =>
-        !sucio && !siempreActivo ? (
-          <BotonContorno type="button" disabled aria-label={texto} className="w-full">
-            Sin cambios
-          </BotonContorno>
-        ) : (
-          <BotonSello
-            type="button"
-            cargando={enviando}
-            textoCargando="Guardando…"
-            className="w-full"
-            onClick={() => void formulario.handleSubmit()}
-          >
-            {texto}
-          </BotonSello>
-        )
-      }
-    </formulario.Subscribe>
-  )
   return (
     <>
       <button type="submit" tabIndex={-1} aria-hidden className="sr-only" />
@@ -207,7 +208,14 @@ export function BotonGuardar({
               <BotonContorno onClick={modal.onCerrar} className="w-full">
                 Cancelar
               </BotonContorno>
-              {enviar}
+              <BotonSello
+                type="button"
+                className="w-full"
+                onClick={() => void formulario.handleSubmit().catch(() => undefined)}
+                {...props}
+              >
+                {texto}
+              </BotonSello>
             </div>,
             modal.pie,
           )

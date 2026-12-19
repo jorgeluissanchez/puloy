@@ -25,6 +25,7 @@ export function FormAgrupacion({ inicial, categorias, noches, categoriaFija = fa
         await onGuardar(esquemaAgrupacion.parse(value))
       } catch (causa) {
         setError(mensajeDeError(causa))
+        throw causa
       }
     },
   })
@@ -34,7 +35,7 @@ export function FormAgrupacion({ inicial, categorias, noches, categoriaFija = fa
       className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault()
-        void formulario.handleSubmit()
+        void formulario.handleSubmit().catch(() => undefined)
       }}
     >
       <formulario.AppField name="nombre">{(c) => <c.CampoTexto etiqueta="Nombre" />}</formulario.AppField>

@@ -15,7 +15,7 @@ export function FormAnulacion({ onAnular }: { onAnular: (motivo: string) => Prom
       className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault()
-        void formulario.handleSubmit()
+        void formulario.handleSubmit().catch(() => undefined)
       }}
     >
       <formulario.AppField name="motivo">
