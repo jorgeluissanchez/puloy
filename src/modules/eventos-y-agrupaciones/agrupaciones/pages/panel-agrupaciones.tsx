@@ -15,7 +15,7 @@ import { eventoQuery } from "../../eventos/api/queries"
 import { nochesDelEvento } from "../../eventos/model/evento"
 import { rutasAdmin } from "../../rutas"
 import { useBorrarAgrupacion, useGuardarAgrupacion } from "../api/mutations"
-import { agrupacionesQuery } from "../api/queries"
+import { agrupacionesQuery, juradosAsignadosQuery } from "../api/queries"
 import {
   categoriaBloqueada,
   siguienteOrdenDeSalida,
@@ -30,6 +30,7 @@ export function PanelAgrupaciones({ eventoId }: { eventoId: string }) {
   const agrupaciones = useQuery(agrupacionesQuery(cliente, eventoId))
   const categorias = useQuery(categoriasQuery(cliente, eventoId))
   const evento = useQuery(eventoQuery(cliente, eventoId))
+  const totalJurados = useQuery(juradosAsignadosQuery(cliente, eventoId)).data
   const guardar = useGuardarAgrupacion(eventoId)
   const borrar = useBorrarAgrupacion()
   const [editando, setEditando] = useState<AgrupacionAdmin | "nueva" | null>(null)
@@ -85,6 +86,7 @@ export function PanelAgrupaciones({ eventoId }: { eventoId: string }) {
       ) : null}
       <ListaAgrupacionesAdmin
         agrupaciones={agrupaciones.data}
+        totalJurados={totalJurados}
         enlace={(id) => rutasAdmin.agrupacion(eventoId, id)}
         onEditar={setEditando}
         onBorrar={setPorBorrar}

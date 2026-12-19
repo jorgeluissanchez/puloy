@@ -10,6 +10,7 @@ interface Props {
   acciones?: ReactNode
 }
 
+/** Cabecera única de página: título + una línea a la izquierda, acción principal a la derecha. */
 export function EncabezadoPagina({ titulo, volver, descripcion, acciones }: Props) {
   return (
     <header className="grid gap-2">
@@ -22,11 +23,13 @@ export function EncabezadoPagina({ titulo, volver, descripcion, acciones }: Prop
           {volver.texto}
         </Link>
       ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1>{titulo}</h1>
-        {acciones}
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="grid min-w-0 gap-1">
+          <h1>{titulo}</h1>
+          {descripcion ? <div className="text-muted-foreground max-w-prose">{descripcion}</div> : null}
+        </div>
+        {acciones ? <div className="flex shrink-0 flex-wrap gap-2">{acciones}</div> : null}
       </div>
-      {descripcion ? <div className="text-muted-foreground">{descripcion}</div> : null}
     </header>
   )
 }

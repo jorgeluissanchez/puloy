@@ -12,7 +12,7 @@ import { TablaRanking } from "../ui/tabla-ranking"
 export function RankingJuradoPage({ eventoId }: { eventoId: string }) {
   const ranking = useQuery(rankingQuery(supabaseNavegador(), eventoId))
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-6">
+    <div className="mx-auto grid w-full max-w-5xl gap-6">
       <EncabezadoPagina
         titulo="Ranking"
         volver={{ href: rutasEvaluacion.evento(eventoId), texto: "Agrupaciones" }}

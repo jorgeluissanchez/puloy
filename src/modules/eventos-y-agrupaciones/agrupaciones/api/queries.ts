@@ -34,3 +34,14 @@ export const fichaAdminQuery = (cliente: ClienteSupabase, grupoId: string) =>
       return aFicha(fichaFilaSchema.parse(data))
     },
   })
+
+/** Para leer «2 de 5» en el programa: jurados asignados al evento. */
+export const juradosAsignadosQuery = (cliente: ClienteSupabase, eventoId: string) =>
+  queryOptions({
+    queryKey: [...RAIZ_EVENTOS, "jurados-asignados", eventoId] as const,
+    queryFn: async () => {
+      const { data, error } = await cliente.from("event_jurors").select("juror_id").eq("event_id", eventoId)
+      if (error) throw error
+      return data.length
+    },
+  })

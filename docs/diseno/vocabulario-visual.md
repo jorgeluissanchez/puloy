@@ -52,3 +52,16 @@ Solo `transform` y `opacity`, y solo con propósito: el botón de nota se hunde 
 | Revisar y enviar                                                    | Diálogo con las 5 notas y el total; luego «Enviando…» en el botón y anuncio `aria-live`                     |
 | Copiar datos de acceso                                              | El botón cambia a «Copiado»                                                                                 |
 | Error                                                               | Alerta ciruela con qué pasó y el siguiente paso (Reintentar / Volver a entrar / avisar a la administración) |
+
+## Layout y densidad
+
+- **Contenedor**: `max-w-[96rem]` (1536 px) en el marco; márgenes `px-4` móvil, `px-6` tablet, `px-10` escritorio. Las pantallas del jurado (calificar, evento) se quedan en una columna de lectura (`max-w-2xl`) porque se usan con el pulgar; el ranking del jurado sube a `max-w-5xl`.
+- **Rejilla**: 12 columnas implícitas; los paneles del admin usan navegación lateral (3/12) + contenido (9/12); dentro del contenido, dos columnas desde `xl` cuando hay dos conjuntos paralelos (las dos noches del programa).
+- **Tres densidades**, una por tipo de contenido:
+  1. **Lista compacta** (trabajo): filas de una línea, 48 px de alto, separadas por `divide-y` dentro de un contenedor con borde. Programa, calificaciones, jurados del evento.
+  2. **Tarjeta** (resumen): cifras y estados de un vistazo. Resumen del evento, eventos, reportes.
+  3. **Héroe** (un momento por pantalla): login (desfile a sangre), «Calificación enviada», ganador de la categoría. Los adornos ilustrados solo aquí, nunca en filas.
+- **Cabecera de página** (`EncabezadoPagina`): título + una línea de descripción a la izquierda, acción principal a la derecha.
+- **Radios**: `rounded-xl` para contenedores (tarjetas, listas), `rounded-md`/`rounded-lg` para controles.
+- **Piezas únicas**: categoría = `MarcaCategoria` (punto de color + texto, sin píldora); estado de agrupación = `InsigniaEstado`; conteos = «N de M» o `plural()` («1 calificación»); acciones de fila = clic en la fila para ver detalle + menú «…» con Editar/Borrar (el motivo de lo deshabilitado escrito dentro del menú).
+- **Empate** = etiqueta ámbar «Empate» (vocabulario de atención), nunca rojo; 1.º sin empate = trofeo + fondo verde suave.

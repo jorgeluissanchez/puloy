@@ -25,7 +25,7 @@ export function Marco({ inicio, enlaces, children }: Props) {
         Saltar al contenido
       </a>
       <header className="bg-institucional sticky top-0 z-40 text-white">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-4">
+        <div className="mx-auto flex h-16 w-full max-w-[96rem] items-center justify-between gap-2 px-4 lg:px-10">
           <Link
             href={inicio}
             className="group flex items-center gap-2.5 rounded-md focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none"
@@ -52,7 +52,7 @@ export function Marco({ inicio, enlaces, children }: Props) {
       <main
         id="contenido"
         tabIndex={-1}
-        className="mx-auto focus:outline-none w-full max-w-6xl min-w-0 px-4 pt-5 pb-10 md:px-6 md:pt-8"
+        className="mx-auto focus:outline-none w-full max-w-[96rem] min-w-0 px-4 pt-5 pb-10 md:px-6 md:pt-8 lg:px-10"
       >
         <ViewTransition update="pagina" enter="pagina" default="none">
           <div>{children}</div>
