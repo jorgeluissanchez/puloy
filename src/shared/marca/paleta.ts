@@ -17,5 +17,5 @@ export const parejasDeUso = [
   { uso: "Éxito", fondo: paleta.sostenibilidad, texto: paleta.institucional },
   { uso: "Texto principal", fondo: "#FFFDF7", texto: paleta.institucional },
   { uso: "Modo oscuro", fondo: paleta.institucional, texto: "#F5F7FA" },
-  { uso: "Acción destructiva", fondo: "#6B2A5E", texto: "#FFFFFF" },
+  { uso: "Acción destructiva", fondo: "#E10600", texto: "#FFFFFF" },
 ] as const

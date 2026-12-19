@@ -34,7 +34,14 @@ export function MisEventosPage() {
         eventoId={activo.id}
         enlazarNombre
         detalle={formatearRangoCorto(activo.inicio, activo.fin)}
-        acciones={<EnlaceContorno href={rutasEvaluacion.evento(activo.id)}>Ver todas las agrupaciones</EnlaceContorno>}
+        acciones={
+          <EnlaceContorno
+            href={rutasEvaluacion.evento(activo.id)}
+            className="px-4 text-sm whitespace-nowrap sm:text-base"
+          >
+            Ver todas las agrupaciones
+          </EnlaceContorno>
+        }
       />
       {otros.length > 0 ? (
         <section aria-labelledby="otros-eventos" className="grid gap-3">

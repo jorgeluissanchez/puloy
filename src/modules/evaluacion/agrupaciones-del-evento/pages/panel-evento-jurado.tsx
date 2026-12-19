@@ -5,7 +5,6 @@ import type { ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { supabaseNavegador } from "@/platform/supabase"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
-import { CapaAfiche } from "@/shared/components/capa-afiche"
 import { SelloEnviado } from "@/shared/components/ilustraciones"
 import { formatearNoche } from "@/shared/lib/fechas"
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert"
@@ -36,8 +35,7 @@ export function PanelEventoJurado({
   return (
     <div className="grid gap-4">
       <section className="relative isolate overflow-hidden rounded-2xl border bg-white px-4 pt-4 pb-3">
-        <CapaAfiche id="torito" className="absolute top-3 right-3 -z-10 w-20 rotate-3 sm:w-28" />
-        <div className="flex items-start justify-between gap-3 pr-20 sm:pr-28">
+        <div className="flex items-start justify-between gap-3">
           <div className="grid gap-0.5">
             <h1 className="text-h2 md:text-h1">
               {enlazarNombre ? (
@@ -51,8 +49,12 @@ export function PanelEventoJurado({
             {detalle ? <p className="text-base">{detalle}</p> : null}
           </div>
         </div>
-        <AbanicoAvance agrupaciones={ordenarPorNocheYOrden(e.agrupaciones)} avance={e.avance} />
-        {acciones ? <div className="mt-2 flex justify-center">{acciones}</div> : null}
+        <AbanicoAvance
+          eventoId={e.id}
+          agrupaciones={ordenarPorNocheYOrden(e.agrupaciones)}
+          avance={e.avance}
+          acciones={acciones}
+        />
       </section>
 
       {e.calificacionHabilitada ? null : (
