@@ -3,7 +3,7 @@ import { BotonMenuPuntos } from "@/shared/components/boton-menu-puntos"
 import { IconoCategoria, tintaCategoria, tramaCategoria } from "@/shared/components/icono-categoria"
 import { generarPlaca, generarTrama } from "@/shared/lib/trazos-placa"
 import { plural } from "@/shared/lib/plural"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu"
+import { ItemTinta, MenuTinta, SeparadorTinta } from "@/shared/components/menu-tinta"
 import { puedeBorrarCategoria, type Categoria } from "../model/categoria"
 
 interface Props {
@@ -70,31 +70,27 @@ function Tarjeta({
           >
             {c.orden}
           </span>
-          <DropdownMenu>
-            <DropdownMenuTrigger render={<BotonMenuPuntos aria-label={`Acciones de ${c.nombre}`} />} />
-            <DropdownMenuContent align="end" className="min-w-52">
-              <DropdownMenuItem className="min-h-12" onClick={() => onEditar(c)}>
-                Editar
-              </DropdownMenuItem>
-              <DropdownMenuItem className="min-h-12" disabled={primera} onClick={() => onMover(c, -1)}>
-                Subir en el orden
-              </DropdownMenuItem>
-              <DropdownMenuItem className="min-h-12" disabled={ultima} onClick={() => onMover(c, 1)}>
-                Bajar en el orden
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="min-h-12"
-                variant="destructive"
-                disabled={!borrable}
-                onClick={() => onBorrar(c)}
-              >
-                <span className="grid">
-                  Borrar
-                  {borrable ? null : <span className="text-xs">Tiene agrupaciones: no se puede borrar</span>}
-                </span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <MenuTinta disparador={<BotonMenuPuntos aria-label={`Acciones de ${c.nombre}`} />}>
+            <ItemTinta icono="editar" onClick={() => onEditar(c)}>
+              Editar
+            </ItemTinta>
+            <ItemTinta icono="subir" deshabilitado={primera} motivo="Ya es la primera" onClick={() => onMover(c, -1)}>
+              Subir en el orden
+            </ItemTinta>
+            <ItemTinta icono="bajar" deshabilitado={ultima} motivo="Ya es la última" onClick={() => onMover(c, 1)}>
+              Bajar en el orden
+            </ItemTinta>
+            <SeparadorTinta />
+            <ItemTinta
+              icono="borrar"
+              destructivo
+              deshabilitado={!borrable}
+              motivo="Tiene agrupaciones: no se puede borrar"
+              onClick={() => onBorrar(c)}
+            >
+              Borrar
+            </ItemTinta>
+          </MenuTinta>
         </span>
       </div>
       <h3>{c.nombre}</h3>

@@ -5,7 +5,7 @@ import { IconoCategoria, tintaCategoria, tramaCategoria } from "@/shared/compone
 import { TooltipTinta } from "@/shared/components/tooltip-tinta"
 import { generarPlaca, generarTrama } from "@/shared/lib/trazos-placa"
 import { cn } from "@/shared/lib/utils"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu"
+import { ItemTinta, MenuTinta, SeparadorTinta } from "@/shared/components/menu-tinta"
 import { BotonMenuPuntos } from "@/shared/components/boton-menu-puntos"
 import { DetallePlaca } from "./detalle-placa"
 import { puedeBorrarAgrupacion, type AgrupacionAdmin } from "../model/agrupacion"
@@ -125,27 +125,28 @@ export function PlacaAgrupacion({ agrupacion: a, hora, totalJurados, atenuada, h
           </span>
         </span>
       ) : null}
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <BotonMenuPuntos
-              className="absolute top-(--ma) right-(--md) z-10 text-current"
-              aria-label={`Acciones de ${a.nombre}`}
-            />
-          }
-        />
-        <DropdownMenuContent align="end" className="min-w-52">
-          <DropdownMenuItem className="min-h-12" onClick={() => onEditar(a)}>
-            Editar
-          </DropdownMenuItem>
-          <DropdownMenuItem className="min-h-12" variant="destructive" disabled={!borrable} onClick={() => onBorrar(a)}>
-            <span className="grid">
-              Borrar
-              {borrable ? null : <span className="text-muted-foreground text-xs">Tiene calificaciones</span>}
-            </span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <MenuTinta
+        disparador={
+          <BotonMenuPuntos
+            className="absolute top-(--ma) right-(--md) z-10 text-current"
+            aria-label={`Acciones de ${a.nombre}`}
+          />
+        }
+      >
+        <ItemTinta icono="editar" onClick={() => onEditar(a)}>
+          Editar
+        </ItemTinta>
+        <SeparadorTinta />
+        <ItemTinta
+          icono="borrar"
+          destructivo
+          deshabilitado={!borrable}
+          motivo="Tiene calificaciones"
+          onClick={() => onBorrar(a)}
+        >
+          Borrar
+        </ItemTinta>
+      </MenuTinta>
     </div>
   )
 }

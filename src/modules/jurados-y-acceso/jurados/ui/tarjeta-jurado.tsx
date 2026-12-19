@@ -7,13 +7,7 @@ import { AvatarRombo } from "@/shared/components/afiche"
 import { BarraAvance } from "@/shared/components/barra-avance"
 import { formatearMomento } from "@/shared/lib/fechas"
 import { cn } from "@/shared/lib/utils"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/shared/ui/dropdown-menu"
+import { ItemTinta, MenuTinta, SeparadorTinta } from "@/shared/components/menu-tinta"
 import type { EstadoJurado, FichaJurado } from "../model/ficha-jurado"
 
 const estados: Record<EstadoJurado, { texto: string; clase: string }> = {
@@ -54,19 +48,20 @@ export function TarjetaJurado({ ficha, eventosLibres, onVerDetalle, onAsignar, o
             {copiado ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
           </button>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<BotonMenuPuntos aria-label={`Acciones de ${ficha.nombre}`} />} />
-          <DropdownMenuContent align="end" className="min-w-56">
-            <DropdownMenuItem onClick={onVerDetalle}>Ver detalle</DropdownMenuItem>
-            {eventosLibres.map((e) => (
-              <DropdownMenuItem key={e.id} onClick={() => onAsignar(e.id)}>
-                Asignar a {e.nombre}
-              </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onNuevaContrasena}>Generar nueva contraseña</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <MenuTinta disparador={<BotonMenuPuntos aria-label={`Acciones de ${ficha.nombre}`} />}>
+          <ItemTinta icono="ver" onClick={onVerDetalle}>
+            Ver detalle
+          </ItemTinta>
+          {eventosLibres.map((e) => (
+            <ItemTinta key={e.id} icono="asignar" onClick={() => onAsignar(e.id)}>
+              Asignar a {e.nombre}
+            </ItemTinta>
+          ))}
+          <SeparadorTinta />
+          <ItemTinta icono="llave" onClick={onNuevaContrasena}>
+            Generar nueva contraseña
+          </ItemTinta>
+        </MenuTinta>
       </div>
       <span className={cn("w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold", estado.clase)}>{estado.texto}</span>
       {ficha.eventos.length > 0 ? (

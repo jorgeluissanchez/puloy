@@ -1,6 +1,5 @@
-import { UserMinus } from "lucide-react"
 import { SelloIniciales, tintaDe } from "@/shared/components/sello-iniciales"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu"
+import { ItemTinta, MenuTinta } from "@/shared/components/menu-tinta"
 import { BotonMenuPuntos } from "@/shared/components/boton-menu-puntos"
 import type { Collar } from "../model/collar-jurado"
 import type { Jurado } from "../model/jurado"
@@ -27,17 +26,11 @@ export function GafeteJurado({ jurado, collar, onQuitar }: { jurado: Jurado; col
             {jurado.usuario}
           </span>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={<BotonMenuPuntos className="-mt-2 -mr-2" aria-label={`Acciones de ${jurado.nombre}`} />}
-          />
-          <DropdownMenuContent align="end" className="min-w-52">
-            <DropdownMenuItem variant="destructive" className="min-h-12" onClick={onQuitar}>
-              <UserMinus aria-hidden />
-              Quitar del evento
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <MenuTinta disparador={<BotonMenuPuntos className="-mt-2 -mr-2" aria-label={`Acciones de ${jurado.nombre}`} />}>
+          <ItemTinta icono="quitar" destructivo onClick={onQuitar}>
+            Quitar del evento
+          </ItemTinta>
+        </MenuTinta>
       </div>
       <CollarCuentas collar={collar} nombre={jurado.nombre} />
     </article>

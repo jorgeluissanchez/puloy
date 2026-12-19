@@ -1,8 +1,7 @@
-import { Ban } from "lucide-react"
 import { SelloIniciales } from "@/shared/components/sello-iniciales"
 import { formatearMomento } from "@/shared/lib/fechas"
 import { cn } from "@/shared/lib/utils"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu"
+import { ItemTinta, MenuTinta } from "@/shared/components/menu-tinta"
 import { BotonMenuPuntos } from "@/shared/components/boton-menu-puntos"
 import type { CalificacionAdmin } from "../model/calificacion-admin"
 import { CuentasNotas } from "./cuentas-notas"
@@ -56,22 +55,18 @@ export function LineaCalificacion({
         {anulada ? (
           <span className="block size-12" aria-hidden />
         ) : (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <BotonMenuPuntos
-                  className="size-12"
-                  aria-label={`Acciones de la calificación de ${c.jurado.nombre} a ${c.grupo.nombre}`}
-                />
-              }
-            />
-            <DropdownMenuContent align="end" className="min-w-52">
-              <DropdownMenuItem variant="destructive" className="min-h-12" onClick={() => onAnular(c)}>
-                <Ban aria-hidden />
-                Anular calificación
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <MenuTinta
+            disparador={
+              <BotonMenuPuntos
+                className="size-12"
+                aria-label={`Acciones de la calificación de ${c.jurado.nombre} a ${c.grupo.nombre}`}
+              />
+            }
+          >
+            <ItemTinta icono="anular" destructivo onClick={() => onAnular(c)}>
+              Anular calificación
+            </ItemTinta>
+          </MenuTinta>
         )}
       </div>
     </li>
