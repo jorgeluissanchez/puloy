@@ -932,7 +932,7 @@
   }
 }
 
-/* Cursores de tinta (solo con ratón): flecha con acento y manita que señala; los campos de texto conservan el I-beam. */
+/* Cursores de tinta (solo con ratón): flecha con acento y manita que señala; y una barra de texto de tinta en los campos. */
 @media (pointer: fine) {
   html {
     cursor:
@@ -960,7 +960,9 @@
     textarea,
     [contenteditable="true"]
   ) {
-    cursor: text;
+    cursor:
+      url("/cursores/texto.svg") 12 16,
+      text;
   }
   :is(button:disabled, [aria-disabled="true"], [data-disabled]) {
     cursor: not-allowed;
