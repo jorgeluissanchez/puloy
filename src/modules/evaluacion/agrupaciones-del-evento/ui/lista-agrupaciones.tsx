@@ -18,7 +18,7 @@ const PUNTO: Record<EstadoAgrupacion, string> = {
   descalificada: "#E10600",
 }
 
-function Luna() {
+export function Luna() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className="size-6 shrink-0 -rotate-12">
       <path

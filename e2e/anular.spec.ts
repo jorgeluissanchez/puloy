@@ -20,7 +20,7 @@ test("el admin anula una calificación con motivo y el jurado puede volver a cal
   await entrarComo(page, "cmendoza")
   await page.goto("/jurado/eventos/e-2027/agrupaciones/g-01")
   await expect(page.getByText("Error de digitación")).toBeVisible()
-  await expect(page.getByRole("button", { name: "Revisar y enviar" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Siguiente" })).toBeVisible()
 })
 
 test("la pestaña Calificaciones del evento filtra por jurado y estado", async ({ page }) => {

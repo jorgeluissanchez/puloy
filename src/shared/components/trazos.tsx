@@ -6,6 +6,7 @@ const SUBRAYADOS = {
   bajo: "M3 6.8C36 9.6 61 4.6 97 7.4S152 10.2 188 6.6 241 4.8 266 8.4 291 9.2 297 6.4",
 }
 
+// Sin vector-effect: con non-scaling-stroke Chromium mide pathLength en pantalla y el trazo se queda corto.
 export function TrazoSubrayado({
   className,
   variante = "alto",
@@ -22,7 +23,6 @@ export function TrazoSubrayado({
         stroke="currentColor"
         strokeWidth="3.4"
         strokeLinecap="round"
-        vectorEffect="non-scaling-stroke"
       />
     </svg>
   )

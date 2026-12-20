@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { CRITERIOS, entrarComo, reiniciarSimulador } from "./apoyo"
+import { botonEnviar, CRITERIOS, entrarComo, reiniciarSimulador } from "./apoyo"
 
 test.beforeEach(({ page }, info) => {
   test.skip(!info.project.use.hasTouch, "Solo en pantallas táctiles")
@@ -20,11 +20,16 @@ test("en táctil: notas de 48 px, barra de envío al alcance y sin scroll horizo
   }
   await expect(page.getByRole("heading", { name: "Revisar y enviar" })).toBeVisible()
 
-  const enviar = page.getByRole("button", { name: "Revisar y enviar" })
+  const enviar = botonEnviar(page)
   const viewport = page.viewportSize()!
-  const caja = await enviar.boundingBox()
-  expect(caja!.y + caja!.height).toBeLessThanOrEqual(viewport.height)
-  expect(caja!.height).toBeGreaterThanOrEqual(48)
+  // La barra se reacomoda al entrar a la revisión: se mide cuando quedó quieta.
+  await expect
+    .poll(async () => {
+      const caja = await enviar.boundingBox()
+      return caja!.y + caja!.height
+    })
+    .toBeLessThanOrEqual(viewport.height)
+  expect((await enviar.boundingBox())!.height).toBeGreaterThanOrEqual(48)
 
   const desborde = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(desborde).toBeLessThanOrEqual(0)

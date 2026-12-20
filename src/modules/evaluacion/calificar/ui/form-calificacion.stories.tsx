@@ -11,10 +11,34 @@ const criterios: Criterio[] = [
     peso: 25,
     orden: 1,
   },
-  { id: "v", nombre: "Destreza vocal", descripcion: "Afinación, calidad y expresión.", peso: 25, orden: 2 },
-  { id: "o", nombre: "Originalidad y creatividad", descripcion: "Arreglos e identidad propia.", peso: 20, orden: 3 },
-  { id: "p", nombre: "Puesta en escena", descripcion: "Espectáculo, presencia y vestuario.", peso: 15, orden: 4 },
-  { id: "x", nombre: "Aceptación del público", descripcion: "Conexión y respuesta del público.", peso: 15, orden: 5 },
+  {
+    id: "v",
+    nombre: "Destreza vocal",
+    descripcion: "Afinación, calidad y expresión.",
+    peso: 25,
+    orden: 2,
+  },
+  {
+    id: "o",
+    nombre: "Originalidad y creatividad",
+    descripcion: "Arreglos e identidad propia.",
+    peso: 20,
+    orden: 3,
+  },
+  {
+    id: "p",
+    nombre: "Puesta en escena",
+    descripcion: "Espectáculo, presencia y vestuario.",
+    peso: 15,
+    orden: 4,
+  },
+  {
+    id: "x",
+    nombre: "Aceptación del público",
+    descripcion: "Conexión y respuesta del público.",
+    peso: 15,
+    orden: 5,
+  },
 ]
 
 const meta = {
@@ -33,7 +57,11 @@ export const TotalEnVivo: Historia = {
   play: async ({ canvasElement }) => {
     const lienzo = within(canvasElement)
     await userEvent.click(
-      within(lienzo.getByRole("radiogroup", { name: "Destreza vocal" })).getByRole("radio", { name: "9" }),
+      within(
+        lienzo.getByRole("radiogroup", {
+          name: "Acoplamiento y ejecución musical",
+        }),
+      ).getByRole("radio", { name: "9" }),
     )
     await expect(lienzo.getByLabelText("Puntaje")).toHaveTextContent("25.00")
   },

@@ -1,6 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
-import { CRITERIOS, calificarTodo, entrarComo, reiniciarSimulador } from "./apoyo"
+import { botonEnviar, CRITERIOS, calificarTodo, entrarComo, reiniciarSimulador } from "./apoyo"
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
@@ -25,7 +25,6 @@ test("axe: pantallas del jurado", async ({ page }) => {
   await entrarComo(page, "atorres")
   for (const ruta of [
     "/jurado",
-    "/jurado/eventos/e-2027",
     "/jurado/eventos/e-2027/agrupaciones/g-01",
     "/jurado/eventos/e-2027/agrupaciones/g-09",
     "/jurado/eventos/e-2027/agrupaciones/g-04",
@@ -65,7 +64,7 @@ test("teclado: califica, confirma en un diálogo que atrapa el foco y Esc lo cie
   }
   await expect(page.getByRole("heading", { name: "Revisar y enviar" })).toBeVisible()
 
-  const enviar = page.getByRole("button", { name: "Revisar y enviar" })
+  const enviar = botonEnviar(page)
   await enviar.focus()
   await page.keyboard.press("Enter")
   const dialogo = page.getByRole("alertdialog")
@@ -95,7 +94,7 @@ test("sin red no se pierden las notas y se puede reintentar", async ({ page }) =
   await entrarComo(page, "atorres")
   await page.goto("/jurado/eventos/e-2027/agrupaciones/g-01")
   await calificarTodo(page, 8)
-  await page.getByRole("button", { name: "Revisar y enviar" }).click()
+  await botonEnviar(page).click()
 
   await page.route("**/rpc/submit_score", (ruta) => ruta.abort("internetdisconnected"))
   await page.getByRole("alertdialog").getByRole("button", { name: "Enviar calificación" }).click()

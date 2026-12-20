@@ -4,11 +4,9 @@ import { BotonContorno, EnlaceContorno } from "@/shared/components/boton-contorn
 import { useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { MarcoTinta } from "@/shared/components/marco-tinta"
-import { cn } from "@/shared/lib/utils"
 import { mensajeDeError, tipoDeError, type TipoDeError } from "@/platform/supabase"
 import { aMensajes, useFormulario } from "@/shared/forms"
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert"
-import { BotonSello } from "@/shared/components/boton-sello"
 import { borrarBorrador, guardarBorrador, leerBorrador, type Almacen } from "../model/borrador"
 import {
   aCalificacionValida,
@@ -19,18 +17,19 @@ import {
 } from "../model/calificacion"
 import { calcularPuntaje, type Criterio } from "../model/puntaje"
 import { ConfirmarEnvio } from "./confirmar-envio"
-import { colorNota, SelectorNota } from "./selector-nota"
+import { SelectorNota } from "./selector-nota"
+import { FilaRevision } from "./fila-revision"
 import { IndicadorPasos } from "./indicador-pasos"
-import { AgrupacionAlCalificar } from "./agrupacion-al-calificar"
-import { TotalEnVivo } from "./total-en-vivo"
+import { PieCalificar } from "./pie-calificar"
+import { AvisoPendiente } from "./aviso-pendiente"
 
 interface Props {
   criterios: readonly Criterio[]
   onEnviar: (valores: CalificacionValida) => Promise<unknown>
   /** Con id, las notas se guardan en este equipo mientras se escriben y se recuperan al volver. */
   grupoId?: string
-  /** Para la columna de la agrupación en escritorio. */
-  agrupacion?: { orden: number; nombre: string; categoria: string }
+  /** Avisa si hay notas puestas que aún no se enviaron. */
+  onPendiente?: (pendiente: boolean) => void
 }
 
 const PAUSA_SELLO_MS = 400
@@ -54,10 +53,12 @@ function usePaso(totalPasos: number) {
 
 const almacen = (): Almacen | undefined => (typeof window === "undefined" ? undefined : window.localStorage)
 
-export function FormCalificacion({ criterios, onEnviar, grupoId, agrupacion }: Props) {
+export function FormCalificacion({ criterios, onEnviar, grupoId, onPendiente }: Props) {
   const n = criterios.length
   const [paso, ir] = usePaso(n + 1)
   const enRevision = paso === n
+  const faltantes = (notas: Record<string, number | null | undefined>) =>
+    criterios.filter((c) => notas[c.id] === null || notas[c.id] === undefined).length
   const temporizador = useRef<number | undefined>(undefined)
   const avanzarTrasSello = () => {
     window.clearTimeout(temporizador.current)
@@ -66,9 +67,14 @@ export function FormCalificacion({ criterios, onEnviar, grupoId, agrupacion }: P
   }
   useEffect(() => () => window.clearTimeout(temporizador.current), [])
   const [porConfirmar, setPorConfirmar] = useState<CalificacionValida | null>(null)
-  const [fallo, setFallo] = useState<{ tipo: TipoDeError; mensaje: string; valores: CalificacionValida } | null>(null)
+  const [fallo, setFallo] = useState<{
+    tipo: TipoDeError
+    mensaje: string
+    valores: CalificacionValida
+  } | null>(null)
   const [enviando, setEnviando] = useState(false)
   const [anuncio, setAnuncio] = useState("")
+  const [enviada, setEnviada] = useState(false)
   const iniciales = valoresIniciales(criterios)
   const formulario = useFormulario({
     defaultValues: grupoId ? leerBorrador(almacen(), grupoId, iniciales) : iniciales,
@@ -89,6 +95,7 @@ export function FormCalificacion({ criterios, onEnviar, grupoId, agrupacion }: P
     try {
       await onEnviar(valores)
       if (grupoId) borrarBorrador(almacen(), grupoId)
+      setEnviada(true)
       setAnuncio("Calificación enviada.")
     } catch (causa) {
       const mensaje = mensajeDeError(causa)
@@ -123,13 +130,21 @@ export function FormCalificacion({ criterios, onEnviar, grupoId, agrupacion }: P
     <form
       noValidate
       aria-busy={enviando}
-      className="grid gap-4"
+      className="grid gap-4 pb-[calc(9.5rem+env(safe-area-inset-bottom))] md:pb-28"
       onSubmit={(evento) => {
         evento.preventDefault()
         ir(n)
+        if (faltantes(formulario.state.values.notas) > 0) return
         void formulario.handleSubmit()
       }}
     >
+      <formulario.Subscribe
+        selector={(estado) =>
+          !enviada && Object.values(estado.values.notas).some((nota) => nota !== null && nota !== undefined)
+        }
+      >
+        {(pendiente) => <AvisoPendiente pendiente={pendiente} onPendiente={onPendiente} />}
+      </formulario.Subscribe>
       <output className="sr-only" aria-live="polite">
         {anuncio}
       </output>
@@ -137,18 +152,12 @@ export function FormCalificacion({ criterios, onEnviar, grupoId, agrupacion }: P
         {(notas) => <IndicadorPasos criterios={criterios} notas={notas} paso={paso} onIr={ir} />}
       </formulario.Subscribe>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
-        {agrupacion ? (
-          <formulario.Subscribe selector={(estado) => estado.values.notas[criterios[paso]?.id ?? ""]}>
-            {(nota) => <AgrupacionAlCalificar agrupacion={agrupacion} nota={nota ?? null} />}
-          </formulario.Subscribe>
-        ) : null}
-
+      <div className="grid gap-6">
         <div key={paso} className="paso-entra grid content-start gap-6">
           {criterios.map((criterio, i) =>
             i === paso ? (
               <formulario.AppField key={criterio.id} name={`notas.${criterio.id}`}>
-                {() => <SelectorNota criterio={criterio} numero={i + 1} total={n} onElegida={avanzarTrasSello} />}
+                {() => <SelectorNota criterio={criterio} onElegida={avanzarTrasSello} />}
               </formulario.AppField>
             ) : null,
           )}
@@ -171,34 +180,14 @@ export function FormCalificacion({ criterios, onEnviar, grupoId, agrupacion }: P
               <ul className="grid gap-2">
                 {criterios.map((criterio, i) => (
                   <formulario.Field key={criterio.id} name={`notas.${criterio.id}`}>
-                    {(campo) => {
-                      const nota = campo.state.value as number | null | undefined
-                      const conNota = nota !== null && nota !== undefined
-                      const error = aMensajes(campo.state.meta.errors)[0]?.message
-                      return (
-                        <li className="grid gap-1 border-b-2 border-dashed border-[#0D2436]/25 pb-2 last:border-0">
-                          <div className="flex items-center gap-3">
-                            <span
-                              className="grid size-12 shrink-0 place-items-center rounded-xl border-[2.5px] border-[#0D2436] text-xl font-black tabular-nums"
-                              style={
-                                conNota
-                                  ? { background: colorNota(nota).fondo, color: colorNota(nota).texto }
-                                  : undefined
-                              }
-                            >
-                              {conNota ? nota : "–"}
-                            </span>
-                            <span className="text-institucional min-w-0 flex-1 text-base font-bold">
-                              {criterio.nombre}
-                            </span>
-                            <BotonContorno onClick={() => ir(i)} aria-label={`Cambiar ${criterio.nombre}`}>
-                              Cambiar
-                            </BotonContorno>
-                          </div>
-                          {error ? <p className="font-titulo text-tradicion text-base tracking-wide">{error}</p> : null}
-                        </li>
-                      )
-                    }}
+                    {(campo) => (
+                      <FilaRevision
+                        criterio={criterio}
+                        nota={campo.state.value as number | null | undefined}
+                        error={aMensajes(campo.state.meta.errors)[0]?.message}
+                        onIr={() => ir(i)}
+                      />
+                    )}
                   </formulario.Field>
                 ))}
               </ul>
@@ -228,61 +217,48 @@ export function FormCalificacion({ criterios, onEnviar, grupoId, agrupacion }: P
         </div>
       </div>
 
-      <div className="sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-20 -mx-4 grid gap-2 border-t bg-white/95 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgb(16_35_53/0.35)] backdrop-blur md:mx-0 md:rounded-2xl md:border md:pt-3">
-        {fallo ? (
-          <Alert variant="destructive">
-            <AlertTitle>No se envió la calificación</AlertTitle>
-            <AlertDescription className="grid gap-2">
-              <span>{fallo.mensaje}</span>
-              {fallo.tipo === "red" || fallo.tipo === "desconocido" ? (
-                <BotonContorno className="w-fit" disabled={enviando} onClick={() => void enviar(fallo.valores)}>
-                  Reintentar
-                </BotonContorno>
-              ) : null}
-              {fallo.tipo === "sesion" ? (
-                <EnlaceContorno href="/login" className="w-fit">
-                  Volver a entrar
-                </EnlaceContorno>
-              ) : null}
-            </AlertDescription>
-          </Alert>
-        ) : null}
-        <formulario.Subscribe selector={(estado) => estado.values.notas}>
-          {(notas) => (
-            <div className="grid gap-2 sm:flex sm:items-center sm:justify-between sm:gap-4">
-              <TotalEnVivo
-                total={calcularPuntaje(criterios, notas)}
-                calificados={Object.values(notas).filter((valor) => valor !== null && valor !== undefined).length}
-                criterios={criterios.length}
-              />
-              <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] gap-2 sm:flex sm:items-center">
-                <BotonContorno onClick={() => ir(paso - 1)} disabled={paso === 0} className="px-4">
-                  Anterior
-                </BotonContorno>
-                {enRevision ? null : (
-                  <BotonContorno onClick={() => ir(paso + 1)} className="px-4">
-                    Siguiente
-                  </BotonContorno>
-                )}
-                <BotonSello
-                  type="submit"
-                  cargando={enviando}
-                  textoCargando="Enviando…"
-                  className={cn(enRevision && "col-span-2")}
-                >
-                  Revisar y enviar
-                </BotonSello>
-              </div>
-            </div>
-          )}
-        </formulario.Subscribe>
-      </div>
+      <formulario.Subscribe selector={(estado) => estado.values.notas}>
+        {(notas) => (
+          <PieCalificar
+            notas={criterios.map((c) => notas[c.id])}
+            total={calcularPuntaje(criterios, notas)}
+            paso={paso}
+            enRevision={enRevision}
+            enviando={enviando}
+            onAnterior={() => ir(paso - 1)}
+            onSiguiente={() => ir(paso + 1)}
+            aviso={
+              fallo ? (
+                <Alert variant="destructive">
+                  <AlertTitle>No se envió la calificación</AlertTitle>
+                  <AlertDescription className="grid gap-2">
+                    <span>{fallo.mensaje}</span>
+                    {fallo.tipo === "red" || fallo.tipo === "desconocido" ? (
+                      <BotonContorno className="w-fit" disabled={enviando} onClick={() => void enviar(fallo.valores)}>
+                        Reintentar
+                      </BotonContorno>
+                    ) : null}
+                    {fallo.tipo === "sesion" ? (
+                      <EnlaceContorno href="/login" className="w-fit">
+                        Volver a entrar
+                      </EnlaceContorno>
+                    ) : null}
+                  </AlertDescription>
+                </Alert>
+              ) : null
+            }
+          />
+        )}
+      </formulario.Subscribe>
 
       <ConfirmarEnvio
         abierto={porConfirmar !== null}
         total={porConfirmar ? calcularPuntaje(criterios, porConfirmar.notas) : 0}
         penalizada={porConfirmar?.penalizada ?? false}
-        notas={criterios.map((c) => ({ nombre: c.nombre, nota: porConfirmar?.notas[c.id] ?? null }))}
+        notas={criterios.map((c) => ({
+          nombre: c.nombre,
+          nota: porConfirmar?.notas[c.id] ?? null,
+        }))}
         onConfirmar={() => {
           if (porConfirmar) void enviar(porConfirmar)
         }}

@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import type { ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { supabaseNavegador } from "@/platform/supabase"
@@ -17,12 +16,10 @@ import { TarjetaSiguiente } from "../ui/tarjeta-siguiente"
 /** Cabecera de trabajo del jurado: evento, avance en abanico y la próxima agrupación. */
 export function PanelEventoJurado({
   eventoId,
-  enlazarNombre = false,
   detalle,
   acciones,
 }: {
   eventoId: string
-  enlazarNombre?: boolean
   detalle?: ReactNode
   acciones?: ReactNode
 }) {
@@ -37,15 +34,7 @@ export function PanelEventoJurado({
       <section className="relative isolate overflow-hidden rounded-2xl border bg-white px-4 pt-4 pb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="grid gap-0.5">
-            <h1 className="text-h2 md:text-h1">
-              {enlazarNombre ? (
-                <Link href={rutasEvaluacion.evento(e.id)} className="hover:underline">
-                  {e.nombre}
-                </Link>
-              ) : (
-                e.nombre
-              )}
-            </h1>
+            <h1 className="text-h2 md:text-h1">{e.nombre}</h1>
             {detalle ? <p className="text-base">{detalle}</p> : null}
           </div>
         </div>

@@ -4,12 +4,39 @@ import { describe, expect, it, vi } from "vitest"
 import type { Criterio } from "../model/puntaje"
 import { FormCalificacion } from "./form-calificacion"
 
+// Cada criterio espera la pausa del sello: el recorrido completo pasa de 5 s en equipos lentos.
+vi.setConfig({ testTimeout: 15_000 })
+
 const criterios: Criterio[] = [
-  { id: "a", nombre: "Acoplamiento y ejecución musical", descripcion: "Ayuda A", peso: 25, orden: 1 },
-  { id: "v", nombre: "Destreza vocal", descripcion: "Ayuda V", peso: 25, orden: 2 },
-  { id: "o", nombre: "Originalidad y creatividad", descripcion: "", peso: 20, orden: 3 },
+  {
+    id: "a",
+    nombre: "Acoplamiento y ejecución musical",
+    descripcion: "Ayuda A",
+    peso: 25,
+    orden: 1,
+  },
+  {
+    id: "v",
+    nombre: "Destreza vocal",
+    descripcion: "Ayuda V",
+    peso: 25,
+    orden: 2,
+  },
+  {
+    id: "o",
+    nombre: "Originalidad y creatividad",
+    descripcion: "",
+    peso: 20,
+    orden: 3,
+  },
   { id: "p", nombre: "Puesta en escena", descripcion: "", peso: 15, orden: 4 },
-  { id: "x", nombre: "Aceptación del público", descripcion: "", peso: 15, orden: 5 },
+  {
+    id: "x",
+    nombre: "Aceptación del público",
+    descripcion: "",
+    peso: 15,
+    orden: 5,
+  },
 ]
 
 async function elegir(usuario: ReturnType<typeof userEvent.setup>, criterio: string, nota: number) {
@@ -19,8 +46,15 @@ async function elegir(usuario: ReturnType<typeof userEvent.setup>, criterio: str
 }
 
 async function llenarTodo(usuario: ReturnType<typeof userEvent.setup>) {
-  // Un criterio por pantalla: tras sellar la nota entra el siguiente.
+  // Un criterio por pantalla: tras sellar la nota entra el siguiente; tras el último, la revisión.
   for (const c of criterios) await elegir(usuario, c.nombre, 9)
+  await screen.findByRole("heading", { name: "Revisar y enviar" })
+}
+
+async function irARevision(usuario: ReturnType<typeof userEvent.setup>) {
+  for (let i = 0; i < criterios.length - 1; i++) await usuario.click(screen.getByRole("button", { name: "Siguiente" }))
+  await usuario.click(screen.getByRole("button", { name: "Revisar" }))
+  await screen.findByRole("heading", { name: "Revisar y enviar" })
 }
 
 describe("FormCalificacion", () => {
@@ -35,14 +69,21 @@ describe("FormCalificacion", () => {
     expect(screen.getByLabelText("Puntaje")).toHaveTextContent("25.00")
   })
 
-  it("sin todas las notas muestra el error por criterio y no abre la confirmación", async () => {
+  it("sin todas las notas deshabilita el envío, cuenta las que faltan y lleva a cada una", async () => {
     const usuario = userEvent.setup()
     render(<FormCalificacion criterios={criterios} onEnviar={vi.fn()} />)
+    await elegir(usuario, criterios[0]!.nombre, 9)
+    await screen.findByRole("radiogroup", { name: "Destreza vocal" })
+    for (let i = 1; i < criterios.length - 1; i++)
+      await usuario.click(screen.getByRole("button", { name: "Siguiente" }))
+    await usuario.click(screen.getByRole("button", { name: "Revisar" }))
+    await screen.findByRole("heading", { name: "Revisar y enviar" })
 
-    await usuario.click(screen.getByRole("button", { name: "Revisar y enviar" }))
+    expect(screen.getByRole("button", { name: "Enviar calificación" })).toBeDisabled()
+    expect(screen.getByText("Te faltan 4 criterios por calificar")).toBeInTheDocument()
 
-    expect(await screen.findByText("Elige una nota para Destreza vocal")).toBeInTheDocument()
-    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+    await usuario.click(screen.getByRole("button", { name: /^Destreza vocal/ }))
+    expect(await screen.findByRole("radiogroup", { name: "Destreza vocal" })).toBeInTheDocument()
   })
 
   it("si penaliza exige el motivo", async () => {
@@ -51,7 +92,7 @@ describe("FormCalificacion", () => {
     await llenarTodo(usuario)
     await usuario.click(await screen.findByRole("switch"))
 
-    await usuario.click(screen.getByRole("button", { name: "Revisar y enviar" }))
+    await usuario.click(screen.getByRole("button", { name: "Enviar calificación" }))
 
     expect(await screen.findByText("Escribe el motivo de la penalización")).toBeInTheDocument()
   })
@@ -62,13 +103,17 @@ describe("FormCalificacion", () => {
     render(<FormCalificacion criterios={criterios} onEnviar={onEnviar} />)
     await llenarTodo(usuario)
 
-    await usuario.click(screen.getByRole("button", { name: "Revisar y enviar" }))
+    await usuario.click(screen.getByRole("button", { name: "Enviar calificación" }))
     const dialogo = await screen.findByRole("alertdialog")
     expect(dialogo).toHaveTextContent("100.00")
     await usuario.click(within(dialogo).getByRole("button", { name: "Enviar calificación" }))
 
     await waitFor(() =>
-      expect(onEnviar).toHaveBeenCalledWith({ notas: { a: 9, v: 9, o: 9, p: 9, x: 9 }, penalizada: false, motivo: "" }),
+      expect(onEnviar).toHaveBeenCalledWith({
+        notas: { a: 9, v: 9, o: 9, p: 9, x: 9 },
+        penalizada: false,
+        motivo: "",
+      }),
     )
   })
 
@@ -77,9 +122,11 @@ describe("FormCalificacion", () => {
     const usuario = userEvent.setup()
     render(<FormCalificacion criterios={criterios} onEnviar={onEnviar} />)
     await llenarTodo(usuario)
-    await usuario.click(screen.getByRole("button", { name: "Revisar y enviar" }))
+    await usuario.click(screen.getByRole("button", { name: "Enviar calificación" }))
     await usuario.click(
-      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Enviar calificación" }),
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "Enviar calificación",
+      }),
     )
 
     expect(await screen.findByRole("alert")).toHaveTextContent("La calificación de este evento está cerrada.")
@@ -91,9 +138,11 @@ describe("FormCalificacion", () => {
     const usuario = userEvent.setup()
     render(<FormCalificacion criterios={criterios} onEnviar={onEnviar} />)
     await llenarTodo(usuario)
-    await usuario.click(screen.getByRole("button", { name: "Revisar y enviar" }))
+    await usuario.click(screen.getByRole("button", { name: "Enviar calificación" }))
     await usuario.click(
-      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Enviar calificación" }),
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "Enviar calificación",
+      }),
     )
 
     expect(await screen.findByRole("alert")).toHaveTextContent("No hay conexión con el servidor")
@@ -110,9 +159,11 @@ describe("FormCalificacion", () => {
     const usuario = userEvent.setup()
     render(<FormCalificacion criterios={criterios} onEnviar={onEnviar} />)
     await llenarTodo(usuario)
-    await usuario.click(screen.getByRole("button", { name: "Revisar y enviar" }))
+    await usuario.click(screen.getByRole("button", { name: "Enviar calificación" }))
     await usuario.click(
-      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Enviar calificación" }),
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "Enviar calificación",
+      }),
     )
 
     expect(await screen.findByRole("link", { name: "Volver a entrar" })).toHaveAttribute("href", "/login")
@@ -128,7 +179,37 @@ describe("FormCalificacion por pasos", () => {
     expect(await screen.findByRole("radiogroup", { name: "Destreza vocal" })).toBeInTheDocument()
     await usuario.click(screen.getByRole("button", { name: "Anterior" }))
     expect(await screen.findByRole("radiogroup", { name: criterios[0]!.nombre })).toBeInTheDocument()
-    await usuario.click(screen.getByRole("button", { name: "Ir a revisar" }))
+    await irARevision(usuario)
+    expect(screen.queryByRole("button", { name: "Ir a revisar" })).not.toBeInTheDocument()
     expect(await screen.findByRole("heading", { name: "Revisar y enviar" })).toBeInTheDocument()
+  })
+})
+
+/** Simula recargar: true si la pantalla pidió confirmación. */
+function recarga() {
+  const evento = new Event("beforeunload", { cancelable: true })
+  window.dispatchEvent(evento)
+  return evento.defaultPrevented
+}
+
+describe("FormCalificacion con notas sin enviar", () => {
+  it("avisa al padre y bloquea la recarga hasta enviar", async () => {
+    const onPendiente = vi.fn()
+    const onEnviar = vi.fn().mockResolvedValue("id")
+    const usuario = userEvent.setup()
+    render(<FormCalificacion criterios={criterios} onEnviar={onEnviar} onPendiente={onPendiente} />)
+    expect(onPendiente).toHaveBeenLastCalledWith(false)
+    expect(recarga()).toBe(false)
+
+    await llenarTodo(usuario)
+    expect(onPendiente).toHaveBeenLastCalledWith(true)
+    expect(recarga()).toBe(true)
+
+    await usuario.click(screen.getByRole("button", { name: "Enviar calificación" }))
+    await usuario.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Enviar calificación" }),
+    )
+    await waitFor(() => expect(onPendiente).toHaveBeenLastCalledWith(false))
+    expect(recarga()).toBe(false)
   })
 })

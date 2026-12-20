@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, type ReactNode } from "react"
-import { claseContorno, PlacaContorno } from "@/shared/components/boton-contorno"
+import { BotonContorno, claseContorno, PlacaContorno } from "@/shared/components/boton-contorno"
 import { BotonSello } from "@/shared/components/boton-sello"
 import {
   AlertDialog,
@@ -20,6 +20,10 @@ interface Props {
   descripcion: ReactNode
   confirmar: string
   destructivo?: boolean
+  /** Texto del botón que cierra sin hacer nada. */
+  cancelar?: string
+  /** Quedarse es lo principal: «cancelar» va en sello y «confirmar» en contorno rojo. */
+  quedarse?: boolean
   icono?: ReactNode
   onConfirmar: () => void
   onCancelar: () => void
@@ -70,28 +74,42 @@ export function DialogoConfirmar({
   descripcion,
   confirmar,
   destructivo = false,
+  cancelar: textoCancelar = "Cancelar",
+  quedarse = false,
   icono,
   onConfirmar,
   onCancelar,
 }: Props) {
   const cancelar = useRef<HTMLButtonElement>(null)
+  const principal = useRef<HTMLButtonElement>(null)
   return (
     <AlertDialog open={abierto} onOpenChange={(abrir) => (abrir ? undefined : onCancelar())}>
-      <AlertDialogContent initialFocus={destructivo ? cancelar : undefined}>
+      <AlertDialogContent initialFocus={quedarse ? principal : destructivo ? cancelar : undefined}>
         <AlertDialogHeader>
           <AlertDialogMedia>{icono ?? (destructivo ? <IconoAdvertencia /> : <IconoSelloAccion />)}</AlertDialogMedia>
           <AlertDialogTitle>{titulo}</AlertDialogTitle>
           <AlertDialogDescription>{descripcion}</AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel ref={cancelar} className={claseContorno}>
-            <PlacaContorno />
-            Cancelar
-          </AlertDialogCancel>
-          <BotonSello type="button" onClick={onConfirmar}>
-            {confirmar}
-          </BotonSello>
-        </AlertDialogFooter>
+        {quedarse ? (
+          <AlertDialogFooter>
+            <BotonContorno peligro onClick={onConfirmar}>
+              {confirmar}
+            </BotonContorno>
+            <BotonSello ref={principal} type="button" onClick={onCancelar}>
+              {textoCancelar}
+            </BotonSello>
+          </AlertDialogFooter>
+        ) : (
+          <AlertDialogFooter>
+            <AlertDialogCancel ref={cancelar} className={claseContorno}>
+              <PlacaContorno />
+              {textoCancelar}
+            </AlertDialogCancel>
+            <BotonSello type="button" onClick={onConfirmar}>
+              {confirmar}
+            </BotonSello>
+          </AlertDialogFooter>
+        )}
       </AlertDialogContent>
     </AlertDialog>
   )

@@ -1,16 +1,8 @@
-import type { Metadata } from "next"
+import { redirect } from "next/navigation"
 import { Suspense } from "react"
-import { EventoJuradoPage } from "@/modules/evaluacion"
-import { Cargando } from "@/shared/components/estado-carga"
+import { rutasEvaluacion } from "@/modules/evaluacion"
 
-export const metadata: Metadata = { title: "Agrupaciones del evento" }
-
+/** Ruta vieja: las agrupaciones del evento viven ahora en el inicio del jurado. */
 export default function Pagina({ params }: PageProps<"/jurado/eventos/[id]">) {
-  return (
-    <Suspense fallback={<Cargando />}>
-      {params.then(({ id }) => (
-        <EventoJuradoPage eventoId={id} />
-      ))}
-    </Suspense>
-  )
+  return <Suspense fallback={null}>{params.then(({ id }) => redirect(rutasEvaluacion.evento(id)))}</Suspense>
 }

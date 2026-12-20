@@ -38,6 +38,10 @@ export const CRITERIOS = [
   "Aceptación del público",
 ] as const
 
+/** El botón principal de la barra fija de calificar (no el del diálogo de confirmación). */
+export const botonEnviar = (page: Page) =>
+  page.locator("[data-pie-calificar]").getByRole("button", { name: "Enviar calificación" })
+
 /** Calificar va por pasos: un criterio por pantalla; al sellar la nota entra el siguiente. */
 export async function calificarTodo(page: Page, nota: number, { tocar = false } = {}) {
   for (const criterio of CRITERIOS) {

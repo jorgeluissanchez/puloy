@@ -2,7 +2,7 @@
 
 import type { Route } from "next"
 import Link from "next/link"
-import type { ComponentProps, ReactNode } from "react"
+import type { ComponentProps, MouseEvent, ReactNode } from "react"
 import { cn } from "@/shared/lib/utils"
 
 // La placa del BotonSello, solo en contorno de tinta: secundaria, no compite con el rojo.
@@ -118,9 +118,24 @@ export function EnlaceContorno({
 }
 
 /** Retorno al padre lógico de la ruta: placa de tinta neutra con flecha dibujada; el destino va en el aria-label. */
-export function BotonVolver({ href, destino, className }: { href: Route; destino: string; className?: string }) {
+export function BotonVolver({
+  href,
+  destino,
+  className,
+  onClick,
+}: {
+  href: Route
+  destino: string
+  className?: string
+  onClick?: (evento: MouseEvent<HTMLAnchorElement>) => void
+}) {
   return (
-    <Link href={href} aria-label={`Volver a ${destino}`} className={cn(claseContorno, "min-w-0", className)}>
+    <Link
+      href={href}
+      onClick={onClick}
+      aria-label={`Volver a ${destino}`}
+      className={cn(claseContorno, "min-w-0", className)}
+    >
       <PlacaContorno />
       <svg viewBox="0 0 24 24" aria-hidden className="size-5 shrink-0">
         <path
@@ -133,6 +148,37 @@ export function BotonVolver({ href, destino, className }: { href: Route; destino
         />
       </svg>
       Volver
+    </Link>
+  )
+}
+
+/** Volver redondo de cabecera: solo la flecha en tinta, 44 px; el destino va en el aria-label. */
+export function BotonVolverRedondo({
+  href,
+  etiqueta,
+  onClick,
+}: {
+  href: Route
+  etiqueta: string
+  onClick?: (evento: MouseEvent<HTMLAnchorElement>) => void
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      aria-label={etiqueta}
+      className="text-institucional grid size-11 shrink-0 place-items-center rounded-full border-[2.5px] border-[#0D2436] bg-white shadow-[2px_2px_0_#0D2436] transition-transform hover:-rotate-6 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-[#0d2436] motion-reduce:transition-none"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden className="size-6">
+        <path
+          d="M15.5 4.5c-3 2.5-5.6 4.9-7.6 7.4 2.2 2.6 4.7 5 7.4 7.6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
     </Link>
   )
 }

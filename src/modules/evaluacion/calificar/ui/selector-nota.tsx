@@ -8,28 +8,18 @@ import { NOTA_MAXIMA, NOTA_MINIMA, type Criterio } from "../model/puntaje"
 
 const valores = Array.from({ length: NOTA_MAXIMA - NOTA_MINIMA + 1 }, (_, i) => i + NOTA_MINIMA)
 
-/** Escala viva: bajas en azul, medias en amarillo, altas en verde y el 9 en rojo de fiesta. */
+/** Escala del semáforo de carnaval: 0–2 rojo, 3–5 amarillo, 6–7 cian, 8–9 verde (texto con contraste AA). */
 export function colorNota(nota: number) {
-  if (nota <= 3) return { fondo: "#01B1EE", texto: "#0D2436" }
-  if (nota <= 6) return { fondo: "#FFC603", texto: "#0D2436" }
-  if (nota <= 8) return { fondo: "#01A934", texto: "#0D2436" }
-  return { fondo: "#E10600", texto: "#FFFFFF" }
+  if (nota <= 2) return { fondo: "#E10600", texto: "#FFFFFF" }
+  if (nota <= 5) return { fondo: "#FFC603", texto: "#0D2436" }
+  if (nota <= 7) return { fondo: "#01B1EE", texto: "#0D2436" }
+  return { fondo: "#01A934", texto: "#0D2436" }
 }
 
 const CONFETI = ["#E10600", "#FFC603", "#01B1EE", "#01A934", "#E10600", "#01B1EE"]
 
 /** Diez placas 0–9 grandes para el pulgar. Radios nativos: accesibles, con flechas y fáciles de probar. */
-export function SelectorNota({
-  criterio,
-  numero,
-  total,
-  onElegida,
-}: {
-  criterio: Criterio
-  numero: number
-  total: number
-  onElegida?: () => void
-}) {
+export function SelectorNota({ criterio, onElegida }: { criterio: Criterio; onElegida?: () => void }) {
   const campo = useFieldContext<number | null>()
   const errores = aMensajes(campo.state.meta.errors)
   const invalido = campo.form.state.submissionAttempts > 0 && errores.length > 0
@@ -39,12 +29,7 @@ export function SelectorNota({
     <fieldset className="grid gap-5" aria-invalid={invalido}>
       <legend className="sr-only">{criterio.nombre}</legend>
       <div className="grid gap-2" aria-hidden>
-        <span className="text-institucional flex items-center gap-2 text-base font-bold">
-          <span className="font-titulo text-tradicion text-2xl">
-            {numero} de {total}
-          </span>
-          · vale {criterio.peso} %
-        </span>
+        <span className="text-tradicion text-base font-bold">Vale {criterio.peso} %</span>
         <span className="font-titulo text-institucional text-[clamp(2rem,4.2vw,3.5rem)] leading-[1.05] text-balance">
           {criterio.nombre}
         </span>
@@ -75,7 +60,7 @@ export function SelectorNota({
                 className="pointer-events-none absolute inset-0 -z-10 size-full"
               >
                 <path d={placa.silueta} fill={marcado ? color.fondo : "#FFFFFF"} />
-                {marcado ? null : <path d={placa.silueta} fill={color.fondo} opacity={0.18} />}
+                {marcado ? null : <path d={placa.silueta} fill={color.fondo} opacity={0.3} />}
                 <path
                   d={placa.silueta}
                   fill="none"

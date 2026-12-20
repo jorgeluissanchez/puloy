@@ -73,6 +73,7 @@ export function NavPrincipal({
     ruta,
     enlaces.map((e) => e.href),
   )
+  if (calificando) return null
   return (
     <div
       data-dock

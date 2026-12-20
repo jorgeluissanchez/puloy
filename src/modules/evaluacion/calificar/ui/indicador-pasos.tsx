@@ -16,7 +16,7 @@ function Banderin({ relleno, actual, className }: { relleno: string | null; actu
   )
 }
 
-/** Guirnalda de banderines: uno por criterio, lleno con el color de su nota; el último lleva a revisar. */
+/** Guirnalda de banderines: uno por criterio, lleno con el color de su nota. */
 export function IndicadorPasos({
   criterios,
   notas,
@@ -29,7 +29,7 @@ export function IndicadorPasos({
   onIr: (paso: number) => void
 }) {
   return (
-    <nav aria-label="Pasos de la calificación" className="overflow-x-auto">
+    <nav aria-label="Pasos de la calificación" className="overflow-x-auto pt-2">
       <ol className="flex min-w-max items-start gap-1 px-1 pt-1">
         {criterios.map((criterio, i) => {
           const nota = notas[criterio.id]
@@ -51,25 +51,12 @@ export function IndicadorPasos({
                   className="absolute top-2 text-sm font-black tabular-nums"
                   style={{ color: conNota ? colorNota(nota).texto : "#0D2436" }}
                 >
-                  {conNota ? nota : i + 1}
+                  {i + 1}
                 </span>
               </button>
             </li>
           )
         })}
-        <li>
-          <button
-            type="button"
-            onClick={() => onIr(criterios.length)}
-            aria-current={paso === criterios.length ? "step" : undefined}
-            className={cn(
-              "font-titulo text-institucional ml-1 min-h-12 cursor-pointer rounded-lg border-[2.5px] border-[#0D2436] px-3 text-base shadow-[2px_2px_0_#0D2436]",
-              paso === criterios.length ? "bg-[#FFC603]" : "bg-white",
-            )}
-          >
-            Ir a revisar
-          </button>
-        </li>
       </ol>
     </nav>
   )
