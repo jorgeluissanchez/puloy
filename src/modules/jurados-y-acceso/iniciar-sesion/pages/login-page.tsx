@@ -44,7 +44,29 @@ export function LoginPage() {
   const ingreso = fase === "ingreso"
 
   return (
-    <main className="pantalla-login relative grid overflow-x-clip bg-white landscape:md:grid-cols-[auto_minmax(0,1fr)]">
+    <main className="pantalla-login relative isolate grid overflow-x-clip bg-white landscape:md:grid-cols-[auto_minmax(0,1fr)]">
+      <svg
+        aria-hidden
+        viewBox="0 0 1000 600"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 -z-10 size-full"
+      >
+        <defs>
+          <filter id="humo-login" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3" />
+          </filter>
+        </defs>
+        <g filter="url(#humo-login)">
+          <path d="M520 -40C640 20 760 10 860 70C960 130 1040 60 1060 -40Z" fill="#ECECEE" />
+          <path d="M330 120C420 60 520 110 540 220C560 330 470 400 390 380C300 360 250 190 330 120Z" fill="#F0F0F2" />
+          <path
+            d="M880 160C980 140 1060 240 1040 360C1020 470 930 470 900 380C870 300 800 180 880 160Z"
+            fill="#ECECEE"
+          />
+          <path d="M760 520C860 450 1000 470 1060 560L1060 660L700 660C690 600 710 555 760 520Z" fill="#FFEFC0" />
+          <path d="M360 480C450 450 520 520 500 600L300 640C280 580 300 500 360 480Z" fill="#F0F0F2" />
+        </g>
+      </svg>
       <picture className="hidden landscape:md:block">
         {/* En vertical el <img> queda oculto y esta fuente vacía evita que el navegador descargue la escena. */}
         <source media="(orientation: portrait), (max-width: 767px)" srcSet={PIXEL_VACIO} />
