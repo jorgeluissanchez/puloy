@@ -5,7 +5,6 @@ import { useQuery } from "@tanstack/react-query"
 
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
-import { CapaAfiche } from "@/shared/components/capa-afiche"
 import { Rotulo } from "@/shared/components/rotulo"
 import { IconoCategoria } from "@/shared/components/icono-categoria"
 import { porcentaje } from "../../shared/model/avance"
@@ -33,7 +32,6 @@ export function PanelResumen({ eventoId }: { eventoId: string }) {
         aria-labelledby="portada"
         className="relative isolate grid gap-5 overflow-hidden rounded-2xl border-2 border-[#102335]/10 bg-white p-5 pb-32 md:p-7 md:pb-7"
       >
-        <CapaAfiche id="perro" className="pointer-events-none absolute right-2 bottom-0 -z-10 w-40 md:w-56" />
         <h2 id="portada" className="font-titulo text-h3 md:text-h2">
           Así va la noche
         </h2>
