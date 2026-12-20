@@ -1,3 +1,5 @@
+import type { SupabaseClient } from "@supabase/supabase-js"
+
 /**
  * Tipos de la base. Escritos a mano a partir de `supabase/migrations/20261215170000_initial_schema.sql`.
  * Cuando haya Supabase local: `pnpm exec supabase gen types typescript --local > este fichero`.
@@ -91,3 +93,6 @@ interface Tabla<Fila> {
   Update: Partial<Fila>
   Relationships: []
 }
+
+/** Cliente tipado de Supabase. Solo existe en el servidor (route handlers de /api y el proxy). */
+export type ClienteSupabase = SupabaseClient<Database>

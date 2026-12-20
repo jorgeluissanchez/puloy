@@ -6,7 +6,7 @@ import { Undo2 } from "lucide-react"
 import { useState, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { mensajeDeError, supabaseNavegador } from "@/platform/supabase"
+import { mensajeDeError } from "@/platform/supabase"
 import { Confirmar } from "@/shared/components/confirmar"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { EncabezadoPagina } from "@/shared/components/encabezado-pagina"
@@ -33,9 +33,8 @@ export function AgrupacionPage({
   grupoId: string
   calificaciones: ReactNode
 }) {
-  const cliente = supabaseNavegador()
-  const ficha = useQuery(fichaAdminQuery(cliente, grupoId))
-  const categorias = useQuery(categoriasQuery(cliente, eventoId))
+  const ficha = useQuery(fichaAdminQuery(grupoId))
+  const categorias = useQuery(categoriasQuery(eventoId))
   const guardar = useGuardarAgrupacion(eventoId)
   const descalificacion = useDescalificacion(grupoId)
   const [dialogo, setDialogo] = useState<"editar" | "descalificar" | "revertir" | null>(null)

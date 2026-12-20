@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { supabaseNavegador } from "@/platform/supabase"
+
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { CapaAfiche } from "@/shared/components/capa-afiche"
@@ -18,7 +18,7 @@ import { IconoCollar, IconoSellos, PlacaCifra } from "../ui/placa-cifra"
 /** Portada del evento: cifras con su historia y el avance de cada jurado. */
 export function PanelResumen({ eventoId }: { eventoId: string }) {
   const [viendo, setViendo] = useState<AvanceJurado | null>(null)
-  const avance = useQuery(avanceJuradosQuery(supabaseNavegador(), eventoId))
+  const avance = useQuery(avanceJuradosQuery(eventoId))
   if (avance.isPending) return <Cargando texto="Contando lo que ha pasado esta noche…" />
   if (avance.isError) return <ErrorDeCarga />
 

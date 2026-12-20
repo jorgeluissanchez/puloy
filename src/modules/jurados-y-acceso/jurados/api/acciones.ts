@@ -1,18 +1,20 @@
-"use server"
+import { api, ErrorDeApi, seg } from "@/platform/api"
+import { mensajeDeError } from "@/platform/supabase"
+import type { ValoresJurado } from "../model/jurado"
+import type { Resultado } from "./cuentas"
 
-import { supabaseServidor } from "@/platform/supabase/servidor"
-import { supabaseServicio } from "@/platform/supabase/servicio"
-import { esquemaJurado, type ValoresJurado } from "../model/jurado"
-import { crearJuradoCon, nuevaContrasenaCon, type Resultado } from "./cuentas"
-
-const clientes = async () => ({ sesion: await supabaseServidor(), servicio: supabaseServicio() })
-
-export async function crearJurado(valores: ValoresJurado): Promise<Resultado> {
-  const validos = esquemaJurado.safeParse(valores)
-  if (!validos.success) return { ok: false, error: "Revisa los nombres y apellidos." }
-  return crearJuradoCon(await clientes(), validos.data)
+async function pedirCuenta(pedir: () => Promise<Resultado>): Promise<Resultado> {
+  try {
+    return await pedir()
+  } catch (error) {
+    if (error instanceof ErrorDeApi && error.code === "datos_invalidos")
+      return { ok: false, error: "Revisa los nombres y apellidos." }
+    return { ok: false, error: mensajeDeError(error) }
+  }
 }
 
-export async function nuevaContrasena(juradoId: string): Promise<Resultado> {
-  return nuevaContrasenaCon(await clientes(), juradoId)
-}
+/** Crea la cuenta del jurado en el servidor (`POST /api/jurados`); la contraseña se muestra una sola vez. */
+export const crearJurado = (valores: ValoresJurado) => pedirCuenta(() => api.post<Resultado>("/api/jurados", valores))
+
+export const nuevaContrasena = (juradoId: string) =>
+  pedirCuenta(() => api.post<Resultado>(`/api/jurados/${seg(juradoId)}/contrasena`))

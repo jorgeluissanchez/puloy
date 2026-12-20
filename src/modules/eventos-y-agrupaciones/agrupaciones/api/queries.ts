@@ -1,8 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
-import type { ClienteSupabase } from "@/platform/supabase"
+import { api, seg } from "@/platform/api"
 import { RAIZ_EVENTOS } from "../../shared/api/keys"
-import { agrupacionFilaSchema, fichaFilaSchema, SELECT_FICHA, SELECT_LISTA } from "./dto"
-import { aAgrupacion, aFicha } from "./mapper"
+import type { aAgrupacion, aFicha } from "./mapper"
 
 export const agrupacionesKeys = {
   lista: (eventoId: string) => [...RAIZ_EVENTOS, "agrupaciones", eventoId] as const,
@@ -10,38 +9,21 @@ export const agrupacionesKeys = {
 }
 
 /** RF-11: por noche y orden de salida. */
-export const agrupacionesQuery = (cliente: ClienteSupabase, eventoId: string) =>
+export const agrupacionesQuery = (eventoId: string) =>
   queryOptions({
     queryKey: agrupacionesKeys.lista(eventoId),
-    queryFn: async () => {
-      const { data, error } = await cliente
-        .from("groups")
-        .select(SELECT_LISTA)
-        .eq("event_id", eventoId)
-        .order("performance_night")
-        .order("performance_order")
-      if (error) throw error
-      return agrupacionFilaSchema.array().parse(data).map(aAgrupacion)
-    },
+    queryFn: () => api.get<ReturnType<typeof aAgrupacion>[]>(`/api/eventos/${seg(eventoId)}/agrupaciones`),
   })
 
-export const fichaAdminQuery = (cliente: ClienteSupabase, grupoId: string) =>
+export const fichaAdminQuery = (grupoId: string) =>
   queryOptions({
     queryKey: agrupacionesKeys.ficha(grupoId),
-    queryFn: async () => {
-      const { data, error } = await cliente.from("groups").select(SELECT_FICHA).eq("id", grupoId).single()
-      if (error) throw error
-      return aFicha(fichaFilaSchema.parse(data))
-    },
+    queryFn: () => api.get<ReturnType<typeof aFicha>>(`/api/agrupaciones/${seg(grupoId)}`),
   })
 
 /** Para leer «2 de 5» en el programa: jurados asignados al evento. */
-export const juradosAsignadosQuery = (cliente: ClienteSupabase, eventoId: string) =>
+export const juradosAsignadosQuery = (eventoId: string) =>
   queryOptions({
     queryKey: [...RAIZ_EVENTOS, "jurados-asignados", eventoId] as const,
-    queryFn: async () => {
-      const { data, error } = await cliente.from("event_jurors").select("juror_id").eq("event_id", eventoId)
-      if (error) throw error
-      return data.length
-    },
+    queryFn: async () => (await api.get<unknown[]>(`/api/eventos/${seg(eventoId)}/jurados`)).length,
   })

@@ -96,12 +96,14 @@ test("sin red no se pierden las notas y se puede reintentar", async ({ page }) =
   await calificarTodo(page, 8)
   await botonEnviar(page).click()
 
-  await page.route("**/rpc/submit_score", (ruta) => ruta.abort("internetdisconnected"))
+  await page.route("**/api/calificar/*/calificaciones", (ruta) =>
+    ruta.request().method() === "POST" ? ruta.abort("internetdisconnected") : ruta.continue(),
+  )
   await page.getByRole("alertdialog").getByRole("button", { name: "Enviar calificación" }).click()
   await expect(page.getByRole("alert").filter({ hasText: "No hay conexión" })).toBeVisible()
   await expect(page.getByLabel("Puntaje")).toContainText("88.89")
 
-  await page.unroute("**/rpc/submit_score")
+  await page.unroute("**/api/calificar/*/calificaciones")
   await page.getByRole("button", { name: "Reintentar" }).click()
   await expect(page.getByRole("heading", { name: "Calificación enviada" })).toBeVisible()
 })

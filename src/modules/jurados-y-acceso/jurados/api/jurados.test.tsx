@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { act, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { supabaseNavegador } from "@/platform/supabase"
+
 import { renderHookConQuery } from "@/test/render"
 import { cerrarSesion, iniciarSesionComo } from "@/test/sesion"
 import { juradosDelEventoQuery, juradosQuery, useAsignarJurado, useQuitarJurado } from "./jurados"
@@ -10,8 +10,8 @@ beforeEach(() => iniciarSesionComo("admin"))
 afterEach(() => cerrarSesion())
 
 const useJuradosDelEvento = () => ({
-  todos: useQuery(juradosQuery(supabaseNavegador())),
-  delEvento: useQuery(juradosDelEventoQuery(supabaseNavegador(), "e-2027")),
+  todos: useQuery(juradosQuery()),
+  delEvento: useQuery(juradosDelEventoQuery("e-2027")),
   asignar: useAsignarJurado("e-2027"),
   quitar: useQuitarJurado("e-2027"),
 })

@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query"
 import { EnlaceContorno } from "@/shared/components/boton-contorno"
 import { CabeceraSticky } from "@/shared/components/cabecera-sticky"
 import { EnlaceSello } from "@/shared/components/boton-sello"
-import { supabaseNavegador } from "@/platform/supabase"
+
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { CapaAfiche } from "@/shared/components/capa-afiche"
 import { SelloEnviado } from "@/shared/components/ilustraciones"
@@ -30,7 +30,7 @@ export function CalificarPage({ eventoId, grupoId }: { eventoId: string; grupoId
 function Calificar({ eventoId, grupoId }: { eventoId: string; grupoId: string }) {
   const ficha = useFichaCalificacion(grupoId)
   const enviar = useEnviarCalificacion(grupoId)
-  const evento = useQuery(eventoParaCalificarQuery(supabaseNavegador(), eventoId))
+  const evento = useQuery(eventoParaCalificarQuery(eventoId))
   const router = useRouter()
   const [pendiente, setPendiente] = useState(false)
   const [avisoSalir, setAvisoSalir] = useState(false)

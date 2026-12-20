@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation"
 import { type CSSProperties, useEffect, useRef, useState } from "react"
-import { supabaseNavegador } from "@/platform/supabase"
 import { iniciarSesion } from "../api/iniciar-sesion"
 import { CapaAfiche, ORBITA, ORBITA_VERTICAL } from "../ui/capas-afiche"
 import { FormLogin } from "../ui/form-login"
@@ -146,7 +145,7 @@ export function LoginPage() {
             </p>
             <FormLogin
               onEntrar={async (credenciales) => {
-                const destino = await iniciarSesion(supabaseNavegador(), credenciales)
+                const destino = await iniciarSesion(credenciales)
                 router.replace(destino)
                 router.refresh()
               }}

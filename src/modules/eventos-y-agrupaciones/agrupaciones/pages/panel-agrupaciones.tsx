@@ -4,7 +4,7 @@ import { IconoCategoria } from "@/shared/components/icono-categoria"
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { mensajeDeError, supabaseNavegador } from "@/platform/supabase"
+import { mensajeDeError } from "@/platform/supabase"
 import { Confirmar } from "@/shared/components/confirmar"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
@@ -26,11 +26,10 @@ import { FormAgrupacion } from "../ui/form-agrupacion"
 import { ListaAgrupacionesAdmin } from "../ui/lista-agrupaciones-admin"
 
 export function PanelAgrupaciones({ eventoId }: { eventoId: string }) {
-  const cliente = supabaseNavegador()
-  const agrupaciones = useQuery(agrupacionesQuery(cliente, eventoId))
-  const categorias = useQuery(categoriasQuery(cliente, eventoId))
-  const evento = useQuery(eventoQuery(cliente, eventoId))
-  const totalJurados = useQuery(juradosAsignadosQuery(cliente, eventoId)).data
+  const agrupaciones = useQuery(agrupacionesQuery(eventoId))
+  const categorias = useQuery(categoriasQuery(eventoId))
+  const evento = useQuery(eventoQuery(eventoId))
+  const totalJurados = useQuery(juradosAsignadosQuery(eventoId)).data
   const guardar = useGuardarAgrupacion(eventoId)
   const borrar = useBorrarAgrupacion()
   const [editando, setEditando] = useState<AgrupacionAdmin | "nueva" | null>(null)

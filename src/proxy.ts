@@ -2,12 +2,13 @@ import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 import { decidirAcceso } from "@/platform/sesion"
 import type { Database, RolPerfil } from "@/platform/supabase"
-import { env } from "@/shared/config/env"
+import { clavePublica, opcionesCookieSesion, urlSupabase } from "@/platform/supabase/config"
 
-/** Refresca la sesión de Supabase y aplica el acceso por rol antes de renderizar. */
+/** Refresca la sesión de Supabase (cookies httpOnly) y aplica el acceso por rol antes de renderizar. `/api` refresca en su enrutador. */
 export async function proxy(request: NextRequest) {
   let respuesta = NextResponse.next({ request })
-  const supabase = createServerClient<Database>(env.supabaseUrl, env.supabaseAnonKey, {
+  const supabase = createServerClient<Database>(urlSupabase(), clavePublica(), {
+    cookieOptions: opcionesCookieSesion,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (porFijar) => {

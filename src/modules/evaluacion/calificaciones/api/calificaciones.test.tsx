@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { act, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { supabaseNavegador } from "@/platform/supabase"
+
 import { renderHookConQuery } from "@/test/render"
 import { cerrarSesion, iniciarSesionComo } from "@/test/sesion"
 import { calificacionesEventoQuery, useAnularCalificacion } from "./calificaciones"
@@ -9,7 +9,7 @@ import { calificacionesEventoQuery, useAnularCalificacion } from "./calificacion
 afterEach(() => cerrarSesion())
 
 const usePanel = () => ({
-  lista: useQuery(calificacionesEventoQuery(supabaseNavegador(), "e-2027")),
+  lista: useQuery(calificacionesEventoQuery("e-2027")),
   anular: useAnularCalificacion(),
 })
 

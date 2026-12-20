@@ -1,8 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { supabaseNavegador } from "@/platform/supabase"
+import { api, seg } from "@/platform/api"
 import { RAIZ_EVENTOS } from "../../shared/api/keys"
 import type { AgrupacionValida } from "../model/agrupacion"
-import { aEscrituraContacto, aEscrituraGrupo } from "./mapper"
 
 function useInvalidar() {
   const queryClient = useQueryClient()
@@ -21,30 +20,11 @@ export function useGuardarAgrupacion(eventoId: string) {
       valores: AgrupacionValida
       conContacto?: boolean
     }) => {
-      const cliente = supabaseNavegador()
-      let grupoId = id
-      if (id) {
-        const { error } = await cliente.from("groups").update(aEscrituraGrupo(valores)).eq("id", id)
-        if (error) throw error
-      } else {
-        const { data, error } = await cliente
-          .from("groups")
-          .insert({ ...aEscrituraGrupo(valores), event_id: eventoId })
-          .select("id")
-          .single()
-        if (error) throw error
-        grupoId = data.id
-      }
-      if (!conContacto) return grupoId
-      const contacto = aEscrituraContacto(grupoId ?? "", valores)
-      const { error } = contacto
-        ? await cliente.from("group_contacts").upsert(contacto, { onConflict: "group_id" })
-        : await cliente
-            .from("group_contacts")
-            .delete()
-            .eq("group_id", grupoId ?? "")
-      if (error) throw error
-      return grupoId
+      const cuerpo = { valores, conContacto }
+      const r = id
+        ? await api.put<{ id: string }>(`/api/agrupaciones/${seg(id)}`, cuerpo)
+        : await api.post<{ id: string }>(`/api/eventos/${seg(eventoId)}/agrupaciones`, cuerpo)
+      return r.id
     },
     onSuccess: invalidar,
   })
@@ -53,25 +33,17 @@ export function useGuardarAgrupacion(eventoId: string) {
 export function useBorrarAgrupacion() {
   const invalidar = useInvalidar()
   return useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabaseNavegador().from("groups").delete().eq("id", id)
-      if (error) throw error
-    },
+    mutationFn: (id: string) => api.delete(`/api/agrupaciones/${seg(id)}`),
     onSuccess: invalidar,
   })
 }
 
-/** Descalificar guarda fecha y motivo juntos (check de la base); revertir los limpia juntos. */
+/** Descalificar guarda fecha y motivo juntos; `null` revierte. */
 export function useDescalificacion(grupoId: string) {
   const invalidar = useInvalidar()
   return useMutation({
-    mutationFn: async (motivo: string | null) => {
-      const cambios = motivo
-        ? { disqualified_at: new Date().toISOString(), disqualification_reason: motivo }
-        : { disqualified_at: null, disqualification_reason: null }
-      const { error } = await supabaseNavegador().from("groups").update(cambios).eq("id", grupoId)
-      if (error) throw error
-    },
+    mutationFn: (motivo: string | null) =>
+      api.put<void>(`/api/agrupaciones/${seg(grupoId)}/descalificacion`, { motivo }),
     onSuccess: invalidar,
   })
 }

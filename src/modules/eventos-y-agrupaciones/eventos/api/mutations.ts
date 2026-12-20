@@ -1,9 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { supabaseNavegador } from "@/platform/supabase"
+import { api, seg } from "@/platform/api"
 import { RAIZ_EVENTOS } from "../../shared/api/keys"
-import type { EventoValido, Interruptor } from "../model/evento"
-import { eventoFilaSchema, SELECT_EVENTO } from "./dto"
-import { aEscritura, aEvento } from "./mapper"
+import type { Evento, EventoValido, Interruptor } from "../model/evento"
 
 function useInvalidarEventos() {
   const queryClient = useQueryClient()
@@ -13,15 +11,7 @@ function useInvalidarEventos() {
 export function useCrearEvento() {
   const invalidar = useInvalidarEventos()
   return useMutation({
-    mutationFn: async (evento: EventoValido) => {
-      const { data, error } = await supabaseNavegador()
-        .from("events")
-        .insert(aEscritura(evento))
-        .select(SELECT_EVENTO)
-        .single()
-      if (error) throw error
-      return aEvento(eventoFilaSchema.parse(data))
-    },
+    mutationFn: (evento: EventoValido) => api.post<Evento>("/api/eventos", evento),
     onSuccess: invalidar,
   })
 }
@@ -29,24 +19,16 @@ export function useCrearEvento() {
 export function useActualizarEvento(id: string) {
   const invalidar = useInvalidarEventos()
   return useMutation({
-    mutationFn: async (evento: EventoValido) => {
-      const { error } = await supabaseNavegador().from("events").update(aEscritura(evento)).eq("id", id)
-      if (error) throw error
-    },
+    mutationFn: (evento: EventoValido) => api.put<void>(`/api/eventos/${seg(id)}`, evento),
     onSuccess: invalidar,
   })
 }
 
-const cambio = (interruptor: Interruptor, valor: boolean) =>
-  interruptor === "calificacion" ? { scoring_enabled: valor } : { ranking_published: valor }
-
 export function useCambiarInterruptor(id: string) {
   const invalidar = useInvalidarEventos()
   return useMutation({
-    mutationFn: async ({ interruptor, valor }: { interruptor: Interruptor; valor: boolean }) => {
-      const { error } = await supabaseNavegador().from("events").update(cambio(interruptor, valor)).eq("id", id)
-      if (error) throw error
-    },
+    mutationFn: (cambio: { interruptor: Interruptor; valor: boolean }) =>
+      api.patch<void>(`/api/eventos/${seg(id)}/interruptores`, cambio),
     onSuccess: invalidar,
   })
 }

@@ -1,7 +1,6 @@
 import { TarjetaReporte } from "../ui/tarjeta-reporte"
 
-const rutaReporte = (eventoId: string, tipo: "resultados" | "ganadores") =>
-  `/admin/eventos/${eventoId}/reportes/${tipo}`
+const rutaReporte = (eventoId: string, tipo: "resultados" | "ganadores") => `/api/eventos/${eventoId}/reportes/${tipo}`
 
 export function PanelReportes({ eventoId }: { eventoId: string }) {
   return (

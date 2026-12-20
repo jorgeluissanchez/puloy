@@ -1,3 +1,6 @@
-import { reiniciarDatos } from "@/platform/backend-simulado"
+import { reiniciarArchivos, reiniciarDatos } from "@/platform/backend-simulado"
 
-export const reiniciarMocks = () => reiniciarDatos()
+export const reiniciarMocks = () => {
+  reiniciarDatos()
+  reiniciarArchivos()
+}

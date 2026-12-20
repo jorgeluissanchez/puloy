@@ -1,8 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
-import type { ClienteSupabase } from "@/platform/supabase"
+import { api, seg } from "@/platform/api"
 import { RAIZ_RESULTADOS } from "../../shared/api/keys"
-import { filaRankingSchema, type ArgumentosRanking } from "./dto"
-import { aRankingPorCategoria } from "./mapper"
+import type { aRankingPorCategoria } from "./mapper"
 
 export const rankingKeys = {
   delEvento: (eventoId: string) => [...RAIZ_RESULTADOS, "ranking", eventoId] as const,
@@ -11,38 +10,31 @@ export const rankingKeys = {
 }
 
 /** Número de salida de cada agrupación (id → orden), para la placa del podio. */
-export const ordenDeSalidaQuery = (cliente: ClienteSupabase, eventoId: string) =>
+export const ordenDeSalidaQuery = (eventoId: string) =>
   queryOptions({
     queryKey: rankingKeys.ordenDeSalida(eventoId),
-    queryFn: async () => {
-      const { data, error } = await cliente.from("groups").select("id,performance_order").eq("event_id", eventoId)
-      if (error) throw error
-      return new Map((data as { id: string; performance_order: number }[]).map((g) => [g.id, g.performance_order]))
-    },
+    queryFn: async () =>
+      new Map(
+        (await api.get<{ id: string; orden: number }[]>(`/api/eventos/${seg(eventoId)}/orden-salida`)).map((g) => [
+          g.id,
+          g.orden,
+        ]),
+      ),
   })
 
 /** Para leer «2 de 5»: cuántos jurados tiene asignados el evento (solo admin). */
-export const juradosDelEventoQuery = (cliente: ClienteSupabase, eventoId: string) =>
+export const juradosDelEventoQuery = (eventoId: string) =>
   queryOptions({
     queryKey: rankingKeys.juradosDelEvento(eventoId),
-    queryFn: async () => {
-      const { data, error } = await cliente.from("event_jurors").select("juror_id").eq("event_id", eventoId)
-      if (error) throw error
-      return data.length
-    },
+    queryFn: async () => (await api.get<unknown[]>(`/api/eventos/${seg(eventoId)}/jurados`)).length,
     staleTime: 0,
   })
 
 /** Se recalcula al abrir: cambia con cada calificación, anulación o descalificación. */
-export const rankingQuery = (cliente: ClienteSupabase, eventoId: string) =>
+export const rankingQuery = (eventoId: string) =>
   queryOptions({
     queryKey: rankingKeys.delEvento(eventoId),
-    queryFn: async () => {
-      const args: ArgumentosRanking = { p_event_id: eventoId }
-      const { data, error } = await cliente.rpc("get_ranking", args)
-      if (error) throw error
-      return aRankingPorCategoria(filaRankingSchema.array().parse(data))
-    },
+    queryFn: () => api.get<ReturnType<typeof aRankingPorCategoria>>(`/api/eventos/${seg(eventoId)}/ranking`),
     staleTime: 0,
     retry: false,
   })

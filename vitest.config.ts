@@ -9,11 +9,14 @@ const raiz = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
   plugins: [react()],
-  resolve: { alias: { "@": path.resolve(raiz, "src") } },
+  resolve: {
+    alias: { "@": path.resolve(raiz, "src"), "server-only": path.resolve(raiz, "src/test/server-only.ts") },
+  },
   test: {
     env: {
       NEXT_PUBLIC_SUPABASE_URL: "http://supabase.test",
       NEXT_PUBLIC_SUPABASE_ANON_KEY: "clave-anon-de-prueba",
+      SUPABASE_SECRET_KEY: "clave-servicio-demo",
     },
     projects: [
       {

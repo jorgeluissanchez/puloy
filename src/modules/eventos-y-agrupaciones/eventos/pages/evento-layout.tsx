@@ -10,7 +10,7 @@ import { useEffect, useRef, useState, ViewTransition, type ReactNode } from "rea
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { CalendarDays, MapPin } from "lucide-react"
-import { supabaseNavegador } from "@/platform/supabase"
+
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { TrazoPildora, TrazoSubrayado } from "@/shared/components/trazos"
@@ -44,7 +44,7 @@ export function EventoLayout({
   const ruta = usePathname()
   const [editando, setEditando] = useState(false)
   const hoy = useHoy()
-  const evento = useQuery(eventoQuery(supabaseNavegador(), eventoId))
+  const evento = useQuery(eventoQuery(eventoId))
   const actualizar = useActualizarEvento(eventoId)
   const { centinela, cabecera, marco, compacta } = useCabeceraCompacta(evento.isSuccess)
 

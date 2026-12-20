@@ -1,10 +1,10 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query"
 import { z } from "zod"
-import { supabaseNavegador, type ClienteSupabase } from "@/platform/supabase"
+import { api, seg } from "@/platform/api"
 import { RAIZ_EVENTOS } from "../../shared/api/keys"
 import type { Categoria, CategoriaValida } from "../model/categoria"
 
-const filaSchema = z.object({
+export const categoriaFilaSchema = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string().nullable(),
@@ -12,7 +12,7 @@ const filaSchema = z.object({
   groups: z.array(z.object({ id: z.string() })),
 })
 
-export const aCategoria = (f: z.infer<typeof filaSchema>): Categoria => ({
+export const aCategoria = (f: z.infer<typeof categoriaFilaSchema>): Categoria => ({
   id: f.id,
   nombre: f.name,
   descripcion: f.description ?? "",
@@ -20,34 +20,27 @@ export const aCategoria = (f: z.infer<typeof filaSchema>): Categoria => ({
   agrupaciones: f.groups.length,
 })
 
-const aEscritura = (c: CategoriaValida) => ({ name: c.nombre, description: c.descripcion || null, sort_order: c.orden })
+export const aEscrituraCategoria = (c: CategoriaValida) => ({
+  name: c.nombre,
+  description: c.descripcion || null,
+  sort_order: c.orden,
+})
 
 export const categoriasKeys = { lista: (eventoId: string) => [...RAIZ_EVENTOS, "categorias", eventoId] as const }
 
-export const categoriasQuery = (cliente: ClienteSupabase, eventoId: string) =>
+export const categoriasQuery = (eventoId: string) =>
   queryOptions({
     queryKey: categoriasKeys.lista(eventoId),
-    queryFn: async () => {
-      const { data, error } = await cliente
-        .from("categories")
-        .select("id,name,description,sort_order,groups(id)")
-        .eq("event_id", eventoId)
-        .order("sort_order")
-      if (error) throw error
-      return filaSchema.array().parse(data).map(aCategoria)
-    },
+    queryFn: () => api.get<Categoria[]>(`/api/eventos/${seg(eventoId)}/categorias`),
   })
 
 export function useGuardarCategoria(eventoId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, valores }: { id?: string; valores: CategoriaValida }) => {
-      const tabla = supabaseNavegador().from("categories")
-      const { error } = id
-        ? await tabla.update(aEscritura(valores)).eq("id", id)
-        : await tabla.insert({ ...aEscritura(valores), event_id: eventoId })
-      if (error) throw error
-    },
+    mutationFn: ({ id, valores }: { id?: string; valores: CategoriaValida }) =>
+      id
+        ? api.put<void>(`/api/categorias/${seg(id)}`, valores)
+        : api.post<void>(`/api/eventos/${seg(eventoId)}/categorias`, valores),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: RAIZ_EVENTOS }),
   })
 }
@@ -55,10 +48,7 @@ export function useGuardarCategoria(eventoId: string) {
 export function useBorrarCategoria() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabaseNavegador().from("categories").delete().eq("id", id)
-      if (error) throw error
-    },
+    mutationFn: (id: string) => api.delete(`/api/categorias/${seg(id)}`),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: RAIZ_EVENTOS }),
   })
 }

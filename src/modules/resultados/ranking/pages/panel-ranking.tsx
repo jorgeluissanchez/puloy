@@ -1,7 +1,7 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import { supabaseNavegador } from "@/platform/supabase"
+
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { EstadoVacio } from "@/shared/components/estado-vacio"
 import { juradosDelEventoQuery, ordenDeSalidaQuery, rankingQuery } from "../api/ranking"
@@ -9,9 +9,9 @@ import { PodioCategoria } from "../ui/podio-categoria"
 
 /** Pestaña Ranking del admin: siempre visible, publicado o no. */
 export function PanelRanking({ eventoId }: { eventoId: string }) {
-  const ranking = useQuery(rankingQuery(supabaseNavegador(), eventoId))
-  const ordenes = useQuery(ordenDeSalidaQuery(supabaseNavegador(), eventoId)).data
-  const totalJurados = useQuery(juradosDelEventoQuery(supabaseNavegador(), eventoId)).data
+  const ranking = useQuery(rankingQuery(eventoId))
+  const ordenes = useQuery(ordenDeSalidaQuery(eventoId)).data
+  const totalJurados = useQuery(juradosDelEventoQuery(eventoId)).data
   if (ranking.isPending) return <Cargando />
   if (ranking.isError) return <ErrorDeCarga />
   if (ranking.data.length === 0)

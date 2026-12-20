@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { mensajeDeError, supabaseNavegador } from "@/platform/supabase"
+import { mensajeDeError } from "@/platform/supabase"
 import { Confirmar } from "@/shared/components/confirmar"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { Alert, AlertDescription } from "@/shared/ui/alert"
@@ -21,9 +21,9 @@ import { AsignarJurado } from "../ui/asignar-jurado"
 import { GafeteJurado } from "../ui/gafete-jurado"
 
 export function PanelJuradosEvento({ eventoId }: { eventoId: string }) {
-  const todos = useQuery(juradosQuery(supabaseNavegador()))
-  const asignados = useQuery(juradosDelEventoQuery(supabaseNavegador(), eventoId))
-  const avance = useQuery(avanceJuradosQuery(supabaseNavegador(), eventoId))
+  const todos = useQuery(juradosQuery())
+  const asignados = useQuery(juradosDelEventoQuery(eventoId))
+  const avance = useQuery(avanceJuradosQuery(eventoId))
   const asignar = useAsignarJurado(eventoId)
   const quitar = useQuitarJurado(eventoId)
   const [porQuitar, setPorQuitar] = useState<Jurado | null>(null)

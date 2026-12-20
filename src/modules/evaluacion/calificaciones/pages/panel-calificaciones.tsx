@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { mensajeDeError, supabaseNavegador } from "@/platform/supabase"
+import { mensajeDeError } from "@/platform/supabase"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { calificacionesEventoQuery, useAnularCalificacion } from "../api/calificaciones"
@@ -22,7 +22,7 @@ import { LineaCalificacion } from "../ui/linea-calificacion"
 
 /** Con `grupoId` muestra solo esa agrupación (ficha); sin él, todo el evento (pestaña). */
 export function PanelCalificaciones({ eventoId, grupoId }: { eventoId: string; grupoId?: string }) {
-  const consulta = useQuery(calificacionesEventoQuery(supabaseNavegador(), eventoId))
+  const consulta = useQuery(calificacionesEventoQuery(eventoId))
   const anular = useAnularCalificacion()
   const [filtro, setFiltro] = useState<Filtro>(FILTRO_INICIAL)
   const [porAnular, setPorAnular] = useState<CalificacionAdmin | null>(null)

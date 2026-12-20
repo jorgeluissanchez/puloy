@@ -21,7 +21,7 @@ Los datos (evento, 5 categorías, 20 agrupaciones en las dos noches, 5 jurados, 
 
 ## Con Supabase real
 
-1. Copia `.env.example` a `.env.local` y pon `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` (solo servidor), con `NEXT_PUBLIC_DEMO=false`.
+1. Copia `.env.example` a `.env.local` y pon `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` y `SUPABASE_SECRET_KEY` (todas solo de servidor; se aceptan los nombres anteriores `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`), con `NEXT_PUBLIC_DEMO=false`. El navegador solo llama a `/api` (ver `docs/arquitectura-api.md`).
 2. Aplica `supabase/migrations/` (`pnpm exec supabase db push`, o `supabase start` + `supabase db reset` en local con Docker).
 3. Pruebas de la base: `pnpm exec supabase test db` (pgTAP).
 

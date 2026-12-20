@@ -400,3 +400,17 @@ grant execute on function public.submit_score(uuid, jsonb, boolean, text) to aut
 grant execute on function public.annul_score(uuid, text) to authenticated;
 grant execute on function public.get_ranking(uuid) to authenticated;
 grant execute on function public.get_report_data(uuid) to authenticated;
+
+-- ───────────── Storage ─────────────
+-- Bucket privado: el navegador no lo lee directo; /api/archivos sube (admin) y emite URLs firmadas de 5 minutos.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('archivos', 'archivos', false, 10485760, array['image/png', 'image/jpeg', 'image/webp', 'application/pdf'])
+on conflict (id) do nothing;
+
+create policy archivos_select on storage.objects for select to authenticated using (bucket_id = 'archivos');
+create policy archivos_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'archivos' and public.is_admin());
+create policy archivos_update on storage.objects for update to authenticated
+  using (bucket_id = 'archivos' and public.is_admin()) with check (bucket_id = 'archivos' and public.is_admin());
+create policy archivos_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'archivos' and public.is_admin());

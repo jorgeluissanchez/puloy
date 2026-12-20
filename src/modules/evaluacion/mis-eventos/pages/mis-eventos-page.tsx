@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { Trophy } from "lucide-react"
-import { supabaseNavegador } from "@/platform/supabase"
+
 import { EnlaceContorno } from "@/shared/components/boton-contorno"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { EstadoVacio } from "@/shared/components/estado-vacio"
@@ -22,7 +22,7 @@ import { TarjetaEvento } from "../ui/tarjeta-evento"
 
 /** Inicio del jurado: el collar con la siguiente agrupación y, debajo, todas las placas del evento. */
 export function MisEventosPage() {
-  const eventos = useQuery(misEventosQuery(supabaseNavegador()))
+  const eventos = useQuery(misEventosQuery())
   const pedido = useSearchParams()?.get("evento")
   if (eventos.isPending) return <Cargando />
   if (eventos.isError) return <ErrorDeCarga />
@@ -68,7 +68,7 @@ export function MisEventosPage() {
 
 function AgrupacionesDelEvento({ eventoId }: { eventoId: string }) {
   const [vista, setVista] = useState<"noche" | "categoria">("noche")
-  const evento = useQuery(eventoParaCalificarQuery(supabaseNavegador(), eventoId))
+  const evento = useQuery(eventoParaCalificarQuery(eventoId))
   if (!evento.data) return null
   const secciones =
     vista === "noche"

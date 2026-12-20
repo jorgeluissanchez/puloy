@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { act, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { supabaseNavegador } from "@/platform/supabase"
+
 import { renderHookConQuery } from "@/test/render"
 import { cerrarSesion, iniciarSesionComo } from "@/test/sesion"
 import { useBorrarAgrupacion, useDescalificacion, useGuardarAgrupacion } from "./mutations"
@@ -23,7 +23,7 @@ const nueva = {
 
 describe("agrupaciones (admin)", () => {
   it("lista por noche y orden con su número de calificaciones", async () => {
-    const { result } = renderHookConQuery(() => useQuery(agrupacionesQuery(supabaseNavegador(), "e-2027")))
+    const { result } = renderHookConQuery(() => useQuery(agrupacionesQuery("e-2027")))
     await waitFor(() => expect(result.current.data).toHaveLength(20))
     expect(result.current.data?.[0]).toMatchObject({ nombre: "Orquesta Brisa del Magdalena", calificaciones: 2 })
     expect(result.current.data?.at(-1)?.noche).toBe("2027-02-06")
@@ -32,7 +32,7 @@ describe("agrupaciones (admin)", () => {
   it("crea con representante y lo muestra en la ficha", async () => {
     const { result } = renderHookConQuery(() => useGuardarAgrupacion("e-2027"))
     const id = await result.current.mutateAsync({ valores: nueva })
-    const ficha = renderHookConQuery(() => useQuery(fichaAdminQuery(supabaseNavegador(), id ?? "")))
+    const ficha = renderHookConQuery(() => useQuery(fichaAdminQuery(id ?? "")))
     await waitFor(() => expect(ficha.result.current.data?.representante?.correo).toBe("rep@ejemplo.test"))
   })
 
@@ -62,7 +62,7 @@ describe("agrupaciones (admin)", () => {
 
   it("descalifica con motivo y revierte", async () => {
     const { result } = renderHookConQuery(() => ({
-      ficha: useQuery(fichaAdminQuery(supabaseNavegador(), "g-05")),
+      ficha: useQuery(fichaAdminQuery("g-05")),
       descalificar: useDescalificacion("g-05"),
     }))
     await act(() => result.current.descalificar.mutateAsync("Excedió el tiempo"))

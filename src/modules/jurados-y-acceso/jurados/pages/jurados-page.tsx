@@ -4,7 +4,7 @@ import { Search } from "lucide-react"
 import { useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { mensajeDeError, supabaseNavegador } from "@/platform/supabase"
+import { mensajeDeError } from "@/platform/supabase"
 import { Confirmar } from "@/shared/components/confirmar"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { EncabezadoPagina } from "@/shared/components/encabezado-pagina"
@@ -28,9 +28,8 @@ const UMBRAL_BUSQUEDA = 6
 
 export function JuradosPage() {
   const queryClient = useQueryClient()
-  const cliente = supabaseNavegador()
-  const fichas = useQuery(fichasJuradosQuery(cliente))
-  const eventos = useQuery(eventosQuery(cliente))
+  const fichas = useQuery(fichasJuradosQuery())
+  const eventos = useQuery(eventosQuery())
   const asignar = useAsignarAEvento()
   const [creando, setCreando] = useState(false)
   const [busqueda, setBusqueda] = useState("")

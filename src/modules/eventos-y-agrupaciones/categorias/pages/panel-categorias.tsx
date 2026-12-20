@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { mensajeDeError, supabaseNavegador } from "@/platform/supabase"
+import { mensajeDeError } from "@/platform/supabase"
 import { Confirmar } from "@/shared/components/confirmar"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
@@ -15,7 +15,7 @@ import { TarjetasCategorias } from "../ui/tarjetas-categorias"
 const conOrden = (x: Categoria, orden: number) => ({ nombre: x.nombre, descripcion: x.descripcion, orden })
 
 export function PanelCategorias({ eventoId }: { eventoId: string }) {
-  const categorias = useQuery(categoriasQuery(supabaseNavegador(), eventoId))
+  const categorias = useQuery(categoriasQuery(eventoId))
   const guardar = useGuardarCategoria(eventoId)
   const borrar = useBorrarCategoria()
   const [editando, setEditando] = useState<Categoria | "nueva" | null>(null)

@@ -1,6 +1,6 @@
 "use client"
 
-import { supabaseNavegador } from "../supabase/navegador"
+import { api } from "../api/cliente"
 
 /** «Salir» del dock: puerta dibujada en rojo vivo, separada de la navegación. */
 export function BotonCerrarSesion() {
@@ -10,7 +10,7 @@ export function BotonCerrarSesion() {
       aria-label="Salir"
       className="inline-flex min-h-12 min-w-12 flex-col items-center justify-center gap-0.5 rounded-2xl px-3 text-xs font-bold text-[#0D2436] hover:bg-[#FE0405]/10 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#0D2436] focus-visible:outline-dashed sm:flex-row sm:gap-2 sm:text-[0.9375rem]"
       onClick={async () => {
-        await supabaseNavegador().auth.signOut()
+        await api.post("/api/auth/logout").catch(() => undefined)
         // Recarga completa: no queda en memoria nada de la sesión anterior (caché, formularios, rutas).
         window.location.assign("/login")
       }}

@@ -1,17 +1,15 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import { supabaseNavegador } from "@/platform/supabase"
 import { estadoDeAgrupacion } from "../../shared/model/estado"
 import { calificacionesQuery, criteriosQuery, fichaQuery } from "../api/queries"
 import { puedeCalificar } from "../model/calificacion"
 
 /** Orquesta las tres lecturas y deriva estado y permiso con el model. */
 export function useFichaCalificacion(grupoId: string) {
-  const cliente = supabaseNavegador()
-  const criterios = useQuery(criteriosQuery(cliente))
-  const ficha = useQuery(fichaQuery(cliente, grupoId))
-  const calificaciones = useQuery(calificacionesQuery(cliente, grupoId))
+  const criterios = useQuery(criteriosQuery())
+  const ficha = useQuery(fichaQuery(grupoId))
+  const calificaciones = useQuery(calificacionesQuery(grupoId))
 
   if (criterios.isError || ficha.isError || calificaciones.isError) return { estado: "error" as const }
   if (!criterios.data || !ficha.data || !calificaciones.data) return { estado: "cargando" as const }

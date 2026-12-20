@@ -1,48 +1,31 @@
 import { queryOptions } from "@tanstack/react-query"
-import type { ClienteSupabase } from "@/platform/supabase"
-import {
-  calificacionFilaSchema,
-  criterioFilaSchema,
-  fichaFilaSchema,
-  SELECT_CALIFICACION,
-  SELECT_CRITERIO,
-  SELECT_FICHA,
-} from "./dto"
+import { api, seg } from "@/platform/api"
+import type { FichaAgrupacion } from "../model/ficha"
+import type { Criterio } from "../model/puntaje"
+import { calificacionFilaSchema } from "./dto"
 import { calificarKeys } from "./keys"
-import { aCalificacion, aCriterio, aFicha } from "./mapper"
+import { aCalificacion } from "./mapper"
 
-export const criteriosQuery = (cliente: ClienteSupabase) =>
+export const criteriosQuery = () =>
   queryOptions({
     queryKey: calificarKeys.criterios(),
     staleTime: Number.POSITIVE_INFINITY,
-    queryFn: async () => {
-      const { data, error } = await cliente.from("criteria").select(SELECT_CRITERIO).order("sort_order")
-      if (error) throw error
-      return criterioFilaSchema.array().parse(data).map(aCriterio)
-    },
+    queryFn: () => api.get<Criterio[]>("/api/criterios"),
   })
 
-export const fichaQuery = (cliente: ClienteSupabase, grupoId: string) =>
+export const fichaQuery = (grupoId: string) =>
   queryOptions({
     queryKey: calificarKeys.ficha(grupoId),
-    queryFn: async () => {
-      const { data, error } = await cliente.from("groups").select(SELECT_FICHA).eq("id", grupoId).single()
-      if (error) throw error
-      return aFicha(fichaFilaSchema.parse(data))
-    },
+    queryFn: () => api.get<FichaAgrupacion>(`/api/calificar/${seg(grupoId)}`),
   })
 
-/** RLS: el jurado solo ve las suyas. */
-export const calificacionesQuery = (cliente: ClienteSupabase, grupoId: string) =>
+/** El jurado solo ve las suyas. */
+export const calificacionesQuery = (grupoId: string) =>
   queryOptions({
     queryKey: calificarKeys.calificaciones(grupoId),
-    queryFn: async () => {
-      const { data, error } = await cliente
-        .from("scores")
-        .select(SELECT_CALIFICACION)
-        .eq("group_id", grupoId)
-        .order("submitted_at", { ascending: false })
-      if (error) throw error
-      return calificacionFilaSchema.array().parse(data).map(aCalificacion)
-    },
+    queryFn: async () =>
+      calificacionFilaSchema
+        .array()
+        .parse(await api.get<unknown>(`/api/calificar/${seg(grupoId)}/calificaciones`))
+        .map(aCalificacion),
   })

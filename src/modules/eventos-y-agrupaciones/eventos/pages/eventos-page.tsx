@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { supabaseNavegador } from "@/platform/supabase"
+
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { BotonSello } from "@/shared/components/boton-sello"
 import { EncabezadoPagina } from "@/shared/components/encabezado-pagina"
@@ -18,7 +18,7 @@ import { ListaEventos } from "../ui/lista-eventos"
 export function EventosPage() {
   const router = useRouter()
   const [creando, setCreando] = useState(false)
-  const eventos = useQuery(eventosQuery(supabaseNavegador()))
+  const eventos = useQuery(eventosQuery())
   const crear = useCrearEvento()
   const abiertos = eventos.data?.filter((e) => e.calificacionHabilitada).length ?? 0
 

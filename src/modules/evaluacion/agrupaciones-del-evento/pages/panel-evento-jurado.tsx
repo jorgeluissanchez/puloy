@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { supabaseNavegador } from "@/platform/supabase"
+
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { SelloEnviado } from "@/shared/components/ilustraciones"
 import { formatearNoche } from "@/shared/lib/fechas"
@@ -23,7 +23,7 @@ export function PanelEventoJurado({
   detalle?: ReactNode
   acciones?: ReactNode
 }) {
-  const evento = useQuery(eventoParaCalificarQuery(supabaseNavegador(), eventoId))
+  const evento = useQuery(eventoParaCalificarQuery(eventoId))
   if (evento.isPending) return <Cargando />
   if (evento.isError) return <ErrorDeCarga />
   const e = evento.data

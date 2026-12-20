@@ -1,4 +1,4 @@
-export { supabaseNavegador, type ClienteSupabase } from "./navegador"
+/** Parte de `platform/supabase` que puede importar el navegador: errores y tipos. Los clientes viven en `servidor.ts`. */
 export {
   mensajeDeError,
   mensajesPorCodigo,
@@ -8,4 +8,4 @@ export {
   type CodigoError,
   type TipoDeError,
 } from "./errores"
-export type { Database, RolPerfil } from "./database.types"
+export type { ClienteSupabase, Database, RolPerfil } from "./database.types"

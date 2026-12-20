@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { rutasEvaluacion } from "@/modules/evaluacion"
-import { mensajeDeError, supabaseNavegador } from "@/platform/supabase"
+import { mensajeDeError } from "@/platform/supabase"
 import { CabeceraSticky } from "@/shared/components/cabecera-sticky"
 import { Cargando } from "@/shared/components/estado-carga"
 import { EstadoVacio } from "@/shared/components/estado-vacio"
@@ -10,8 +10,8 @@ import { ordenDeSalidaQuery, rankingQuery } from "../api/ranking"
 import { PodioCategoria } from "../ui/podio-categoria"
 
 export function RankingJuradoPage({ eventoId }: { eventoId: string }) {
-  const ranking = useQuery(rankingQuery(supabaseNavegador(), eventoId))
-  const ordenes = useQuery(ordenDeSalidaQuery(supabaseNavegador(), eventoId)).data
+  const ranking = useQuery(rankingQuery(eventoId))
+  const ordenes = useQuery(ordenDeSalidaQuery(eventoId)).data
   return (
     <div className="grid gap-6">
       <CabeceraSticky

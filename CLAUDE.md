@@ -25,7 +25,8 @@ pnpm px new rpc <modulo> <caso> <fn>  # réplica de una función SQL en el simul
 ```
 src/app/        rutas de Next (finas: solo importan el index.ts de un módulo) y _composicion/ (proveedores, marco, handlers)
 src/modules/<módulo>/<caso-de-uso>/{model,api,ui,hooks,pages,mocks}   ← lo que grita el negocio
-src/platform/   supabase (clientes, tipos, errores), sesion (acceso por rol), backend-simulado (Auth + PostgREST en MSW)
+src/platform/   api (BFF: enrutador de /api + cliente fetch), supabase (clientes de servidor, tipos, errores), archivos (Storage),
+                sesion (acceso por rol), backend-simulado (Auth + PostgREST + Storage en MSW)
 src/shared/     ui (shadcn, intocable), components, forms (el único patrón), lib, marca, config
 ```
 
@@ -34,7 +35,10 @@ Módulos: `eventos-y-agrupaciones`, `jurados-y-acceso`, `evaluacion`, `resultado
 - Entre módulos y desde `app/`: **solo por `index.ts`** (o `servidor.ts`, la entrada `server-only` para Route Handlers, p. ej. los PDF de `resultados`). `model/` es puro. `ui/` no llama a `api/queries|mutations`.
 - Los DTO (`api/dto.ts`, filas UPPER/snake de PostgREST) no salen de `api/` ni `mocks/`. Mapper con test.
 - Query keys **solo** desde `api/keys.ts` del caso; invalidar por la raíz del módulo (`RAIZ_…`).
-- La clave de servicio solo en Server Actions (`platform/supabase/servicio.ts`, `server-only`).
+- **El navegador nunca habla con Supabase**: los hooks llaman a `/api/...` con `api` de `@/platform/api`; los endpoints viven
+  en `<caso>/api/servidor.ts` (exportados por el `servidor.ts` del módulo) y usan el cliente con la sesión del usuario (RLS).
+  Mapa de endpoints y decisiones: `docs/arquitectura-api.md`.
+- La clave secreta solo en el servidor (`platform/supabase/servicio.ts`, `server-only`), solo para cuentas de Auth.
 - Ficheros ≤ 300 líneas (`pnpm tamano`). Una página compone; no calcula.
 
 ## TDD obligatorio (regla `.claude/rules/tdd.md`)

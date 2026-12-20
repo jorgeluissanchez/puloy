@@ -2,13 +2,13 @@ import { useQuery } from "@tanstack/react-query"
 import { waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 import { datos } from "@/platform/backend-simulado"
-import { supabaseNavegador } from "@/platform/supabase"
+
 import { renderHookConQuery } from "@/test/render"
 import { cerrarSesion, iniciarSesionComo } from "@/test/sesion"
 import { rankingQuery } from "./ranking"
 
 afterEach(() => cerrarSesion())
-const useRanking = () => useQuery(rankingQuery(supabaseNavegador(), "e-2027"))
+const useRanking = () => useQuery(rankingQuery("e-2027"))
 
 describe("ranking", () => {
   it("el admin ve las 5 categorías con el número de jurados", async () => {

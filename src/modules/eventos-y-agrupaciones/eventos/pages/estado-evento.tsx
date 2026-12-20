@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { mensajeDeError, supabaseNavegador } from "@/platform/supabase"
+import { mensajeDeError } from "@/platform/supabase"
 import { useCambiarInterruptor } from "../api/mutations"
 import { eventoQuery } from "../api/queries"
 import { InterruptoresEvento } from "../ui/interruptores-evento"
@@ -14,7 +14,7 @@ const avisos = {
 
 /** Las dos llaves del evento: abrir la calificación y publicar el ranking. */
 export function EstadoEvento({ eventoId }: { eventoId: string }) {
-  const evento = useQuery(eventoQuery(supabaseNavegador(), eventoId))
+  const evento = useQuery(eventoQuery(eventoId))
   const interruptor = useCambiarInterruptor(eventoId)
   if (!evento.data) return null
   return (
