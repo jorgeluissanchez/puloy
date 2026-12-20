@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
-
-const PLACA = "M5 10 Q30 3 55 6 T96 8 Q99 50 95 90 Q60 97 30 94 T4 92 Q1 50 5 10 Z"
+import { MarcoTinta } from "@/shared/components/marco-tinta"
 
 /** Cifra en display dentro de una placa dibujada, con su micro-ícono. */
 export function PlacaCifra({
@@ -15,21 +14,20 @@ export function PlacaCifra({
   texto: string
 }) {
   return (
-    <div className="text-institucional relative isolate grid content-start gap-1 p-4">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 -z-10 size-full">
-        <path d={PLACA} fill="#FFFFFF" stroke="#0D2436" strokeWidth={1.8} vectorEffect="non-scaling-stroke" />
-      </svg>
+    <MarcoTinta
+      semilla={`cifra-${texto}`}
+      altoEstimado={140}
+      className="text-institucional grid h-full min-w-0 content-start gap-1"
+    >
       <span aria-hidden className="text-tradicion">
         {icono}
       </span>
-      <span className="font-titulo text-4xl leading-none tabular-nums">
+      <span className="font-titulo text-5xl leading-none tabular-nums">
         {valor}
-        {de !== undefined ? (
-          <span className="text-muted-foreground font-sans text-lg font-semibold"> de {de}</span>
-        ) : null}
+        {de !== undefined ? <span className="font-sans text-lg font-semibold"> de {de}</span> : null}
       </span>
-      <span className="text-muted-foreground text-sm">{texto}</span>
-    </div>
+      <span className="text-base leading-snug font-semibold text-balance [overflow-wrap:anywhere]">{texto}</span>
+    </MarcoTinta>
   )
 }
 

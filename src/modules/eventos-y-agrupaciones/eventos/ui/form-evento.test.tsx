@@ -27,13 +27,16 @@ describe("FormEvento", () => {
     await u.type(screen.getByLabelText("Lugar"), "Barranquilla")
     await u.click(screen.getByRole("button", { name: "Crear evento" }))
     await waitFor(() =>
-      expect(onGuardar).toHaveBeenCalledWith({
-        nombre: "Noche",
-        inicio: "2027-02-05",
-        fin: "2027-02-06",
-        lugar: "Barranquilla",
-        descripcion: "",
-      }),
+      expect(onGuardar).toHaveBeenCalledWith(
+        {
+          nombre: "Noche",
+          inicio: "2027-02-05",
+          fin: "2027-02-06",
+          lugar: "Barranquilla",
+          descripcion: "",
+        },
+        null,
+      ),
     )
   })
 

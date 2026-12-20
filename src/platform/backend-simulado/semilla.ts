@@ -146,6 +146,7 @@ export function crearSemilla(): Datos {
         ends_on: "2027-02-06",
         venue: "Estadio Romelio Martínez, Barranquilla",
         description: "Concurso de orquestas del Carnaval de Barranquilla 2027.",
+        image_path: null,
         scoring_enabled: true,
         ranking_published: false,
         created_at: T0,

@@ -4,14 +4,13 @@ import { useState, type ReactNode } from "react"
 import { SelectTinta } from "./select-tinta"
 import { useStore } from "@tanstack/react-form"
 import { useHayCambios } from "./hay-cambios"
-import { createPortal } from "react-dom"
 import { BotonSello } from "@/shared/components/boton-sello"
 import { BotonContorno } from "@/shared/components/boton-contorno"
 import { cn } from "@/shared/lib/utils"
 import { CampoRotulado } from "./campo-rotulado"
 import { useFormContext } from "./contextos"
 import { useModal } from "@/shared/components/modal-contexto"
-import { TrazoSubrayado } from "@/shared/components/trazos"
+import { CLASE_BOTON_PIE, PieModal } from "@/shared/components/pie-modal"
 
 import { CLASE_CONTROL, Rotulado, useEstadoCampo, type PropsCampo } from "./rotulado"
 
@@ -191,25 +190,23 @@ export function BotonGuardar({
   return (
     <>
       <button type="submit" tabIndex={-1} aria-hidden className="sr-only" />
-      {modal.pie
-        ? createPortal(
-            <div className="grid grid-cols-2 gap-3 bg-white px-(--modal-px) pb-(--modal-px)">
-              <TrazoSubrayado className="col-span-2 h-2.5 text-[#0D2436]" />
-              <BotonContorno onClick={modal.onCerrar} className="w-full">
-                Cancelar
-              </BotonContorno>
-              <BotonSello
-                type="button"
-                className="w-full"
-                onClick={() => void formulario.handleSubmit().catch(() => undefined)}
-                {...props}
-              >
-                {texto}
-              </BotonSello>
-            </div>,
-            modal.pie,
-          )
-        : null}
+      <PieModal
+        secundario={
+          <BotonContorno onClick={modal.onCerrar} className={CLASE_BOTON_PIE}>
+            Cancelar
+          </BotonContorno>
+        }
+        principal={
+          <BotonSello
+            type="button"
+            className={CLASE_BOTON_PIE}
+            onClick={() => void formulario.handleSubmit().catch(() => undefined)}
+            {...props}
+          >
+            {texto}
+          </BotonSello>
+        }
+      />
     </>
   )
 }

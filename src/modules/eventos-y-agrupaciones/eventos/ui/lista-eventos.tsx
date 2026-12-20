@@ -27,6 +27,7 @@ export function ListaEventos({ eventos, onCrear }: { eventos: readonly Evento[];
             abierta={evento.calificacionHabilitada}
             destacada={eventos.length === 1}
             lugar={evento.lugar}
+            imagen={evento.imagenUrl ? { src: evento.imagenUrl, alt: `Imagen de ${evento.nombre}` } : undefined}
             variante={i}
             alta={evento.calificacionHabilitada || evento.id === proximo?.id}
             accion={

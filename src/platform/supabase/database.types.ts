@@ -19,6 +19,7 @@ export interface Database {
         ends_on: string
         venue: string
         description: string | null
+        image_path: string | null
         scoring_enabled: boolean
         ranking_published: boolean
         created_at: Marca

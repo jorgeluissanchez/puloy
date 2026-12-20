@@ -6,6 +6,7 @@ export interface EventoDelJurado {
   inicio: string
   fin: string
   lugar: string
+  imagenUrl: string | null
   calificacionHabilitada: boolean
   rankingPublicado: boolean
   avance: Avance

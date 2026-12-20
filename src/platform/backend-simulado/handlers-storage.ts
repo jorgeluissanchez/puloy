@@ -33,6 +33,17 @@ export const handlersStorage = [
     const actor = actorDe(request, datos())
     if (actor.tipo === "anonimo") return rechazo(400, "Invalid JWT")
     const { bucket, ruta } = ubicar(request.url, true)
+    // createSignedUrls: `/object/sign/<bucket>` con `{ paths }` → una firma por ruta.
+    if (!ruta && BUCKETS.has(bucket)) {
+      const { paths = [] } = (await request.json()) as { paths?: string[] }
+      return HttpResponse.json(
+        paths.map((path) =>
+          objetos().has(`${bucket}/${path}`)
+            ? { path, error: null, signedURL: `/object/sign/${bucket}/${path}?token=firma-demo` }
+            : { path, error: "Object not found", signedURL: null },
+        ),
+      )
+    }
     if (!BUCKETS.has(bucket) || !objetos().has(`${bucket}/${ruta}`))
       return HttpResponse.json({ statusCode: "404", error: "not_found", message: "Object not found" }, { status: 404 })
     return HttpResponse.json({ signedURL: `/object/sign/${bucket}/${ruta}?token=firma-demo` })

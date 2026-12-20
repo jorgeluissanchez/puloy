@@ -13,6 +13,7 @@ function completar(tabla: NombreTabla, fila: Generica): Generica {
       scoring_enabled: false,
       ranking_published: false,
       description: null,
+      image_path: null,
       created_at: ahora(),
       updated_at: ahora(),
       ...fila,

@@ -15,6 +15,14 @@ const muchos = (destino: NombreTabla, remota: string, local = "id"): Relacion =>
   tipo: "muchos",
 })
 
+/** Pares con dos FK entre sí: PostgREST exige la pista `tabla!fk(...)` o responde PGRST201. */
+export const RELACIONES_AMBIGUAS = new Set([
+  "groups→categories",
+  "categories→groups",
+  "scores→profiles",
+  "profiles→scores",
+])
+
 /** Claves foráneas del esquema, como las ve PostgREST para los embebidos. */
 export const relaciones: Partial<Record<NombreTabla, Partial<Record<NombreTabla, Relacion>>>> = {
   events: {

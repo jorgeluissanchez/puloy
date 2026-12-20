@@ -7,7 +7,7 @@ export const rutasCategorias: RutaApi[] = [
     await requerir()
     const { data, error } = await supabase
       .from("categories")
-      .select("id,name,description,sort_order,groups(id)")
+      .select("id,name,description,sort_order,groups!groups_category_id_fkey(id)")
       .eq("event_id", param("id"))
       .order("sort_order")
     if (error) throw error

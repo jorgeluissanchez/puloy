@@ -5,7 +5,8 @@ import { aplicarFiltros, aplicarOrden } from "./filtros"
 import { proyectar } from "./proyeccion"
 import { clavePrimaria, enCascada, validarActualizacion, validarBorrado, validarInsercion } from "./restricciones"
 import { puedeEscribir, puedeLeer } from "./rls"
-import { parsearSelect } from "./select"
+import { parsearSelect, type NodoSelect } from "./select"
+import { RELACIONES_AMBIGUAS } from "./relaciones"
 import { actorDe } from "./sesion"
 import type { Actor, Datos, NombreTabla } from "./tipos"
 
@@ -18,9 +19,25 @@ function visibles(tabla: NombreTabla, actor: Actor, d: Datos, parametros: URLSea
   return aplicarFiltros(filas, parametros)
 }
 
+function embebidoAmbiguo(tabla: string, nodos: NodoSelect[]): string | null {
+  for (const nodo of nodos) {
+    if (nodo.tipo !== "embebido") continue
+    if (!nodo.pista && RELACIONES_AMBIGUAS.has(`${tabla}→${nodo.tabla}`)) return `${tabla}' and '${nodo.tabla}`
+    const interno = embebidoAmbiguo(nodo.tabla, nodo.hijos)
+    if (interno) return interno
+  }
+  return null
+}
+
 function responder(request: Request, tabla: NombreTabla, filas: Fila[], actor: Actor, d: Datos, estado = 200) {
   const parametros = new URL(request.url).searchParams
   const nodos = parsearSelect(parametros.get("select"))
+  const ambiguo = embebidoAmbiguo(tabla, nodos)
+  if (ambiguo)
+    return HttpResponse.json(
+      { code: "PGRST201", message: `Could not embed because more than one relationship was found for '${ambiguo}'` },
+      { status: 300 },
+    )
   const proyectadas = filas.map((f) => proyectar(tabla, f, nodos, actor, d))
   if ((request.headers.get("accept") ?? "").includes("vnd.pgrst.object")) {
     if (proyectadas.length !== 1) {

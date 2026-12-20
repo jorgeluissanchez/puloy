@@ -71,6 +71,7 @@ for (const [ancho, alto] of [
 
 for (const [ancho, alto] of [
   [1366, 768],
+  [1060, 800],
   [390, 844],
 ] as const) {
   test(`ningún texto ni sello de las tarjetas con marco de tinta queda bajo el borde a ${ancho}px`, async ({

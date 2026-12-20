@@ -28,16 +28,17 @@ export function PanelResumen({ eventoId }: { eventoId: string }) {
 
   return (
     <div className="grid gap-8">
-      <section
-        aria-labelledby="portada"
-        className="relative isolate grid gap-5 overflow-hidden rounded-2xl border-2 border-[#102335]/10 bg-white p-5 pb-32 md:p-7 md:pb-7"
-      >
-        <h2 id="portada" className="font-titulo text-h3 md:text-h2">
-          Así va la noche
-        </h2>
-        <div className="grid items-center gap-5 md:pr-56 xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
-          <MedidorGuirnalda porcentaje={porcentaje({ enviadas, total })} />
-          <div className="grid gap-3 sm:grid-cols-3">
+      <section aria-labelledby="portada" className="grid gap-3">
+        <Rotulo id="portada">Así va la noche</Rotulo>
+        <div className="grid items-center gap-5 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+          {enviadas === 0 ? (
+            <p className="text-institucional max-w-prose text-lg text-balance">
+              Aún no hay calificaciones. Activa la calificación cuando empiece la noche y aquí verás cómo avanza.
+            </p>
+          ) : (
+            <MedidorGuirnalda porcentaje={porcentaje({ enviadas, total })} />
+          )}
+          <div className="grid gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))]">
             <PlacaCifra icono={<IconoCollar />} valor={enviadas} de={total} texto="calificaciones recibidas" />
             <PlacaCifra icono={<IconoSellos />} valor={alDia} de={avance.data.length} texto="jurados terminaron" />
             <PlacaCifra

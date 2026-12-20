@@ -1,7 +1,7 @@
 export type NodoSelect =
   | { tipo: "columna"; nombre: string }
   | { tipo: "todas" }
-  | { tipo: "embebido"; alias: string; tabla: string; hijos: NodoSelect[] }
+  | { tipo: "embebido"; alias: string; tabla: string; hijos: NodoSelect[]; pista?: true }
 
 function partirNivel(texto: string): string[] {
   const partes: string[] = []
@@ -19,7 +19,7 @@ function partirNivel(texto: string): string[] {
   return partes.map((p) => p.trim()).filter(Boolean)
 }
 
-/** Interpreta el `select=` de PostgREST: columnas, `*`, `alias:tabla(...)` y `tabla(...)`. */
+/** Interpreta el `select=` de PostgREST: columnas, `*`, `alias:tabla(...)` y `tabla(...)`; ignora la pista de relación `tabla!fk(...)`. */
 export function parsearSelect(texto: string | null): NodoSelect[] {
   if (!texto) return [{ tipo: "todas" }]
   return partirNivel(texto).map((parte): NodoSelect => {
@@ -27,7 +27,11 @@ export function parsearSelect(texto: string | null): NodoSelect[] {
     if (apertura === -1)
       return parte === "*" ? { tipo: "todas" } : { tipo: "columna", nombre: parte.split(":").at(-1) ?? parte }
     const cabeza = parte.slice(0, apertura).replace(/!inner$/, "")
-    const [alias, tabla] = cabeza.includes(":") ? (cabeza.split(":") as [string, string]) : [cabeza, cabeza]
-    return { tipo: "embebido", alias, tabla, hijos: parsearSelect(parte.slice(apertura + 1, -1)) }
+    const sinPista = cabeza.replace(/!.*$/, "")
+    const [alias, tabla] = sinPista.includes(":") ? (sinPista.split(":") as [string, string]) : [sinPista, sinPista]
+    const hijos = parsearSelect(parte.slice(apertura + 1, -1))
+    return sinPista === cabeza
+      ? { tipo: "embebido", alias, tabla, hijos }
+      : { tipo: "embebido", alias, tabla, hijos, pista: true }
   })
 }

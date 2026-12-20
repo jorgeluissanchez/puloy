@@ -1,26 +1,40 @@
 "use client"
 
 import { useState } from "react"
+import { z } from "zod"
 import { mensajeDeError } from "@/platform/supabase"
 import { useFormulario } from "@/shared/forms"
 import { Alert, AlertDescription } from "@/shared/ui/alert"
 import { DESCRIPCION_MAXIMA, esquemaEvento, eventoVacio, type EventoValido, type ValoresEvento } from "../model/evento"
+import { cambioDeImagen, type ImagenFormulario } from "../model/imagen-evento"
+import { CampoImagenEvento } from "./campo-imagen-evento"
+
+const esquemaFormulario = z.object({ imagen: z.custom<ImagenFormulario>() }).and(esquemaEvento)
 
 interface Props {
   inicial?: ValoresEvento
+  /** URL firmada de la imagen guardada; sin ella, el campo empieza vacío. */
+  imagenInicial?: string | null
   textoGuardar?: string
-  onGuardar: (evento: EventoValido) => Promise<unknown>
+  onGuardar: (evento: EventoValido, imagen: ReturnType<typeof cambioDeImagen>) => Promise<unknown>
 }
 
-export function FormEvento({ inicial = eventoVacio, textoGuardar = "Crear evento", onGuardar }: Props) {
+export function FormEvento({
+  inicial = eventoVacio,
+  imagenInicial = null,
+  textoGuardar = "Crear evento",
+  onGuardar,
+}: Props) {
   const [error, setError] = useState<string | null>(null)
+  const [imagenDeInicio] = useState<ImagenFormulario>(() => (imagenInicial ? { url: imagenInicial } : null))
   const formulario = useFormulario({
-    defaultValues: inicial,
-    validators: { onSubmit: esquemaEvento },
+    defaultValues: { ...inicial, imagen: imagenDeInicio },
+    validators: { onSubmit: esquemaFormulario },
     onSubmit: async ({ value }) => {
       setError(null)
       try {
-        await onGuardar(esquemaEvento.parse(value))
+        const { imagen, ...datos } = value
+        await onGuardar(esquemaEvento.parse(datos), cambioDeImagen(imagenDeInicio, imagen))
       } catch (causa) {
         setError(mensajeDeError(causa))
         throw causa
@@ -60,6 +74,7 @@ export function FormEvento({ inicial = eventoVacio, textoGuardar = "Crear evento
           />
         )}
       </formulario.AppField>
+      <formulario.AppField name="imagen">{() => <CampoImagenEvento />}</formulario.AppField>
       {error ? (
         <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>

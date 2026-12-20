@@ -109,3 +109,99 @@ describe("/api/archivos (bucket privado)", () => {
     expect((await subir()).status).toBe(403)
   })
 })
+
+function subirImagen(evento: string, tipo = "image/webp", tamano = 4) {
+  const formulario = new FormData()
+  formulario.set("archivo", new File([new Uint8Array(tamano)], "afiche.webp", { type: tipo }))
+  return fetch(`${BASE}/api/eventos/${evento}/imagen`, { method: "POST", body: formulario })
+}
+
+describe("/api/eventos/:id/imagen", () => {
+  it("el admin sube, reemplaza (borra la anterior) y quita la imagen; la lista trae la URL firmada", async () => {
+    await iniciarSesionComo("admin")
+    const primera = (await (await subirImagen("e-2027")).json()) as { ruta: string; url: string }
+    expect(primera.ruta).toMatch(/^eventos\/e-2027\/[0-9a-f-]+\.webp$/)
+    expect(primera.url).toContain("token=")
+    const segunda = (await (await subirImagen("e-2027")).json()) as { ruta: string }
+    expect((await pedir("GET", `/archivos?ruta=${encodeURIComponent(primera.ruta)}`)).status).toBe(404)
+    const lista = (await (await pedir("GET", "/eventos")).json()) as Array<{
+      id: string
+      imagenRuta: string
+      imagenUrl: string
+    }>
+    const evento = lista.find((e) => e.id === "e-2027")
+    expect(evento?.imagenRuta).toBe(segunda.ruta)
+    expect(evento?.imagenUrl).toContain("token=")
+    expect((await pedir("DELETE", "/eventos/e-2027/imagen")).status).toBe(204)
+    const detalle = (await (await pedir("GET", "/eventos/e-2027")).json()) as { imagenRuta: string | null }
+    expect(detalle.imagenRuta).toBeNull()
+    expect((await pedir("GET", `/archivos?ruta=${encodeURIComponent(segunda.ruta)}`)).status).toBe(404)
+  })
+
+  it("valida tipo y tamaño", async () => {
+    await iniciarSesionComo("admin")
+    expect((await subirImagen("e-2027", "application/pdf")).status).toBe(415)
+    expect((await subirImagen("e-2027", "image/png", 10 * 1024 * 1024 + 1)).status).toBe(413)
+  })
+
+  it("solo el admin sube o quita la imagen", async () => {
+    await iniciarSesionComo("atorres")
+    expect((await subirImagen("e-2027")).status).toBe(403)
+    expect((await pedir("DELETE", "/eventos/e-2027/imagen")).status).toBe(403)
+    await cerrarSesion()
+    expect((await subirImagen("e-2027")).status).toBe(401)
+  })
+})
+
+describe("evento pasado sin agrupaciones y con un jurado", () => {
+  it("ninguna lectura del evento falla", async () => {
+    await iniciarSesionComo("admin")
+    const evento = (await (
+      await pedir("POST", "/eventos", {
+        nombre: "Vacío",
+        inicio: "2026-12-01",
+        fin: "2026-12-16",
+        lugar: "B",
+        descripcion: "",
+      })
+    ).json()) as { id: string }
+    const jurados = (await (await pedir("GET", "/jurados")).json()) as Array<{ id: string }>
+    expect((await pedir("POST", `/eventos/${evento.id}/jurados`, { juradoId: jurados[0]?.id })).status).toBeLessThan(
+      300,
+    )
+    const caminos = [
+      "",
+      "/categorias",
+      "/agrupaciones",
+      "/jurados",
+      "/jurados/avance",
+      "/avance",
+      "/calificaciones",
+      "/ranking",
+      "/orden-salida",
+    ].map((c) => `/eventos/${evento.id}${c}`)
+    for (const camino of [...caminos, "/jurados/fichas", "/eventos"]) {
+      const r = await pedir("GET", camino)
+      expect({ camino, status: r.status, cuerpo: r.ok ? "" : await r.text() }).toEqual({
+        camino,
+        status: 200,
+        cuerpo: "",
+      })
+    }
+  })
+})
+
+describe("simulador: embebidos ambiguos como PostgREST", () => {
+  it("rechaza groups→categories sin pista de FK y lo acepta con ella", async () => {
+    await iniciarSesionComo("admin")
+    const { urlSupabase, clavePublica } = await import("@/platform/supabase/config")
+    const pedirRest = (select: string) =>
+      fetch(`${urlSupabase()}/rest/v1/groups?select=${encodeURIComponent(select)}`, {
+        headers: { apikey: clavePublica(), authorization: `Bearer ${clavePublica()}` },
+      })
+    const ambigua = await pedirRest("id,category:categories(name)")
+    expect(ambigua.status).toBe(300)
+    expect(((await ambigua.json()) as { code: string }).code).toBe("PGRST201")
+    expect((await pedirRest("id,category:categories!groups_category_id_fkey(name)")).status).toBe(200)
+  })
+})

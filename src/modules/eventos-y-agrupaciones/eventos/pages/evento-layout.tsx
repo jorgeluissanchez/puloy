@@ -18,7 +18,7 @@ import { formatearRangoCorto } from "@/shared/lib/fechas"
 import { cn } from "@/shared/lib/utils"
 import { useHoy } from "@/shared/lib/use-hoy"
 import { rutasAdmin } from "../../rutas"
-import { useActualizarEvento } from "../api/mutations"
+import { useActualizarEvento, useGuardarImagenEvento } from "../api/mutations"
 import { eventoQuery } from "../api/queries"
 import { cuentaRegresiva } from "../model/cuenta-regresiva"
 import { aValores } from "../model/evento"
@@ -46,6 +46,7 @@ export function EventoLayout({
   const hoy = useHoy()
   const evento = useQuery(eventoQuery(eventoId))
   const actualizar = useActualizarEvento(eventoId)
+  const guardarImagen = useGuardarImagenEvento()
   const { centinela, cabecera, marco, compacta } = useCabeceraCompacta(evento.isSuccess)
 
   // Los hijos se montan siempre (ocultos mientras tanto): Next valida la navegación instantánea del segmento.
@@ -184,9 +185,11 @@ export function EventoLayout({
       <DialogoFormulario abierto={editando} onCerrar={() => setEditando(false)} titulo="Editar datos del evento">
         <FormEvento
           inicial={aValores(e)}
+          imagenInicial={e.imagenUrl}
           textoGuardar="Guardar cambios"
-          onGuardar={async (valores) => {
+          onGuardar={async (valores, imagen) => {
             await actualizar.mutateAsync(valores)
+            if (imagen) await guardarImagen.mutateAsync({ id: e.id, cambio: imagen })
             setEditando(false)
             toast.success("Datos del evento guardados")
           }}

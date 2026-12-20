@@ -44,6 +44,7 @@ create table public.events (
   ends_on date not null,
   venue text not null,
   description text,
+  image_path text,
   scoring_enabled boolean not null default false,
   ranking_published boolean not null default false,
   created_at timestamptz not null default now(),

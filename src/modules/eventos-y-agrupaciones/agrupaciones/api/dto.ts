@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 export const SELECT_LISTA =
-  "id,name,performance_order,performance_night,members_count,disqualified_at,disqualification_reason,category:categories(id,name),scores(id,juror:profiles(full_name))"
+  "id,name,performance_order,performance_night,members_count,disqualified_at,disqualification_reason,category:categories!groups_category_id_fkey(id,name),scores(id,juror:profiles!scores_juror_id_fkey(full_name))"
 export const SELECT_FICHA = `${SELECT_LISTA},group_contacts(rep_name,rep_email,rep_phone),event:events(id,name,starts_on,ends_on)`
 
 export const agrupacionFilaSchema = z.object({

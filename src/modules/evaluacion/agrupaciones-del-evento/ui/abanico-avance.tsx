@@ -146,7 +146,9 @@ export function AbanicoAvance({
                 Ver detalle
               </Link>
             )}
-            <BotonContorno onClick={() => setHoja(null)}>Cerrar</BotonContorno>
+            <BotonContorno onClick={() => setHoja(null)} className="min-h-14 w-full">
+              Cerrar
+            </BotonContorno>
           </div>
         ) : null}
       </DialogoFormulario>

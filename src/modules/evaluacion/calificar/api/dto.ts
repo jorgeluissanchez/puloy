@@ -36,7 +36,7 @@ export const calificacionFilaSchema = z.object({
 export type CalificacionFila = z.infer<typeof calificacionFilaSchema>
 
 export const SELECT_FICHA =
-  "id,name,performance_order,performance_night,members_count,disqualified_at,disqualification_reason,category:categories(name),event:events(id,name,scoring_enabled)"
+  "id,name,performance_order,performance_night,members_count,disqualified_at,disqualification_reason,category:categories!groups_category_id_fkey(name),event:events(id,name,scoring_enabled)"
 export const SELECT_CALIFICACION =
   "id,weighted_total,penalized,penalty_reason,submitted_at,annulled_at,annulment_reason,score_items(criterion_id,value)"
 export const SELECT_CRITERIO = "id,name,description,weight,sort_order"

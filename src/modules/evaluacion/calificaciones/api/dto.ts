@@ -31,9 +31,10 @@ export const criterioFilaSchema = z.object({
   sort_order: z.number(),
 })
 
-export const SELECT_GRUPO = "id,name,performance_order,performance_night,category:categories(name,sort_order)"
+export const SELECT_GRUPO =
+  "id,name,performance_order,performance_night,category:categories!groups_category_id_fkey(name,sort_order)"
 export const SELECT_CALIFICACION_ADMIN =
-  "id,group_id,weighted_total,penalized,penalty_reason,submitted_at,annulled_at,annulment_reason,juror:profiles(id,full_name),score_items(criterion_id,value)"
+  "id,group_id,weighted_total,penalized,penalty_reason,submitted_at,annulled_at,annulment_reason,juror:profiles!scores_juror_id_fkey(id,full_name),score_items(criterion_id,value)"
 
 export interface ArgumentosAnular {
   p_score_id: string

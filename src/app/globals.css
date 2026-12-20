@@ -753,11 +753,25 @@
   }
 }
 
-/* Cuerpo de modal: barra fina de tinta y fundidos arriba/abajo cuando hay más contenido. */
+/* Cuerpo de modal: barra fina de tinta. */
 .cuerpo-modal {
   scrollbar-width: thin;
   scrollbar-color: #0d2436 transparent;
-  mask-image: linear-gradient(transparent, #000 0.75rem, #000 calc(100% - 0.25rem), transparent);
+  --fundido-arriba: 0px;
+  --fundido-abajo: 0px;
+  mask-image: linear-gradient(
+    transparent,
+    #000 var(--fundido-arriba),
+    #000 calc(100% - var(--fundido-abajo)),
+    transparent
+  );
+}
+/* Solo se funde el borde tras el que hay contenido oculto (lo marca DialogoFormulario al hacer scroll). */
+.cuerpo-modal[data-oculto-arriba] {
+  --fundido-arriba: 0.75rem;
+}
+.cuerpo-modal[data-oculto-abajo] {
+  --fundido-abajo: 0.75rem;
 }
 
 /* Escalones del podio: crecen desde abajo una vez al entrar. */

@@ -56,7 +56,7 @@ function Contacto({
         className="foco-tinta flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 text-base font-semibold text-[#0D2436] hover:underline hover:decoration-[#FFC603] hover:decoration-4"
       >
         <Icono d={ICONOS[tipo]} color={color} />
-        <span className="truncate tabular-nums">{valor}</span>
+        <span className="min-w-0 tabular-nums [overflow-wrap:anywhere]">{valor}</span>
       </a>
       <button
         type="button"

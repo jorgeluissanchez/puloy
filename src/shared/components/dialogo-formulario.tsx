@@ -3,6 +3,7 @@
 import { Dialog } from "@base-ui/react/dialog"
 import { useState, type ReactNode } from "react"
 import { ModalContexto } from "./modal-contexto"
+import { vigilarFundido } from "./fundido-scroll"
 
 interface Props {
   abierto: boolean
@@ -48,7 +49,10 @@ export function DialogoFormulario({ abierto, onCerrar, titulo, descripcion, chil
               </svg>
             </Dialog.Close>
           </header>
-          <div className="cuerpo-modal min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--modal-px) pb-4">
+          <div
+            ref={vigilarFundido}
+            className="cuerpo-modal min-h-0 flex-1 overflow-y-auto overscroll-contain px-(--modal-px) pb-4"
+          >
             <ModalContexto value={{ onCerrar, pie }}>{children}</ModalContexto>
           </div>
           <div ref={setPie} className="shrink-0 empty:hidden" />

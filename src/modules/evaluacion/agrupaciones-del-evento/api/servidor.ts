@@ -26,7 +26,9 @@ export async function leerEventoParaCalificar(cliente: ClienteDeRuta, eventoId: 
     cliente.from("events").select("id,name,scoring_enabled,ranking_published").eq("id", eventoId).single(),
     cliente
       .from("groups")
-      .select("id,name,performance_order,performance_night,disqualified_at,category:categories(id,name,sort_order)")
+      .select(
+        "id,name,performance_order,performance_night,disqualified_at,category:categories!groups_category_id_fkey(id,name,sort_order)",
+      )
       .eq("event_id", eventoId),
     cliente.from("scores").select("group_id,annulled_at"),
   ])

@@ -10,7 +10,7 @@ import { EncabezadoPagina } from "@/shared/components/encabezado-pagina"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { EstadoVacio } from "@/shared/components/estado-vacio"
 import { rutasAdmin } from "../../rutas"
-import { useCrearEvento } from "../api/mutations"
+import { useCrearEvento, useGuardarImagenEvento } from "../api/mutations"
 import { eventosQuery } from "../api/queries"
 import { FormEvento } from "../ui/form-evento"
 import { ListaEventos } from "../ui/lista-eventos"
@@ -20,6 +20,7 @@ export function EventosPage() {
   const [creando, setCreando] = useState(false)
   const eventos = useQuery(eventosQuery())
   const crear = useCrearEvento()
+  const guardarImagen = useGuardarImagenEvento()
   const abiertos = eventos.data?.filter((e) => e.calificacionHabilitada).length ?? 0
 
   const botonCrear = <BotonSello onClick={() => setCreando(true)}>Crear evento</BotonSello>
@@ -50,8 +51,9 @@ export function EventosPage() {
       {eventos.data?.length ? <ListaEventos eventos={eventos.data} onCrear={() => setCreando(true)} /> : null}
       <DialogoFormulario abierto={creando} onCerrar={() => setCreando(false)} titulo="Nuevo evento">
         <FormEvento
-          onGuardar={async (valores) => {
+          onGuardar={async (valores, imagen) => {
             const evento = await crear.mutateAsync(valores)
+            if (imagen) await guardarImagen.mutateAsync({ id: evento.id, cambio: imagen })
             setCreando(false)
             router.push(rutasAdmin.evento(evento.id))
           }}

@@ -7,6 +7,10 @@ export interface Evento {
   fin: string
   lugar: string
   descripcion: string
+  /** Ruta en el bucket privado; null = la foto por defecto. */
+  imagenRuta: string | null
+  /** URL firmada de corta duración que emite el servidor al leer. */
+  imagenUrl: string | null
   calificacionHabilitada: boolean
   rankingPublicado: boolean
 }
