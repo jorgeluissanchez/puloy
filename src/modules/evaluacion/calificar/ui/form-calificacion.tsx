@@ -130,7 +130,7 @@ export function FormCalificacion({ criterios, onEnviar, grupoId, onPendiente }: 
     <form
       noValidate
       aria-busy={enviando}
-      className="grid gap-4 pb-[calc(9.5rem+env(safe-area-inset-bottom))] md:pb-28"
+      className="grid gap-4 pb-[calc(11rem+env(safe-area-inset-bottom))] md:pb-48"
       onSubmit={(evento) => {
         evento.preventDefault()
         ir(n)

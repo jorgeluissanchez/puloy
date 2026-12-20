@@ -16,8 +16,6 @@ export function colorNota(nota: number) {
   return { fondo: "#01A934", texto: "#0D2436" }
 }
 
-const CONFETI = ["#E10600", "#FFC603", "#01B1EE", "#01A934", "#E10600", "#01B1EE"]
-
 /** Diez placas 0–9 grandes para el pulgar. Radios nativos: accesibles, con flechas y fáciles de probar. */
 export function SelectorNota({ criterio, onElegida }: { criterio: Criterio; onElegida?: () => void }) {
   const campo = useFieldContext<number | null>()
@@ -49,7 +47,7 @@ export function SelectorNota({ criterio, onElegida }: { criterio: Criterio; onEl
                 "group/nota relative isolate grid h-16 scroll-mt-24 scroll-mb-40 cursor-pointer place-items-center text-3xl font-black tabular-nums select-none sm:h-20 lg:h-24 lg:text-4xl",
                 "transition-transform duration-150 active:scale-95 motion-reduce:transition-none",
                 "has-[:focus-visible]:outline-institucional has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-dashed",
-                marcado && "nota-sellada z-10",
+                marcado && "z-10",
               )}
               style={{ color: marcado ? color.texto : "#0D2436" } as CSSProperties}
             >
@@ -76,30 +74,15 @@ export function SelectorNota({ criterio, onElegida }: { criterio: Criterio; onEl
                 name={campo.name}
                 value={valor}
                 checked={marcado}
+                onClick={() => {
+                  if (marcado) campo.handleChange(null)
+                }}
                 onChange={() => {
                   campo.handleChange(valor)
                   onElegida?.()
                 }}
               />
               {valor}
-              {marcado ? (
-                <span aria-hidden className="pointer-events-none absolute inset-0">
-                  {CONFETI.map((c, i) => (
-                    <span
-                      // oxlint-disable-next-line react/no-array-index-key -- piezas fijas
-                      key={i}
-                      className="confeti-pieza absolute top-1/2 left-1/2 size-2 rounded-[2px]"
-                      style={
-                        {
-                          background: c,
-                          "--dx": `${Math.cos((i / CONFETI.length) * 2 * Math.PI) * 46}px`,
-                          "--dy": `${Math.sin((i / CONFETI.length) * 2 * Math.PI) * 46}px`,
-                        } as CSSProperties
-                      }
-                    />
-                  ))}
-                </span>
-              ) : null}
             </label>
           )
         })}
