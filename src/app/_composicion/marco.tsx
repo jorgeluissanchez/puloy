@@ -33,6 +33,17 @@ export function Marco({ inicio, enlaces, children }: Props) {
         <ViewTransition update="pagina" enter="pagina" default="none">
           <div>{children}</div>
         </ViewTransition>
+        <footer className="text-institucional mt-12 text-center text-sm font-semibold">
+          Desarrollado por{" "}
+          <a
+            href="https://dei-tec.com"
+            target="_blank"
+            rel="noopener"
+            className="underline decoration-[#E10600] decoration-2 underline-offset-4 hover:text-[#E10600]"
+          >
+            Dei Tec
+          </a>
+        </footer>
       </main>
     </div>
   )

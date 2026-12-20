@@ -52,7 +52,7 @@ create table public.events (
   constraint events_description_length check (description is null or char_length(description) <= 150)
 );
 
-create function public.touch_updated_at() returns trigger language plpgsql as $$
+create function public.touch_updated_at() returns trigger language plpgsql set search_path = public as $$
 begin new.updated_at := now(); return new; end $$;
 create trigger events_touch before update on public.events for each row execute function public.touch_updated_at();
 
@@ -203,7 +203,7 @@ end $$;
 create trigger scores_immutable before update on public.scores
 for each row execute function public.scores_immutable();
 
-create function public.forbid_change() returns trigger language plpgsql as $$
+create function public.forbid_change() returns trigger language plpgsql set search_path = public as $$
 begin raise exception 'not_allowed'; end $$;
 
 create trigger score_items_immutable before update or delete on public.score_items
@@ -400,6 +400,13 @@ grant execute on function public.submit_score(uuid, jsonb, boolean, text) to aut
 grant execute on function public.annul_score(uuid, text) to authenticated;
 grant execute on function public.get_ranking(uuid) to authenticated;
 grant execute on function public.get_report_data(uuid) to authenticated;
+-- Funciones de trigger y de apoyo a RLS: nunca por /rest/v1/rpc para anon.
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+revoke all on function public.event_jurors_guard() from public, anon, authenticated;
+revoke all on function public.is_admin() from public, anon;
+revoke all on function public.is_assigned(uuid) from public, anon;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.is_assigned(uuid) to authenticated;
 
 -- ───────────── Storage ─────────────
 -- Bucket privado: el navegador no lo lee directo; /api/archivos sube (admin) y emite URLs firmadas de 5 minutos.

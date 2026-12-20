@@ -157,6 +157,17 @@ export function LoginPage() {
         </div>
 
         <CapaAfiche id="lema" alt="A otro nivel" className="w-[min(16rem,62%,clamp(7rem,30dvh,16rem))] shrink-0" />
+        <footer className="text-institucional text-sm font-semibold">
+          Desarrollado por{" "}
+          <a
+            href="https://dei-tec.com"
+            target="_blank"
+            rel="noopener"
+            className="underline decoration-[#E10600] decoration-2 underline-offset-4 hover:text-[#E10600]"
+          >
+            Dei Tec
+          </a>
+        </footer>
       </div>
     </main>
   )
