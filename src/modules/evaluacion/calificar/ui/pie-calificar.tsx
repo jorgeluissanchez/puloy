@@ -1,8 +1,6 @@
 import type { ReactNode } from "react"
 import { BotonContorno } from "@/shared/components/boton-contorno"
 import { BotonSello } from "@/shared/components/boton-sello"
-import { cn } from "@/shared/lib/utils"
-import { colorNota } from "./selector-nota"
 import { TotalEnVivo } from "./total-en-vivo"
 
 const FESTON = "M0 6 Q5 0 10 6 T20 6 T30 6 T40 6 T50 6 T60 6 T70 6 T80 6 T90 6 T100 6 V12 H0 Z"
@@ -37,24 +35,7 @@ export function PieCalificar({
       </svg>
       <div className="mx-auto grid w-full gap-2 bg-[#0D2436] px-[max(1rem,env(safe-area-inset-left))] pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:max-w-2xl md:-rotate-[0.4deg] md:rounded-[1.6rem_1.2rem_1.5rem_1.1rem] md:border-[3px] md:border-[#0D2436] md:px-5 md:pt-3 md:pb-3 md:shadow-[5px_6px_0_#FFC603]">
         {aviso}
-        <div className="flex items-center justify-between gap-3">
-          <TotalEnVivo total={total} calificados={calificados} criterios={notas.length} />
-          <ol aria-hidden className="flex items-end gap-1">
-            {notas.map((nota, i) => {
-              const conNota = nota !== null && nota !== undefined
-              return (
-                <li
-                  key={i}
-                  className={cn(
-                    "h-5 w-3.5 border-2 border-white [clip-path:polygon(0_0,100%_0,100%_100%,50%_75%,0_100%)] md:h-6 md:w-4",
-                    i === paso && "-translate-y-1",
-                  )}
-                  style={{ background: conNota ? colorNota(nota).fondo : "transparent" }}
-                />
-              )
-            })}
-          </ol>
-        </div>
+        <TotalEnVivo total={total} calificados={calificados} criterios={notas.length} />
         {bloqueado ? (
           <p id="faltan-criterios" className="text-base font-bold text-[#FFC603]">
             {faltan === 1 ? "Te falta 1 criterio por calificar" : `Te faltan ${faltan} criterios por calificar`}
