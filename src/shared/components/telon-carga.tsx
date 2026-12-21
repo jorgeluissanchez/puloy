@@ -15,26 +15,33 @@ const suscribir = (o: () => void) => {
   return () => oyentes.delete(o)
 }
 
-/** Registra una carga en curso mientras el componente esté montado. */
-export function useCargaPendiente() {
-  useEffect(() => {
-    pendientes++
+/** Suma una carga en curso; devuelve con qué soltarla (una sola vez). */
+export function registrarCarga() {
+  pendientes++
+  avisar()
+  let suelta = false
+  return () => {
+    if (suelta) return
+    suelta = true
+    pendientes--
     avisar()
-    return () => {
-      pendientes--
-      avisar()
-    }
-  }, [])
+  }
 }
 
-const RETRASO_MS = 300
+/** Registra una carga en curso mientras el componente esté montado. */
+export function useCargaPendiente() {
+  useEffect(() => registrarCarga(), [])
+}
+
+// Tras la primera carga, el telón solo cubre esperas largas; las cortas se ven en la barra fina de arriba.
+const RETRASO_MS = 600
 const SALIDA_MS = 750
 const CALMA_MS = 500
 
 type Fase = "oculto" | "visible" | "saliendo"
 
 /**
- * Pantalla de carga única: aparece si la página tarda más de 300 ms (o al abrir la app) y,
+ * Pantalla de carga única: aparece si la página tarda más de 600 ms (o al abrir la app) y,
  * cuando todo llega, sube como un telón llevándose a la marimonda.
  */
 export function TelonCarga() {
@@ -65,9 +72,17 @@ export function TelonCarga() {
   }, [cargando, mostrado, saliendo])
 
   const fase: Fase = !mostrado ? "oculto" : saliendo ? "saliendo" : "visible"
-  if (fase === "oculto") return null
+  if (fase === "oculto")
+    return cargando ? (
+      <div
+        aria-hidden
+        data-barra-carga
+        className="barra-carga cinta-carnaval pointer-events-none fixed inset-x-0 top-0 z-[80] h-1"
+      />
+    ) : null
   return (
     <output
+      data-cortina
       aria-live="polite"
       aria-busy={fase === "visible"}
       data-fase={fase}

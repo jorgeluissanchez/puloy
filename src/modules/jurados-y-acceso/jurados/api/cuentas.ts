@@ -58,3 +58,22 @@ export async function nuevaContrasenaCon({ sesion, servicio }: Clientes, juradoI
   if (error) return { ok: false, error: "No se pudo cambiar la contraseña. Inténtalo de nuevo." }
   return { ok: true, credenciales: { usuario: perfil.username, contrasena } }
 }
+
+export type ResultadoEliminar = { ok: true } | { ok: false; estado: 403 | 404 | 409; error: string }
+
+/** Borra la cuenta de un jurado que nunca calificó: primero sus asignaciones, luego Auth (el perfil cae en cascada). */
+export async function eliminarJuradoCon({ sesion, servicio }: Clientes, juradoId: string): Promise<ResultadoEliminar> {
+  if (!(await esAdmin(sesion)))
+    return { ok: false, estado: 403, error: "Solo un administrador puede gestionar cuentas de jurado." }
+  const { data: perfil } = await servicio.from("profiles").select("role").eq("id", juradoId).maybeSingle()
+  if (perfil?.role !== "juror") return { ok: false, estado: 404, error: "La cuenta elegida no es de jurado." }
+  const calificaciones = await servicio.from("scores").select("id").eq("juror_id", juradoId).limit(1)
+  if (calificaciones.error) throw calificaciones.error
+  if (calificaciones.data.length > 0)
+    return { ok: false, estado: 409, error: "Ya calificó, no se puede eliminar; quítalo del evento." }
+  const asignaciones = await servicio.from("event_jurors").delete().eq("juror_id", juradoId)
+  if (asignaciones.error) throw asignaciones.error
+  const { error } = await servicio.auth.admin.deleteUser(juradoId)
+  if (error) throw error
+  return { ok: true }
+}

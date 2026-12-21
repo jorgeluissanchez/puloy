@@ -13,7 +13,7 @@ import { BotonSello } from "@/shared/components/boton-sello"
 import { EstadoVacio } from "@/shared/components/estado-vacio"
 import { Input } from "@/shared/ui/input"
 import { RAIZ_JURADOS } from "../../shared/api/keys"
-import { crearJurado, nuevaContrasena } from "../api/acciones"
+import { crearJurado, eliminarJurado, nuevaContrasena } from "../api/acciones"
 import { eventosQuery, fichasJuradosQuery, useAsignarAEvento } from "../api/fichas"
 import { JURADOS_REGLAMENTO } from "../model/asignacion"
 import type { FichaJurado } from "../model/ficha-jurado"
@@ -35,6 +35,7 @@ export function JuradosPage() {
   const [busqueda, setBusqueda] = useState("")
   const [detalle, setDetalle] = useState<FichaJurado | null>(null)
   const [porRestablecer, setPorRestablecer] = useState<FichaJurado | null>(null)
+  const [porEliminar, setPorEliminar] = useState<FichaJurado | null>(null)
   const [credenciales, setCredenciales] = useState<DatosCredenciales | null>(null)
 
   const lista = fichas.data ?? []
@@ -90,6 +91,7 @@ export function JuradosPage() {
                     eventosLibres={(eventos.data ?? []).filter((e) => !f.eventos.some((x) => x.id === e.id))}
                     onVerDetalle={() => setDetalle(f)}
                     onNuevaContrasena={() => setPorRestablecer(f)}
+                    onEliminar={() => setPorEliminar(f)}
                     onAsignar={async (eventoId) => {
                       try {
                         await asignar.mutateAsync({ juradoId: f.id, eventoId })
@@ -141,6 +143,26 @@ export function JuradosPage() {
           setPorRestablecer(null)
           if (r.ok) setCredenciales(r.credenciales)
           else toast.error(r.error)
+        }}
+      />
+      <Confirmar
+        abierto={porEliminar !== null}
+        titulo={`¿Eliminar a ${porEliminar?.nombre ?? ""}?`}
+        descripcion="Se borra su cuenta y ya no podrá entrar. Si ya calificó, no se puede: quítalo del evento."
+        confirmar="Eliminar jurado"
+        destructivo
+        onCancelar={() => setPorEliminar(null)}
+        onConfirmar={async () => {
+          if (!porEliminar) return
+          const { nombre, id } = porEliminar
+          const r = await eliminarJurado(id)
+          setPorEliminar(null)
+          if (!r.ok) {
+            toast.error(r.error)
+            return
+          }
+          await queryClient.invalidateQueries({ queryKey: RAIZ_JURADOS })
+          toast.success(`${nombre} ya no es jurado`)
         }}
       />
       <DialogoFormulario

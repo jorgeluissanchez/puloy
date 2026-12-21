@@ -4,13 +4,13 @@ import type { CSSProperties } from "react"
 import { TINTAS } from "@/shared/marca/afiche"
 import { BotonContorno, BotonVolver, IconoRotulador } from "@/shared/components/boton-contorno"
 import type { Route } from "next"
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState, ViewTransition, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { CalendarDays, MapPin } from "lucide-react"
 
+import { EnlacePrecargado, type ConsultaPrecargable } from "@/shared/components/enlace-precargado"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { TrazoPildora, TrazoSubrayado } from "@/shared/components/trazos"
@@ -29,6 +29,7 @@ export interface SeccionEvento {
   titulo: string
   icono: ReactNode
   contador?: ReactNode
+  consultas?: () => readonly ConsultaPrecargable[]
 }
 
 /** Marco del evento: cabecera, navegación entre sus pantallas (lateral en escritorio) y la pantalla activa. */
@@ -122,11 +123,12 @@ export function EventoLayout({
               const actual = s.href === activa
               return (
                 <li key={s.href}>
-                  <Link
+                  <EnlacePrecargado
                     href={s.href}
+                    consultas={s.consultas}
                     aria-current={actual ? "page" : undefined}
                     className={cn(
-                      "group/item relative isolate flex min-h-12 items-center gap-2 rounded-lg px-3 py-2 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors lg:whitespace-normal",
+                      "group/item relative isolate flex min-h-12 data-[pendiente]:animate-pulse items-center gap-2 rounded-lg px-3 py-2 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors lg:whitespace-normal",
                       actual ? "text-institucional font-bold" : "text-foreground",
                     )}
                   >
@@ -173,13 +175,15 @@ export function EventoLayout({
                     >
                       {s.contador}
                     </span>
-                  </Link>
+                  </EnlacePrecargado>
                 </li>
               )
             })}
           </ul>
         </nav>
-        <div className="min-w-0 [&_[id]]:scroll-mt-[calc(var(--alto-cabecera)+5rem)]">{children}</div>
+        <div data-pantalla-evento className="min-w-0 [&_[id]]:scroll-mt-[calc(var(--alto-cabecera)+5rem)]">
+          {children}
+        </div>
       </div>
 
       <DialogoFormulario abierto={editando} onCerrar={() => setEditando(false)} titulo="Editar datos del evento">

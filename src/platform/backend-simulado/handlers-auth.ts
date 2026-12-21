@@ -93,4 +93,23 @@ export const handlersAuth = [
     if (cuerpo.password) usuario.password = cuerpo.password
     return HttpResponse.json(usuarioPublico(usuario))
   }),
+
+  http.get("*/auth/v1/admin/users/:id", ({ request, params }) => {
+    const d = datos()
+    if (actorDe(request, d).tipo !== "servicio") return HttpResponse.json({ msg: "not_admin" }, { status: 403 })
+    const usuario = d.usuarios.find((u) => u.id === params.id)
+    if (!usuario) return HttpResponse.json({ code: "user_not_found", msg: "User not found" }, { status: 404 })
+    return HttpResponse.json(usuarioPublico(usuario))
+  }),
+
+  // Como `profiles.id references auth.users on delete cascade`: se va la cuenta y su perfil.
+  http.delete("*/auth/v1/admin/users/:id", ({ request, params }) => {
+    const d = datos()
+    if (actorDe(request, d).tipo !== "servicio") return HttpResponse.json({ msg: "not_admin" }, { status: 403 })
+    const i = d.usuarios.findIndex((u) => u.id === params.id)
+    if (i < 0) return HttpResponse.json({ code: "user_not_found", msg: "User not found" }, { status: 404 })
+    const [usuario] = d.usuarios.splice(i, 1)
+    d.profiles = d.profiles.filter((perfil) => perfil.id !== params.id)
+    return HttpResponse.json(usuario ? usuarioPublico(usuario) : {})
+  }),
 ]

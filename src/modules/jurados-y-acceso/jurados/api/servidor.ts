@@ -2,7 +2,8 @@ import { z } from "zod"
 import { ruta, type ClienteDeRuta, type RutaApi } from "@/platform/api/enrutador"
 import { fichasDeJurados } from "../model/ficha-jurado"
 import { esquemaJurado } from "../model/jurado"
-import { crearJuradoCon, nuevaContrasenaCon } from "./cuentas"
+import { ErrorApi } from "@/platform/api/errores"
+import { crearJuradoCon, eliminarJuradoCon, nuevaContrasenaCon } from "./cuentas"
 import { aJurado, perfilSchema } from "./jurados"
 
 const asignacionSchema = z.object({ juror_id: z.string(), profiles: perfilSchema })
@@ -93,6 +94,12 @@ export const rutasJurados: RutaApi[] = [
   ruta("POST", "/jurados/:id/contrasena", async ({ supabase, servicio, requerir, param }) => {
     await requerir("admin")
     return nuevaContrasenaCon({ sesion: supabase, servicio: servicio() }, param("id"))
+  }),
+
+  ruta("DELETE", "/jurados/:id", async ({ supabase, servicio, requerir, param }) => {
+    await requerir("admin")
+    const r = await eliminarJuradoCon({ sesion: supabase, servicio: servicio() }, param("id"))
+    if (!r.ok) throw new ErrorApi(r.estado, "jurado_no_eliminable", r.error)
   }),
 
   ruta("GET", "/eventos/:id/jurados", async ({ supabase, requerir, param }) => {

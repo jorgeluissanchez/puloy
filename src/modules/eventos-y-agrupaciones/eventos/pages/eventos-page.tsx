@@ -11,6 +11,7 @@ import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { EstadoVacio } from "@/shared/components/estado-vacio"
 import { rutasAdmin } from "../../rutas"
 import { useCrearEvento, useGuardarImagenEvento } from "../api/mutations"
+import { consultasEvento } from "../api/consultas"
 import { eventosQuery } from "../api/queries"
 import { FormEvento } from "../ui/form-evento"
 import { ListaEventos } from "../ui/lista-eventos"
@@ -48,7 +49,9 @@ export function EventosPage() {
           accion={botonCrear}
         />
       ) : null}
-      {eventos.data?.length ? <ListaEventos eventos={eventos.data} onCrear={() => setCreando(true)} /> : null}
+      {eventos.data?.length ? (
+        <ListaEventos consultas={consultasEvento} eventos={eventos.data} onCrear={() => setCreando(true)} />
+      ) : null}
       <DialogoFormulario abierto={creando} onCerrar={() => setCreando(false)} titulo="Nuevo evento">
         <FormEvento
           onGuardar={async (valores, imagen) => {

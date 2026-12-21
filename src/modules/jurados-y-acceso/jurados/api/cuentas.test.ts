@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js"
 import { describe, expect, it } from "vitest"
 import { CLAVE_SERVICIO_DEMO, CONTRASENA_ADMIN_DEMO, CONTRASENA_JURADO_DEMO, datos } from "@/platform/backend-simulado"
 import type { Database } from "@/platform/supabase"
-import { crearJuradoCon, nuevaContrasenaCon } from "./cuentas"
+import { crearJuradoCon, eliminarJuradoCon, nuevaContrasenaCon } from "./cuentas"
 
 const URL = "http://supabase.test"
 const cliente = (clave: string) => createClient<Database>(URL, clave, { auth: { persistSession: false } })
@@ -62,5 +62,42 @@ describe("nueva contraseña", () => {
     const admin = datos().profiles.find((p) => p.role === "admin")
     const r = await nuevaContrasenaCon(await clientesComo("admin"), admin?.id ?? "")
     expect(r).toEqual({ ok: false, error: "La cuenta elegida no es de jurado." })
+  })
+})
+
+describe("eliminar jurado", () => {
+  it("borra la cuenta, su perfil y sus asignaciones si nunca calificó", async () => {
+    const creado = await crearJuradoCon(await clientesComo("admin"), { nombres: "Pedro", apellidos: "Borrable" })
+    const id = datos().profiles.find((p) => p.username === "pborrable")?.id ?? ""
+    expect(creado.ok && id).toBeTruthy()
+    datos().event_jurors.push({
+      event_id: datos().events[0]?.id ?? "",
+      juror_id: id,
+      assigned_at: new Date().toISOString(),
+    })
+    const r = await eliminarJuradoCon(await clientesComo("admin"), id)
+    expect(r).toEqual({ ok: true })
+    expect(datos().profiles.some((p) => p.id === id)).toBe(false)
+    expect(datos().event_jurors.some((a) => a.juror_id === id)).toBe(false)
+    const entrar = await cliente("anon").auth.signInWithPassword({
+      email: "pborrable@jurados.local",
+      password: creado.ok ? creado.credenciales.contrasena : "",
+    })
+    expect(entrar.error).not.toBeNull()
+  })
+
+  it("no borra a quien ya calificó: 409", async () => {
+    const juror = datos().scores[0]?.juror_id ?? ""
+    const r = await eliminarJuradoCon(await clientesComo("admin"), juror)
+    expect(r).toEqual({ ok: false, estado: 409, error: "Ya calificó, no se puede eliminar; quítalo del evento." })
+    expect(datos().profiles.some((p) => p.id === juror)).toBe(true)
+  })
+
+  it("no borra al admin ni deja a un jurado borrar cuentas", async () => {
+    const admin = datos().profiles.find((p) => p.role === "admin")?.id ?? ""
+    expect(await eliminarJuradoCon(await clientesComo("admin"), admin)).toMatchObject({ ok: false, estado: 404 })
+    expect(
+      await eliminarJuradoCon(await clientesComo("atorres"), "00000000-0000-4000-8000-000000000002"),
+    ).toMatchObject({ ok: false, estado: 403 })
   })
 })

@@ -4,6 +4,7 @@ import { EnlaceContorno } from "@/shared/components/boton-contorno"
 import { useState } from "react"
 import { TarjetaCrear } from "@/shared/components/tarjeta-crear"
 import { TarjetaAfiche } from "@/shared/components/tarjeta-afiche"
+import type { ConsultaPrecargable } from "@/shared/components/enlace-precargado"
 import { formatearRangoCorto } from "@/shared/lib/fechas"
 import { rutasAdmin } from "../../rutas"
 import { eventoProximo, type Evento } from "../model/evento"
@@ -12,7 +13,16 @@ import { eventoProximo, type Evento } from "../model/evento"
  * Móvil: una columna, como siempre. Escritorio: mampostería (2 columnas a 1366, 3 a 1920, 4 a 2560),
  * con el evento abierto o el próximo más alto y la foto con otro encuadre en cada boleta.
  */
-export function ListaEventos({ eventos, onCrear }: { eventos: readonly Evento[]; onCrear: () => void }) {
+export function ListaEventos({
+  eventos,
+  onCrear,
+  consultas,
+}: {
+  eventos: readonly Evento[]
+  onCrear: () => void
+  /** Datos de la pantalla de cada evento, para abrirla ya cargada. */
+  consultas?: (eventoId: string) => readonly ConsultaPrecargable[]
+}) {
   const [hoy] = useState(() => new Date().toISOString().slice(0, 10))
   const proximo = eventoProximo(eventos, hoy)
   return (
@@ -24,6 +34,7 @@ export function ListaEventos({ eventos, onCrear }: { eventos: readonly Evento[];
             nombre={evento.nombre}
             fecha={formatearRangoCorto(evento.inicio, evento.fin)}
             href={rutasAdmin.evento(evento.id)}
+            consultas={consultas ? () => consultas(evento.id) : undefined}
             abierta={evento.calificacionHabilitada}
             destacada={eventos.length === 1}
             lugar={evento.lugar}

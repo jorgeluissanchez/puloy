@@ -26,6 +26,7 @@ interface Props {
   onVerDetalle: () => void
   onAsignar: (eventoId: string) => void
   onNuevaContrasena: () => void
+  onEliminar: () => void
 }
 
 function SelloEstado({ estado }: { estado: EstadoJurado }) {
@@ -94,7 +95,7 @@ function IconoCopiar({ copiado }: { copiado: boolean }) {
 }
 
 /** El jurado como gafete colgado: cinta de su color, sello de iniciales, usuario para copiar y cómo va. */
-export function TarjetaJurado({ ficha, eventosLibres, onVerDetalle, onAsignar, onNuevaContrasena }: Props) {
+export function TarjetaJurado({ ficha, eventosLibres, onVerDetalle, onAsignar, onNuevaContrasena, onEliminar }: Props) {
   const [copiado, setCopiado] = useState(false)
   const tinta = tintaDe(ficha.nombre)
   return (
@@ -129,6 +130,9 @@ export function TarjetaJurado({ ficha, eventosLibres, onVerDetalle, onAsignar, o
             <SeparadorTinta />
             <ItemTinta icono="llave" onClick={onNuevaContrasena}>
               Generar nueva contraseña
+            </ItemTinta>
+            <ItemTinta icono="borrar" destructivo onClick={onEliminar}>
+              Eliminar jurado
             </ItemTinta>
           </MenuTinta>
         </div>

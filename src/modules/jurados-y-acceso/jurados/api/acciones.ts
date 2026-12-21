@@ -18,3 +18,14 @@ export const crearJurado = (valores: ValoresJurado) => pedirCuenta(() => api.pos
 
 export const nuevaContrasena = (juradoId: string) =>
   pedirCuenta(() => api.post<Resultado>(`/api/jurados/${seg(juradoId)}/contrasena`))
+
+/** Borra la cuenta de un jurado sin calificaciones (`DELETE /api/jurados/:id`); si ya calificó, el servidor lo explica. */
+export async function eliminarJurado(juradoId: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    await api.delete(`/api/jurados/${seg(juradoId)}`)
+    return { ok: true }
+  } catch (error) {
+    if (error instanceof ErrorDeApi && error.code === "jurado_no_eliminable") return { ok: false, error: error.message }
+    return { ok: false, error: mensajeDeError(error) }
+  }
+}

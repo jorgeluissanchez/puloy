@@ -1,11 +1,11 @@
 import type { Route } from "next"
 import Image, { type StaticImageData } from "next/image"
-import Link from "next/link"
 import { ViewTransition, type ReactNode } from "react"
 import fotoOrquesta from "../../../public/fotos/orquesta-en-tarima.jpg"
 import { generarPlaca } from "@/shared/lib/trazos-placa"
 import { cn } from "@/shared/lib/utils"
 import { CapaAfiche } from "./capa-afiche"
+import { EnlacePrecargado, type ConsultaPrecargable } from "./enlace-precargado"
 
 const NOCHE = "#0D2436"
 /** Encuadres de la foto por defecto: cada evento sin foto propia la usa con otro recorte. */
@@ -16,6 +16,8 @@ interface Props {
   nombre: string
   fecha: string
   href: Route
+  /** Datos de la pantalla destino, para abrirla ya cargada. */
+  consultas?: () => readonly ConsultaPrecargable[]
   abierta: boolean
   lugar?: string
   accion?: ReactNode
@@ -47,6 +49,7 @@ export function TarjetaAfiche({
   nombre,
   fecha,
   href,
+  consultas,
   abierta,
   lugar,
   accion,
@@ -67,6 +70,13 @@ export function TarjetaAfiche({
         alta && "md:min-h-[26rem]",
       )}
     >
+      <EnlacePrecargado
+        href={href}
+        consultas={consultas}
+        tabIndex={-1}
+        aria-hidden
+        className="absolute inset-0 z-[4]"
+      />
       <svg aria-hidden className="absolute size-0">
         <defs>
           <clipPath id={clip} clipPathUnits="objectBoundingBox">
@@ -124,34 +134,37 @@ export function TarjetaAfiche({
         {abierta ? "Abierta" : "Cerrada"}
       </span>
 
-      {/* Cinta sin posición propia: el ::after del título se estira sobre toda la boleta, no solo sobre la cinta. */}
+      {/* Toda la boleta navega con el enlace de fondo (z-4); el título queda encima como enlace accesible. */}
       <div className="mx-4 mb-4 grid self-end text-white">
-        <svg
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden
-          className="col-start-1 row-start-1 size-full -rotate-1"
-        >
-          <path
-            d="M1.5 9C25 3 60 6 98.5 2.5 99.5 35 98.6 68 97.6 97 64 99 30 98.4 2.4 96.6 0.8 68 1 38 1.5 9Z"
-            fill={abierta ? "#E10600" : NOCHE}
-            stroke={NOCHE}
-            strokeWidth={2.6}
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-        <div className="col-start-1 row-start-1 grid gap-2 px-5 pt-4 pb-5">
+        <span aria-hidden data-cinta className="relative col-start-1 row-start-1">
+          <svg
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden
+            className="absolute inset-0 size-full -rotate-1"
+          >
+            <path
+              d="M1.5 9C25 3 60 6 98.5 2.5 99.5 35 98.6 68 97.6 97 64 99 30 98.4 2.4 96.6 0.8 68 1 38 1.5 9Z"
+              fill={abierta ? "#E10600" : NOCHE}
+              stroke={NOCHE}
+              strokeWidth={2.6}
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+        </span>
+        <div className="relative z-[5] col-start-1 row-start-1 grid gap-2 px-5 pt-4 pb-5">
           <ViewTransition name={`evento-${id}`} share="morph" default="none">
-            <Link
+            <EnlacePrecargado
               href={href}
+              consultas={consultas}
               className={cn(
-                "font-titulo leading-none text-balance outline-none after:absolute after:inset-0 after:z-[5]",
+                "font-titulo leading-none text-balance outline-none",
                 destacada ? "text-3xl leading-[1.05] md:text-5xl" : "text-3xl md:text-4xl",
               )}
             >
               {nombre}
-            </Link>
+            </EnlacePrecargado>
           </ViewTransition>
           {lugar || accion ? (
             <div className="flex flex-wrap items-end justify-between gap-3">
