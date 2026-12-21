@@ -2,6 +2,7 @@ import type { Route } from "next"
 import { Suspense, ViewTransition, type ReactNode } from "react"
 import { AvisoConexion } from "@/shared/components/aviso-conexion"
 import { FondoCarnaval } from "@/shared/components/fondo-carnaval"
+import { SinTransicionAlVolver } from "@/shared/components/sin-transicion-al-volver"
 import { NavPrincipal, type IconoDock } from "./nav-principal"
 
 interface Props {
@@ -22,6 +23,7 @@ export function Marco({ inicio, enlaces, children }: Props) {
         Saltar al contenido
       </a>
       <AvisoConexion />
+      <SinTransicionAlVolver />
       <Suspense fallback={null}>
         <NavPrincipal inicio={inicio} enlaces={enlaces} />
       </Suspense>

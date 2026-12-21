@@ -65,7 +65,8 @@ test("al volver con notas sin enviar avisa que se borrarán", async ({ page }) =
 test("una agrupación descalificada no se puede calificar", async ({ page }) => {
   await entrarComo(page, "atorres")
   await page.goto("/jurado/eventos/e-2027/agrupaciones/g-09")
-  await expect(page.getByText(/Agrupación descalificada/)).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Esta agrupación no se califica" })).toBeVisible()
+  await expect(page.getByText("Descalificada", { exact: true })).toBeVisible()
   await expect(page.locator("[data-pie-calificar]")).toHaveCount(0)
 })
 

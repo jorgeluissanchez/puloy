@@ -53,5 +53,6 @@ test("no se borra una categoría con agrupaciones y el admin descalifica una agr
   await page.getByRole("button", { name: "Descalificar" }).click()
   await page.getByLabel("Motivo de la descalificación").fill("Excedió los 15 minutos")
   await page.getByRole("dialog").getByRole("button", { name: "Descalificar" }).click()
-  await expect(page.getByText("Motivo: Excedió los 15 minutos")).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Fuera de competencia" })).toBeVisible()
+  await expect(page.getByText("Excedió los 15 minutos", { exact: true })).toBeVisible()
 })

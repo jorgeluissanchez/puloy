@@ -1,5 +1,6 @@
 "use client"
 
+import { AvisoDescalificada } from "@/shared/components/aviso-descalificada"
 import { IconoCategoria } from "@/shared/components/icono-categoria"
 import { BotonContorno, IconoPeligro, IconoRotulador } from "@/shared/components/boton-contorno"
 import { Undo2 } from "lucide-react"
@@ -12,7 +13,6 @@ import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
 import { EncabezadoPagina } from "@/shared/components/encabezado-pagina"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { formatearNoche } from "@/shared/lib/fechas"
-import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert"
 import { categoriasQuery } from "../../categorias/api/categorias"
 import { nochesDelEvento } from "../../eventos/model/evento"
 import { rutasAdmin } from "../../rutas"
@@ -68,10 +68,7 @@ export function AgrupacionPage({
         }
       />
       {agrupacion.descalificada ? (
-        <Alert>
-          <AlertTitle>Agrupación descalificada</AlertTitle>
-          <AlertDescription>Motivo: {agrupacion.motivoDescalificacion}</AlertDescription>
-        </Alert>
+        <AvisoDescalificada titulo="Fuera de competencia" motivo={agrupacion.motivoDescalificacion} />
       ) : null}
       <FichaAgrupacion
         agrupacion={agrupacion}

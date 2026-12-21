@@ -38,4 +38,8 @@ test("en táctil: notas de 48 px, barra de envío al alcance y sin scroll horizo
   const dialogo = page.getByRole("alertdialog")
   await dialogo.getByRole("button", { name: "Enviar calificación" }).tap()
   await expect(page.getByRole("heading", { name: "Calificación enviada" })).toBeVisible()
+
+  await page.getByRole("link", { name: "Volver al evento" }).first().tap()
+  await expect(page.getByRole("alertdialog", { name: "¿Salir sin enviar?" })).toHaveCount(0)
+  await expect(page).not.toHaveURL(/agrupaciones\//)
 })

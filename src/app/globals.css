@@ -1217,3 +1217,31 @@ body:has([role="dialog"], [role="alertdialog"]) [data-dock] {
     animation: none;
   }
 }
+
+/* Al volver con el navegador no se anima: el morph de regreso hacía saltar la tarjeta y el subrayado. */
+html[data-volviendo]::view-transition-group(*),
+html[data-volviendo]::view-transition-old(*),
+html[data-volviendo]::view-transition-new(*) {
+  animation: none !important;
+}
+html[data-volviendo] [class*="animate-"] {
+  animation: none !important;
+}
+
+/* El telón y la barra van en su propio grupo de transición, pintado sobre la página: sin destello de la vista debajo. */
+.telon-carga {
+  view-transition-name: telon;
+}
+.barra-carga {
+  view-transition-name: barra-carga;
+}
+::view-transition-group(telon),
+::view-transition-group(barra-carga) {
+  animation: none;
+}
+::view-transition-old(telon),
+::view-transition-old(barra-carga),
+::view-transition-new(telon),
+::view-transition-new(barra-carga) {
+  animation: none;
+}

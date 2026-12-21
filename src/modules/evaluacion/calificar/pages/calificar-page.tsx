@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, ViewTransition } from "react"
+import { AvisoDescalificada } from "@/shared/components/aviso-descalificada"
+import { AvisoTinta } from "@/shared/components/aviso-tinta"
 import { useRouter } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 import { EnlaceContorno } from "@/shared/components/boton-contorno"
@@ -11,7 +13,6 @@ import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { CapaAfiche } from "@/shared/components/capa-afiche"
 import { SelloEnviado } from "@/shared/components/ilustraciones"
 import { IconoCategoria, tintaCategoria } from "@/shared/components/icono-categoria"
-import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert"
 import { eventoParaCalificarQuery } from "../../agrupaciones-del-evento/api/queries"
 import { siguientePorCalificar } from "../../agrupaciones-del-evento/model/orden"
 import { rutasEvaluacion } from "../../rutas"
@@ -50,7 +51,7 @@ function Calificar({ eventoId, grupoId }: { eventoId: string; grupoId: string })
           href: rutasEvaluacion.evento(eventoId),
           etiqueta: "Volver al evento",
           onClick: (clic) => {
-            if (!pendiente) return
+            if (!pendiente || !ficha.permiso.puede || enviar.isSuccess) return
             clic.preventDefault()
             setAvisoSalir(true)
           },
@@ -70,17 +71,23 @@ function Calificar({ eventoId, grupoId }: { eventoId: string; grupoId: string })
       />
       <div className="mx-auto grid w-full max-w-2xl gap-5">
         {motivoBloqueo ? (
-          <Alert>
-            <AlertTitle>No puedes calificar ahora</AlertTitle>
-            <AlertDescription>{motivoBloqueo}</AlertDescription>
-          </Alert>
+          <AvisoTinta tono="alerta" titulo="No puedes calificar ahora">
+            {motivoBloqueo}
+          </AvisoTinta>
         ) : null}
 
         {ficha.ficha.descalificada ? (
-          <Alert>
-            <AlertTitle>Agrupación descalificada</AlertTitle>
-            <AlertDescription>Motivo: {ficha.ficha.motivoDescalificacion}</AlertDescription>
-          </Alert>
+          <AvisoDescalificada titulo="Esta agrupación no se califica" motivo={ficha.ficha.motivoDescalificacion}>
+            {siguiente ? (
+              <EnlaceSello href={rutasEvaluacion.agrupacion(eventoId, siguiente.id)} className="mt-2">
+                Calificar la siguiente
+              </EnlaceSello>
+            ) : (
+              <EnlaceContorno href={rutasEvaluacion.evento(eventoId)} className="mt-2">
+                Volver al evento
+              </EnlaceContorno>
+            )}
+          </AvisoDescalificada>
         ) : null}
 
         {enviar.isSuccess && ficha.vigente ? (
@@ -122,9 +129,9 @@ function Calificar({ eventoId, grupoId }: { eventoId: string; grupoId: string })
         {ficha.permiso.puede ? (
           <>
             {anuladas.length > 0 ? (
-              <Alert>
-                <AlertDescription>Tu calificación anterior fue anulada. Puedes enviar una nueva.</AlertDescription>
-              </Alert>
+              <AvisoTinta tono="info" titulo="Tu calificación anterior fue anulada">
+                Puedes enviar una nueva.
+              </AvisoTinta>
             ) : null}
             <FormCalificacion
               grupoId={grupoId}
