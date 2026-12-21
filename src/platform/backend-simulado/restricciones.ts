@@ -101,8 +101,16 @@ export function validarActualizacion(
   return nueva
 }
 
-export function validarBorrado(tabla: NombreTabla, fila: Generica, datos: Datos): void {
-  if (tabla === "events" || tabla === "scores" || tabla === "score_items" || tabla === "criteria") throw sinPermisoRls()
+/** `esServicio`: la clave de servicio salta RLS (en events no hay policy de delete), pero no las FK. */
+export function validarBorrado(tabla: NombreTabla, fila: Generica, datos: Datos, esServicio = false): void {
+  if (tabla === "events") {
+    if (!esServicio) throw sinPermisoRls()
+    if (datos.categories.some((c) => c.event_id === fila.id)) throw violacionFk("categories_event_id_fkey")
+    if (datos.groups.some((g) => g.event_id === fila.id)) throw violacionFk("groups_event_id_fkey")
+    if (datos.event_jurors.some((j) => j.event_id === fila.id)) throw violacionFk("event_jurors_event_id_fkey")
+    return
+  }
+  if (tabla === "scores" || tabla === "score_items" || tabla === "criteria") throw sinPermisoRls()
   if (tabla === "categories" && datos.groups.some((g) => g.category_id === fila.id))
     throw violacionFk("groups_category_id_fkey")
   if (tabla === "groups" && tieneCalificaciones(datos, String(fila.id))) throw violacionFk("scores_group_id_fkey")

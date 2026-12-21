@@ -20,7 +20,7 @@ export function EncabezadoPagina({ titulo, volver, descripcion, acciones }: Prop
           <h1 className="text-balance">
             <span className="relative inline-block pb-2">
               {titulo}
-              <TrazoSubrayado className="text-tradicion absolute inset-x-0 bottom-0 h-2.5 [&_path]:animate-trazo [&_path]:[stroke-dasharray:1]" />
+              <TrazoSubrayado className="text-tradicion absolute inset-x-0 bottom-0 h-2.5" />
             </span>
           </h1>
           {descripcion ? <div className="text-muted-foreground max-w-prose">{descripcion}</div> : null}

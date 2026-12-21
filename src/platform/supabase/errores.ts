@@ -15,6 +15,7 @@ export const mensajesPorCodigo = {
   juror_has_scores:
     "No se puede quitar: el jurado ya calificó en este evento. Si una nota está mal, anula esa calificación.",
   not_a_juror: "La cuenta elegida no es de jurado.",
+  event_has_scores: "Este evento ya tiene calificaciones; no se puede eliminar.",
   group_category_locked: "No se puede cambiar la categoría: la agrupación ya tiene calificaciones.",
   group_event_immutable: "Una agrupación no puede cambiar de evento.",
   invalid_performance_night: "La noche de presentación debe estar entre las fechas del evento.",

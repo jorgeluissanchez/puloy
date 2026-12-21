@@ -127,7 +127,7 @@ export const handlersRest = [
     try {
       if (!puedeEscribir(tabla, actor)) throw sinPermisoRls()
       const objetivo = visibles(tabla, actor, d, new URL(request.url).searchParams)
-      for (const fila of objetivo) validarBorrado(tabla, fila, d)
+      for (const fila of objetivo) validarBorrado(tabla, fila, d, actor.tipo === "servicio")
       for (const fila of objetivo) enCascada(tabla, fila, d)
       ;(d as unknown as Record<string, Fila[]>)[tabla] = (d[tabla] as Fila[]).filter((f) => !objetivo.includes(f))
       return quiereRepresentacion(request)

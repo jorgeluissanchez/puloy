@@ -62,6 +62,29 @@ export const rutasEventos: RutaApi[] = [
     if (error) throw error
   }),
 
+  /** Borra el evento y su configuración si nadie calificó; events no tiene policy de delete → clave de servicio. */
+  ruta("DELETE", "/eventos/:id", async ({ requerir, servicio, param }) => {
+    await requerir("admin")
+    const id = param("id")
+    const db = servicio()
+    const imagen = await rutaImagenActual(db, id)
+    const grupos = await db.from("groups").select("id").eq("event_id", id)
+    if (grupos.error) throw grupos.error
+    const idsGrupos = grupos.data.map((g) => g.id)
+    if (idsGrupos.length) {
+      const calificadas = await db.from("scores").select("id").in("group_id", idsGrupos).limit(1)
+      if (calificadas.error) throw calificadas.error
+      if (calificadas.data.length) throw new ErrorApi(409, "event_has_scores", "event_has_scores")
+    }
+    for (const tabla of ["event_jurors", "groups", "categories"] as const) {
+      const { error } = await db.from(tabla).delete().eq("event_id", id)
+      if (error) throw error
+    }
+    await borrarObjeto(db, imagen)
+    const { error } = await db.from("events").delete().eq("id", id)
+    if (error) throw error
+  }),
+
   /** Imagen del evento (multipart `archivo`): sube `eventos/<id>/<uuid>.<ext>`, la enlaza y borra la anterior. */
   ruta("POST", "/eventos/:id/imagen", async ({ supabase, requerir, param, request }) => {
     await requerir("admin")

@@ -4,7 +4,7 @@ import type { CSSProperties } from "react"
 import { TINTAS } from "@/shared/marca/afiche"
 import { BotonContorno, BotonVolver, IconoRotulador } from "@/shared/components/boton-contorno"
 import type { Route } from "next"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useRef, useState, ViewTransition, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -12,13 +12,17 @@ import { CalendarDays, MapPin } from "lucide-react"
 
 import { EnlacePrecargado, type ConsultaPrecargable } from "@/shared/components/enlace-precargado"
 import { DialogoFormulario } from "@/shared/components/dialogo-formulario"
+import { BotonMenuPuntos } from "@/shared/components/boton-menu-puntos"
+import { Confirmar } from "@/shared/components/confirmar"
+import { ItemTinta, MenuTinta } from "@/shared/components/menu-tinta"
+import { mensajeDeError } from "@/platform/supabase"
 import { Cargando, ErrorDeCarga } from "@/shared/components/estado-carga"
 import { TrazoPildora, TrazoSubrayado } from "@/shared/components/trazos"
 import { formatearRangoCorto } from "@/shared/lib/fechas"
 import { cn } from "@/shared/lib/utils"
 import { useHoy } from "@/shared/lib/use-hoy"
 import { rutasAdmin } from "../../rutas"
-import { useActualizarEvento, useGuardarImagenEvento } from "../api/mutations"
+import { useActualizarEvento, useEliminarEvento, useGuardarImagenEvento } from "../api/mutations"
 import { eventoQuery } from "../api/queries"
 import { cuentaRegresiva } from "../model/cuenta-regresiva"
 import { aValores } from "../model/evento"
@@ -48,6 +52,9 @@ export function EventoLayout({
   const evento = useQuery(eventoQuery(eventoId))
   const actualizar = useActualizarEvento(eventoId)
   const guardarImagen = useGuardarImagenEvento()
+  const eliminar = useEliminarEvento()
+  const router = useRouter()
+  const [eliminando, setEliminando] = useState(false)
   const { centinela, cabecera, marco, compacta } = useCabeceraCompacta(evento.isSuccess)
 
   // Los hijos se montan siempre (ocultos mientras tanto): Next valida la navegación instantánea del segmento.
@@ -106,6 +113,11 @@ export function EventoLayout({
             <BotonContorno icono={<IconoRotulador />} onClick={() => setEditando(true)}>
               Editar datos
             </BotonContorno>
+            <MenuTinta disparador={<BotonMenuPuntos aria-label={`Acciones de ${e.nombre}`} />}>
+              <ItemTinta icono="borrar" destructivo onClick={() => setEliminando(true)}>
+                Eliminar evento
+              </ItemTinta>
+            </MenuTinta>
           </div>
         </div>
         {compacta ? (
@@ -199,6 +211,25 @@ export function EventoLayout({
           }}
         />
       </DialogoFormulario>
+      <Confirmar
+        abierto={eliminando}
+        titulo={`¿Eliminar ${e.nombre}?`}
+        descripcion="Se borran sus categorías, agrupaciones y jurados asignados. No se puede deshacer."
+        confirmar="Eliminar evento"
+        destructivo
+        onCancelar={() => setEliminando(false)}
+        onConfirmar={async () => {
+          try {
+            await eliminar.mutateAsync(e.id)
+            setEliminando(false)
+            router.replace(rutasAdmin.eventos)
+            toast.success(`${e.nombre} se eliminó`)
+          } catch (causa) {
+            setEliminando(false)
+            toast.error(mensajeDeError(causa))
+          }
+        }}
+      />
     </div>
   )
 }

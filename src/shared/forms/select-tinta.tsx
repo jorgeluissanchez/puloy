@@ -90,7 +90,7 @@ export function SelectTinta({
             "max-sm:!fixed max-sm:!top-auto max-sm:!right-2 max-sm:!bottom-[calc(0.5rem+env(safe-area-inset-bottom))] max-sm:!left-2 max-sm:!transform-none",
           )}
         >
-          <Select.Popup className="menu-tinta text-institucional relative isolate max-h-[min(var(--available-height),24rem)] min-w-(--anchor-width) overflow-y-auto px-2 py-2 outline-none max-sm:max-h-[60dvh] max-sm:min-w-0">
+          <Select.Popup className="menu-tinta text-institucional relative isolate max-h-[min(var(--available-height),24rem)] min-w-(--anchor-width) flex flex-col overflow-hidden px-2 py-2 outline-none max-sm:max-h-[60dvh] max-sm:min-w-0">
             <svg
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
@@ -107,7 +107,7 @@ export function SelectTinta({
                 vectorEffect="non-scaling-stroke"
               />
             </svg>
-            <Select.List className="grid">
+            <Select.List className="grid min-h-0 overflow-y-auto overscroll-contain">
               {opciones.map((o) => (
                 <Select.Item
                   key={o.valor}

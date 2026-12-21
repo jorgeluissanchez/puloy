@@ -139,6 +139,8 @@
   }
   html {
     @apply font-sans;
+    /* Reserva el canal de la barra de desplazamiento: sin salto al aparecer o irse el telón. */
+    scrollbar-gutter: stable;
   }
   body {
     @apply bg-background text-foreground leading-normal;
