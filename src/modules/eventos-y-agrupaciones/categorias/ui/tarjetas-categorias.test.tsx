@@ -22,7 +22,7 @@ describe("TarjetasCategorias", () => {
       />,
     )
     await u.click(screen.getByRole("button", { name: "Acciones de Salsa" }))
-    expect(screen.getByRole("menuitem", { name: /Borrar/ })).toHaveAttribute("aria-disabled", "true")
+    expect(await screen.findByRole("menuitem", { name: /Borrar/ })).toHaveAttribute("aria-disabled", "true")
     expect(screen.getByRole("menuitem", { name: "Subir en el orden" })).toHaveAttribute("aria-disabled", "true")
   })
 
