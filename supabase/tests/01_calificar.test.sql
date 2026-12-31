@@ -3,12 +3,13 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(16);
 
--- Usuarios: admin, dos jurados asignados y uno sin asignar.
+-- Usuarios: admin, dos jurados asignados y uno sin asignar. Con nombres que no están en seed.sql, que se carga antes.
 insert into auth.users (id, email, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-00000000000a', 'admin@jurados.local', '{"role":"admin","username":"admin","full_name":"Admin"}'),
-  ('00000000-0000-0000-0000-000000000001', 'jperez@jurados.local', '{"role":"juror","username":"jperez","full_name":"J Pérez"}'),
-  ('00000000-0000-0000-0000-000000000002', 'mgomez@jurados.local', '{"role":"juror","username":"mgomez","full_name":"M Gómez"}'),
-  ('00000000-0000-0000-0000-000000000003', 'lruiz@jurados.local', '{"role":"juror","username":"lruiz","full_name":"L Ruiz"}');
+  ('00000000-0000-0000-0000-00000000000a', 'pgadmin@pgtap.local', '{"username":"pgadmin","full_name":"Admin"}'),
+  ('00000000-0000-0000-0000-000000000001', 'pgjperez@pgtap.local', '{"username":"pgjperez","full_name":"J Pérez"}'),
+  ('00000000-0000-0000-0000-000000000002', 'pgmgomez@pgtap.local', '{"username":"pgmgomez","full_name":"M Gómez"}'),
+  ('00000000-0000-0000-0000-000000000003', 'pglruiz@pgtap.local', '{"username":"pglruiz","full_name":"L Ruiz"}');
+update public.profiles set role = 'admin' where username = 'pgadmin';
 
 insert into public.events (id, name, starts_on, ends_on, venue, scoring_enabled)
 values ('10000000-0000-0000-0000-000000000000', 'Prueba', '2027-02-05', '2027-02-06', 'Sede', true);
@@ -32,7 +33,8 @@ select throws_ok($$ select public.submit_score('30000000-0000-0000-0000-00000000
 select lives_ok($$ select public.submit_score('30000000-0000-0000-0000-000000000001', (select todo9 from notas)) $$, 'envía');
 select is((select weighted_total from public.scores where juror_id = auth.uid()), 100.00::numeric, 'total 100');
 select throws_ok($$ select public.submit_score('30000000-0000-0000-0000-000000000001', (select todo9 from notas)) $$, 'already_scored');
-select throws_ok($$ update public.scores set weighted_total = 1 $$, 'not_allowed');
+update public.scores set weighted_total = 1;
+select is((select weighted_total from public.scores where juror_id = auth.uid()), 100.00::numeric, 'un jurado no puede cambiar su total');
 select throws_ok($$ select * from public.get_ranking('10000000-0000-0000-0000-000000000000') $$, 'ranking_not_published');
 select throws_ok($$ select public.annul_score((select id from public.scores limit 1), 'x') $$, 'not_allowed');
 

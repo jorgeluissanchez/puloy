@@ -3,15 +3,17 @@
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
 select '00000000-0000-0000-0000-000000000000', u.id::uuid, 'authenticated', 'authenticated', u.usuario || '@jurados.local',
        crypt(u.clave, gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}',
-       jsonb_build_object('role', u.rol, 'username', u.usuario, 'full_name', u.nombre), now(), now()
+       jsonb_build_object('username', u.usuario, 'full_name', u.nombre), now(), now()
 from (values
-  ('a0000000-0000-0000-0000-000000000000', 'admin', 'Admin2027!', 'admin', 'Administración del concurso'),
-  ('a0000000-0000-0000-0000-000000000001', 'atorres', 'Jurado2027!', 'juror', 'Ana Lucía Torres'),
-  ('a0000000-0000-0000-0000-000000000002', 'cmendoza', 'Jurado2027!', 'juror', 'Carlos Mendoza'),
-  ('a0000000-0000-0000-0000-000000000003', 'dospina', 'Jurado2027!', 'juror', 'Diana Ospina'),
-  ('a0000000-0000-0000-0000-000000000004', 'evargas', 'Jurado2027!', 'juror', 'Eduardo Vargas'),
-  ('a0000000-0000-0000-0000-000000000005', 'frios', 'Jurado2027!', 'juror', 'Fernanda Ríos')
-) as u(id, usuario, clave, rol, nombre);
+  ('a0000000-0000-0000-0000-000000000000', 'admin', 'Admin2027!', 'Administración del concurso'),
+  ('a0000000-0000-0000-0000-000000000001', 'atorres', 'Jurado2027!', 'Ana Lucía Torres'),
+  ('a0000000-0000-0000-0000-000000000002', 'cmendoza', 'Jurado2027!', 'Carlos Mendoza'),
+  ('a0000000-0000-0000-0000-000000000003', 'dospina', 'Jurado2027!', 'Diana Ospina'),
+  ('a0000000-0000-0000-0000-000000000004', 'evargas', 'Jurado2027!', 'Eduardo Vargas'),
+  ('a0000000-0000-0000-0000-000000000005', 'frios', 'Jurado2027!', 'Fernanda Ríos')
+) as u(id, usuario, clave, nombre);
+
+update public.profiles set role = 'admin' where username = 'admin';
 
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, created_at, updated_at)
 select gen_random_uuid(), id, id::text, jsonb_build_object('sub', id::text, 'email', email), 'email', now(), now() from auth.users;
