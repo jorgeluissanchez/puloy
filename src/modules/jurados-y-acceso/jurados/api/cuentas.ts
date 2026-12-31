@@ -39,7 +39,7 @@ export async function crearJuradoCon({ sesion, servicio }: Clientes, valores: Ju
       email: `${usuario}@${DOMINIO_CORREO_INTERNO}`,
       password: contrasena,
       email_confirm: true,
-      user_metadata: { role: "juror", username: usuario, full_name: `${valores.nombres} ${valores.apellidos}` },
+      user_metadata: { username: usuario, full_name: `${valores.nombres} ${valores.apellidos}` },
     })
     if (!error) return { ok: true, credenciales: { usuario, contrasena } }
     if (error.code !== "email_exists") return { ok: false, error: "No se pudo crear la cuenta. Inténtalo de nuevo." }

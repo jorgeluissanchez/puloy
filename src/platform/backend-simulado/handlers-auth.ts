@@ -34,7 +34,7 @@ const credencialesInvalidas = () =>
 interface CuerpoCrear {
   email: string
   password: string
-  user_metadata?: { role?: "admin" | "juror"; username?: string; full_name?: string }
+  user_metadata?: { username?: string; full_name?: string }
 }
 
 /** Auth de Supabase (GoTrue) lo justo para iniciar sesión, refrescar y que el admin cree jurados. */
@@ -73,10 +73,10 @@ export const handlersAuth = [
     }
     const usuario: UsuarioAuth = { id: crypto.randomUUID(), email, password: cuerpo.password }
     d.usuarios.push(usuario)
-    // Igual que el trigger `on_auth_user_created`: crea el perfil desde user_metadata.
+    // Igual que el trigger `on_auth_user_created`: crea el perfil siempre como jurado.
     d.profiles.push({
       id: usuario.id,
-      role: cuerpo.user_metadata?.role ?? "juror",
+      role: "juror",
       username: cuerpo.user_metadata?.username ?? email.split("@")[0] ?? email,
       full_name: cuerpo.user_metadata?.full_name ?? "",
       created_at: new Date().toISOString(),
